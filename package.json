@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:conversation": "node conversation-check.mjs",
+    "check:conversation:browser": "node conversation-browser-check.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
   "devDependencies": {
+    "playwright": "^1.64.1",
     "vite": "^6.1.0"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.2.2"
+    "@mediapipe/tasks-vision": "^1.2.2",
+    "@volcengine/rtc": "^4.66.20",
+    "html-to-image": "^1.11.13",
+    "json-bigint": "^1.0.0"
   }
 }

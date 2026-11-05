@@ -1,0 +1,131 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { signRtcRequest } from './volc-sign.js';
+import JSONbig from 'json-bigint';
+import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
+
+const bigJSON = JSONbig({ storeAsString: true });
+const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
+const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const hmac = (data) => createHmac('sha256', process.env.RTC_APP_KEY).update(data).digest();
+const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
+const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+const bytes = b => Buffer.concat([u16(b.length), b]);
+export function rtcToken(appId, appKey, room, user, expires) {
+  const permissions = [0, 1, 2, 3, 4];
+  const message = Buffer.concat([randomBytes(4), u32(Math.floor(Date.now() / 1000)), u32(expires),
+    bytes(Buffer.from(room)), bytes(Buffer.from(user)), u16(permissions.length),
+    ...permissions.flatMap(p => [u16(p), u32(expires)])]);
+  return '001' + appId + Buffer.concat([bytes(message), bytes(createHmac('sha256', appKey).update(message).digest())]).toString('base64');
+}
+function ticket(session) {
+  const data = Buffer.from(JSON.stringify(session)).toString('base64url');
+  return data + '.' + hmac(data).toString('base64url');
+}
+function verify(value) {
+  const [data, signature] = String(value || '').split('.');
+  const expected = hmac(data || '');
+  const actual = Buffer.from(signature || '', 'base64url');
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) throw fail('会话凭据无效', 401);
+  const session = JSON.parse(Buffer.from(data, 'base64url'));
+  // Stop remains possible for a short grace period after a timed-out call.
+  if (session.exp < Date.now() - 120000) throw fail('会话已过期，请重新连接', 401);
+  return session;
+}
+export async function voiceAPI(action, body) {
+  const request = signRtcRequest(action, body, {
+    accessKeyId: process.env.VOLC_ACCESS_KEY_ID, secretKey: process.env.VOLC_SECRET_KEY,
+  });
+  const response = await fetch(`https://rtc.volcengineapi.com?${request.query}`,
+    { method: 'POST', headers: request.headers, body: request.text, signal: AbortSignal.timeout(20000) });
+  const result = await response.json();
+  if (!response.ok || result.ResponseMetadata?.Error) {
+    const code = result.ResponseMetadata?.Error?.Code || response.status;
+    throw fail(`语音服务连接失败（${code}）`, 502);
+  }
+  return result.Result;
+}
+function avatarFor(worldId) {
+  const map = JSON.parse(process.env.VIDU_AVATARS_JSON || '{}');
+  const avatar = map[worldId] || (process.env.VIDU_AVATAR_ID ? { avatar_id: process.env.VIDU_AVATAR_ID }
+    : process.env.VIDU_IMAGE_URI ? { image_uri: process.env.VIDU_IMAGE_URI } : null);
+  if (!avatar || (!avatar.avatar_id && !avatar.image_uri)) throw fail('这个世界尚未配置数字人形象，请配置对应的 Vidu Avatar ID 或参考图', 503);
+  if (avatar.image_uri && !/^https:\/\//.test(avatar.image_uri)) throw fail('数字人参考图需要可公开访问的 HTTPS 地址', 503);
+  return avatar.avatar_id ? { avatar_id: String(avatar.avatar_id) } : { image_uri: avatar.image_uri };
+}
+const limitedText = (value, limit) => String(value || '').slice(0, limit);
+export async function conversation(body) {
+  const missing = required.filter(k => !process.env[k]);
+  if (missing.length) throw fail(`对话服务尚未配置：${missing.join('、')}`, 503);
+  if (body.action === 'prepare') {
+    const worldId = limitedText(body.world?.id, 80);
+    const avatar = avatarFor(worldId);
+    const id = randomBytes(12).toString('hex');
+    const exp = Date.now() + 10 * 60 * 1000;
+    const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
+      task: `task_${id}`, exp, avatar,
+      npc: limitedText(body.world?.npc, 80), role: limitedText(body.world?.role, 150),
+      context: limitedText(body.world?.context, 4000), greeting: limitedText(body.world?.greeting, 500) };
+    return { ticket: ticket(session), appId: process.env.RTC_APP_ID, roomId: session.room, userId: session.user,
+      botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
+      token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, session.room, session.user, Math.floor(exp / 1000)) };
+  }
+  const s = verify(body.ticket);
+  const base = { AppId: process.env.RTC_APP_ID, RoomId: s.room, TaskId: s.task };
+  if (body.action === 'stop') {
+    await voiceAPI('StopVoiceChat', base);
+    return { stopped: true };
+  }
+  if (s.exp < Date.now()) throw fail('会话已过期，请重新连接', 401);
+  if (body.action === 'avatar') {
+    const response = await fetch('https://api.vidu.cn/live/s_avatar/component', {
+      method: 'POST', headers: { Authorization: `Token ${process.env.VIDU_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'vidu-s2', resolution: '720p', persona: avatarPersona(s),
+        ...s.avatar, customer_rtc: { provider: 'volcengine', app_id: process.env.RTC_APP_ID,
+          channel_id: s.room, user_id: s.avatarUser,
+          token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, s.room, s.avatarUser, Math.floor(s.exp / 1000)) },
+        action: { enabled: true, library_id: process.env.VIDU_ACTION_LIBRARY_ID || '0' } }),
+      signal: AbortSignal.timeout(25000),
+    });
+    const result = bigJSON.parse(await response.text());
+    if (!response.ok || !result.live?.id || !result.client_secret) throw fail(`数字人创建失败（${result.code || response.status}）`, 502);
+    return { liveId: String(result.live.id), clientSecret: result.client_secret };
+  }
+  if (body.action === 'start') {
+    const speech = process.env.VOLC_SPEECH_APP_ID, speechToken = process.env.VOLC_SPEECH_ACCESS_TOKEN;
+    await voiceAPI('StartVoiceChat', { ...base,
+      AgentConfig: { UserId: s.bot, TargetUserId: [s.user], WelcomeMessage: s.greeting, EnableConversationStateCallback: true },
+      Config: { ASRConfig: { Provider: 'volcano', ProviderParams: { Mode: 'bigmodel', AppId: speech,
+        AccessToken: speechToken, ApiResourceId: 'volc.seedasr.sauc.duration', StreamMode: 2 } },
+      TTSConfig: { Provider: 'volcano_bidirection', ProviderParams: {
+        app: { appid: speech, token: speechToken }, audio: { voice_type: process.env.VOLC_TTS_VOICE || 'zh_female_sajiaoxuemei_uranus_bigtts', speech_rate: 0 },
+        ResourceId: process.env.VOLC_TTS_RESOURCE_ID || 'seed-tts-2.0' } },
+      LLMConfig: { Mode: 'ArkV3', EndPointId: process.env.ARK_ENDPOINT_ID, HistoryLength: 20, ThinkingType: 'disabled',
+        SystemMessages: [conversationPrompt(s)] },
+      SubtitleConfig: { SubtitleMode: 1, DisableRTSSubtitle: false }, InterruptMode: 0 } });
+    return { started: true };
+  }
+  throw fail('未知对话操作');
+}
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
+  if (req.headers.origin && req.headers.origin !== `https://${req.headers.host}` && req.headers.origin !== `http://${req.headers.host}`) {
+    res.statusCode = 403; return res.end();
+  }
+  try {
+    let body = req.body;
+    if (!body) {
+      let raw = '';
+      for await (const chunk of req) { raw += chunk; if (raw.length > 12000) throw fail('请求过大', 413); }
+      body = JSON.parse(raw);
+    }
+    if (typeof body === 'string') body = JSON.parse(body);
+    const result = await conversation(body);
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(result));
+  } catch (error) {
+    res.statusCode = error.status || 502;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: error.status ? error.message : '对话服务暂时无法连接，请稍后重试' }));
+  }
+}

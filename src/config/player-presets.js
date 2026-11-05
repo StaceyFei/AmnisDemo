@@ -1,3 +1,4 @@
+// Player appearance defaults for world configurations without an explicit player field.
 export const playerPresets = {
   space: { appearance: ['星舰旅人', '行星勘探员', '深空领航员'], accessory: ['不佩戴', '星航徽章', '通讯模块'] },
   apocalypse: { appearance: ['避难所居民', '废土游侠', '救援先锋'], accessory: ['不佩戴', '幸存者铭牌', '肩挂对讲机'] },
