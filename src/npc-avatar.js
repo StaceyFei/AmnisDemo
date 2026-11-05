@@ -1,6 +1,8 @@
 // One original character drawing is shared by the encounter and face view.
 import { expansionNpcGear, expansionNpcHead } from './expansion-avatar.js';
-export function npcAvatar(theme, closeup = false) {
+import { museumNpc } from './museum-art.js';
+export function npcAvatar(theme, closeup = false, scene = 0) {
+  if (theme === 'museum') return museumNpc(scene, closeup);
   const palettes = {
     fairytale: ['#b29dbd', '#ecdeeb', '#837190', '#685447', '#ddc799'],
     jurassic: ['#8e9971', '#d9d0ad', '#4b6448', '#303d31', '#c6aa72'],

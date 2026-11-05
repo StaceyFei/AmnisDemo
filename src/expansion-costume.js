@@ -1,4 +1,5 @@
 const palettes = {
+  museum: [['#d5c9ae', '#6b7563', '#c4ad7b'], ['#b9c7bd', '#566d68', '#c7b48b'], ['#c9b495', '#796a54', '#cfbb8b']],
   fairytale: [['#c4dce3', '#7d9eb8', '#dccba5'], ['#d4c6d6', '#8c789b', '#d9c99e'], ['#e1d7e8', '#a28ead', '#e5d5ac']],
   jurassic: [['#d3c7a2', '#6c7951', '#b8a16d'], ['#e0dcc5', '#7e9581', '#c3ab7a'], ['#9cac85', '#42634b', '#c9b078']],
   wild: [['#c9bd91', '#758469', '#b7a47a'], ['#b6c4a2', '#4e776b', '#c9bb8b'], ['#d6dfd9', '#728f9a', '#bec9b3']],
@@ -46,6 +47,11 @@ export function expansionCostume(theme, outfit = 0, appearance = 0, accessory = 
       if (outfit === 1) detail += `<rect x="136" y="350" width="30" height="45" rx="3" fill="${light}"/><path d="m142 363 16 0m-16 8h16" stroke="${dark}" stroke-width="2"/>`;
       if (accessory === 1) ornament = `<path d="M151 241q29 42 58 0" stroke="${trim}" stroke-width="2"/><path d="m180 272-12 13 5 20 16 3 10-15-8-19Z" fill="#d4a047" stroke="#f2d38b" stroke-width="2"/><path d="m179 282 5 7-4 6m4-6 5-1" stroke="#80633d" stroke-width="2"/>`;
       if (accessory === 2) ornament = `<rect x="226" y="243" width="27" height="47" rx="5" fill="#314c3c" stroke="${trim}" stroke-width="2"/><path d="M246 244v-24m-13 35h14m-14 6h14m-14 6h14" stroke="${trim}" stroke-width="2"/><circle cx="246" cy="280" r="3" fill="#d7c787"/>`;
+    }
+    if (theme === 'museum') {
+      detail += `<path d="M143 217L180 244 217 217M118 359H155M206 359H244" stroke="${trim}" stroke-width="3"/>`;
+      if (accessory === 1) ornament = `<circle cx="231" cy="282" r="18" fill="${dark}" stroke="${trim}" stroke-width="2"/><path d="m220 278 11-8 11 8m-22 2h22m-20 12h18m-16-10v8m7-8v8m7-8v8" stroke="${trim}" stroke-width="2"/>`;
+      if (accessory === 2) ornament = `<circle cx="232" cy="278" r="17" fill="#abcac055" stroke="${trim}" stroke-width="4"/><path d="m220 291-15 22" stroke="${trim}" stroke-width="6" stroke-linecap="round"/>`;
     }
     if (theme === 'extreme') {
       if (outfit === 1) detail = `<path d="M148 211q32 22 64 0l8 28q-40 27-80 0Z" fill="${dark}"/><path d="M180 239v221M106 274l33 86m115-86-33 86" stroke="${dark}" stroke-width="5"/><path d="M129 266h102l-18 67h-66Z" fill="${dark}" fill-opacity=".55"/><path d="M147 333h66m-59 13h52m-112 52 25 7m147-7-25 7" stroke="${light}" stroke-width="3"/><path d="M169 260h22l-11 17Z" fill="${trim}"/>`;

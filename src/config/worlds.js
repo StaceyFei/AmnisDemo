@@ -8,10 +8,28 @@ const snow = 'Cinematic hand painted extreme sports alpine landscape, vast prist
 // All preset worlds share this list; their NPCs live in npcs.js under the same ID.
 export const worldConfig = [
   {
+    id: 'museum', title: '博物奇夜', english: 'WHEN THE MUSEUM COMES ALIVE', short: '文物奇谈', tag: '博物馆奇遇', number: '13', color: '#947b51', light: '#efe7d7',
+    line: '灯光暗下来，展品开始讲述自己的故事。',
+    description: '在卢浮宫与蒙娜丽莎对视，听法老石像讲述尼罗河。<br>再走进秦俑阵列，与沉睡千年的陶土守卫聊聊古今。',
+    location: '巴黎 · 卢浮宫', weather: '夜游 · 暖光', sceneWeathers: ['巴黎 · 展厅夜游', '伦敦 · 埃及展厅', '西安 · 陶俑遗址'],
+    spots: ['卢浮宫', '大英博物馆', '秦始皇帝陵博物院'],
+    outfit: ['艺术夜游装', '文物研究服', '遗址探访装'], vignette: '今夜，展品有话对你说',
+    prompt: 'Cinematic hand painted Louvre museum gallery at night, deep muted burgundy walls and ornate cream vaulted ceiling, warm brass picture lights illuminating a recognizable Mona Lisa painting in an antique gold frame on the central wall, other Renaissance portraits and a quiet polished oak parquet floor, subtle magical golden light around the masterpiece, elegant museum exhibition with open foreground for walking, restrained ivory antique gold and forest brown palette, no visitors, no text, no watermark',
+    otherScenePrompts: [
+      'Cinematic hand painted British Museum Egyptian sculpture gallery at night, monumental recognizable rose granite colossal bust of Ramesses II Younger Memnon with striped nemes headdress on a dark stone plinth, soaring limestone columns and high skylight, ancient Egyptian relief slabs and vitrines behind, warm spotlights and blue moonlight, open polished stone floor in foreground, quiet magical museum atmosphere, no visitors, no text, no watermark',
+      'Cinematic hand painted Qin Shi Huang Mausoleum Museum terracotta warriors excavation hall, long ordered ranks of individually detailed earthy terracotta soldiers in archaeological pits below a vast steel roof, recognizable armored general sculpture in foreground on the visitor walkway, warm museum lamps and cool skylight, atmospheric depth and subtle amber light, respectful archaeological exploration scene, no visitors, no text, no watermark',
+    ],
+    player: { appearance: ['艺术夜行者', '文物研究员', '历史探访者'], accessory: ['不佩戴', '博物馆纪念章', '观察放大镜'] },
+  },
+  {
     id: 'baker', title: '贝克街 221B', english: 'THE MYSTERY OF BAKER STREET', short: '迷雾伦敦', tag: '侦探叙事', color: '#31584b', light: '#e8eee8', number: '01',
     line: '推开门，成为故事里的人。', description: '雾气漫过伦敦的街巷，221B 的壁炉依然亮着。<br>一封未署名的信，正等待你的到来。',
     location: '伦敦 · 贝克街', weather: '薄雾 · 12°C',
     spots: ['贝克街 221B', '苏格兰场', '泰晤士河码头'], outfit: ['英伦侦探', '复古礼服', '日常漫游'], vignette: '一封神秘来信',
+    otherScenePrompts: [
+      'Cinematic hand painted Victorian London Scotland Yard police headquarters, imposing red brick building with pale stone arched entrance and a clock tower, warm lit sash windows, iron gates and gas lanterns, wet cobblestone courtyard fading into blue evening fog, muted forest green and honey gold detective film atmosphere, open foreground, no people, no text, no watermark',
+      'Cinematic hand painted Victorian Thames river docks at dusk, old timber pier with moored steam launch and coiled ropes in foreground, warehouses and cranes along the riverbank, Tower Bridge silhouetted through blue mist, warm gas lamps reflected on dark teal water, mysterious London detective film scenery, no people, no text, no watermark',
+    ],
     prompt: 'Beautiful hand painted animated film background of a Victorian London street at dusk, elegant red brick detective townhouse with a dark green door, warm amber windows, glowing gas lamps, ivy and flower pots, wet cobblestone road disappearing into blue mist, cozy mysterious atmosphere, muted forest green and honey gold, cinematic wide angle composition, highly detailed, no text',
   },
   {
@@ -19,6 +37,10 @@ export const worldConfig = [
     line: '雪山之下，有一扇不该打开的门。', description: '沿着冰裂缝深入山腹，失落的古墓在黑暗中显露。<br>青铜门后的机关仍在运转，上一支探险队却杳无音讯。',
     location: '雪山 · 冰封墓门', weather: '风雪 · −18°C',
     spots: ['冰封墓门', '机关甬道', '青铜主墓室'], outfit: ['雪山冲锋衣', '古墓探险装', '轻装勘察服'], vignette: '青铜门后的失踪探险队',
+    otherScenePrompts: [
+      'Cinematic hand painted ancient tomb trap corridor inside a snowy mountain, long narrow stone passage in deep perspective, carved walls and heavy pillars, broken mechanical floor tiles above a dark pit, bronze gears and narrow shafts of icy light, abandoned expedition lantern casting warm amber light, oxidized bronze and charcoal palette, suspenseful archaeological adventure, no people, no gore, no text, no watermark',
+      'Cinematic hand painted monumental ancient bronze burial chamber, ornate bronze sarcophagus on a stepped stone altar, huge oxidized bronze ritual vessels and beast reliefs, massive carved columns framing the chamber, delicate turquoise patina and amber lantern light in darkness, atmospheric dust and dramatic archaeological adventure composition, no people, no gore, no text, no watermark',
+    ],
     prompt: 'Cinematic hand painted tomb exploration game environment, vast ancient underground burial chamber inside a snowy mountain, monumental weathered bronze tomb gate with intricate beast reliefs, massive stone pillars carved with funerary patterns, narrow cracked stone walkway with mechanical floor traps, expedition rope and an abandoned lantern in foreground, cold snow light entering from an ice crevasse on left, dim warm flashlight beams and dust in darkness, oxidized bronze charcoal stone and muted amber palette, suspenseful archaeological expedition atmosphere, eye level wide composition, no floating palaces, no celestial fantasy, no people, no gore, no text, no watermark',
   },
   {
@@ -26,6 +48,10 @@ export const worldConfig = [
     line: '御剑入云，踏上你的第一段仙途。', description: '长安仙门悬于云海，灵兽在青绿山峦间游走。<br>从一卷入门心法开始，寻找属于你的本命灵剑。',
     location: '长安仙域 · 云海仙门', weather: '灵风 · 22°C',
     spots: ['云海仙门', '灵兽谷', '问剑台'], outfit: ['青绿仙袍', '月白剑修服', '朱砂灵纹衣'], vignette: '初醒的灵息与本命灵剑',
+    otherScenePrompts: [
+      'Exquisite hand painted Chinese xianxia spirit beast valley, gentle white mythical deer with branching luminous antlers beside a jade green stream, peach blossoms and layered celadon mountain peaks, graceful waterfall and distant pavilion in sunrise mist, open grassy foreground path, airy teal and peach animated fantasy film palette, no text, no watermark',
+      'Exquisite hand painted Chinese xianxia sword cultivation terrace above a sea of clouds, monumental stone sword standing in a circular jade altar with glowing spiritual rings, white marble steps and carved railings, distant floating mountain peaks and graceful jade roof pavilions, radiant peach sunrise and flowing teal light, open foreground terrace, no people, no text, no watermark',
+    ],
     prompt: 'Exquisite cinematic hand painted Chinese immortal cultivation fantasy game landscape, luminous celadon mountain peaks rising above a vast soft white cloud sea, floating immortal sect pavilions with elegant jade roofs and vermilion pillars, long white stone steps leading to a celestial sword cultivation terrace, small mythical white deer with glowing antlers beside a jade pond, distant tiny cultivators flying on swords between peaks, flowing teal spiritual light and peach sunrise, bright airy ethereal atmosphere, beautiful detailed xianxia animated film background, open foreground terrace for exploration, no tombs, no dark underground corridors, no text, no watermark',
   },
   {
@@ -33,6 +59,10 @@ export const worldConfig = [
     line: '一觉醒来，已是紫禁城的春天。', description: '红墙映着海棠，宫门深处传来一声轻唤。<br>一封来自现代的信，让你卷入另一段人生。',
     location: '紫禁城 · 宫门长街', weather: '春晴 · 18°C',
     spots: ['太和殿前', '红墙宫道', '御花园'], outfit: ['月白旗装', '海棠宫装', '宫廷常服'], vignette: '海棠树下的穿越来信',
+    otherScenePrompts: [
+      'Cinematic hand painted Qing dynasty Forbidden City quiet red wall corridor, tall vermilion palace walls with golden glazed roof tiles converging toward a distant moon gate, pale stone paving in perspective, pink crabapple blossoms hanging over walls and traditional lanterns, soft spring morning sunlight, dusty cinnabar antique gold and ivory palette, nostalgic historical animation scenery, no people, no text, no watermark',
+      'Cinematic hand painted Forbidden City imperial garden in spring, elegant golden roof Chinese pavilion beside a jade pond, sculptural Taihu rockery and ancient cypress trees, flowering pink crabapple branches, winding white stone garden path and vermilion walls, warm morning sunlight, refined dusty cinnabar antique gold and sage palette, detailed historical Qing architecture, no people, no text, no watermark',
+    ],
     prompt: 'Cinematic hand painted animation background, Qing dynasty Forbidden City palace in spring, magnificent imperial Chinese hall with golden glazed double eaved roofs, vermilion red palace walls and red wooden columns, ornate white marble terraces, long quiet stone courtyard leading into an imperial garden, pink crabapple blossoms over the red walls, warm morning sunlight, dusty cinnabar red antique gold and ivory palette, nostalgic romantic time travel atmosphere, architecture on right and open courtyard on left, detailed historical Qing architecture, no modern skyscrapers, no floating buildings, no text, no watermark',
   },
   {
@@ -40,6 +70,10 @@ export const worldConfig = [
     line: '世界安静之后，仍有人等你归来。', description: '停电后的城市被灰雨笼罩，废墟里响起一段求救广播。<br>循着微弱的信号，寻找最后一处亮着灯的避难所。',
     location: '旧城 · 避难所入口', weather: '灰雨 · 9°C',
     spots: ['七号避难所', '废墟商业街', '旧广播塔'], outfit: ['旧城工装', '废土风衣', '救援战术服'], vignette: '雨中的最后一段广播',
+    otherScenePrompts: [
+      'Cinematic hand painted deserted post apocalyptic shopping street, abandoned shop fronts with broken glass and sagging metal awnings, rusted bus and cracked asphalt puddles, vines over weathered concrete buildings, slate blue rain and low fog with one small hopeful amber window, open foreground for exploration, no people, no gore, no text, no watermark',
+      'Cinematic hand painted post apocalyptic old radio transmission tower on a hill above a silent ruined city, tall rusted lattice antenna and satellite dishes, small concrete broadcasting hut with one warm amber light, loose cables weeds and puddles on the path, blue gray rainy sky and fog, melancholic yet hopeful adventure scenery, no people, no gore, no text, no watermark',
+    ],
     prompt: 'Cinematic hand painted post apocalyptic city environment for an immersive exploration game, deserted modern city after a blackout, weathered concrete towers with broken windows, overgrown abandoned avenue, cracked asphalt and a rusted abandoned bus, fortified underground shelter entrance on the left with one warm amber lamp, distant radio tower rising through blue gray rain and low fog, scattered weeds and wet reflections, restrained slate blue charcoal and olive palette with subtle warm amber light, melancholic yet hopeful atmosphere, beautiful detailed animated film concept art, wide eye level composition with open foreground for walking, no people, no gore, no text, no watermark',
   },
   {
@@ -47,6 +81,10 @@ export const worldConfig = [
     line: '越过星海，去看无人见过的日出。', description: '舷窗外的巨型行星缓缓升起，远处星环闪着银光。<br>登上远航飞船，循着未知坐标，探索宇宙的下一片星海。',
     location: '深空 · 星环空间站', weather: '舱内 · 21°C',
     spots: ['星环空间站', '星海观景甲板', '外星遗迹'], outfit: ['星舰航行服', '银白舱外服', '深空探索服'], vignette: '来自未知星域的坐标',
+    otherScenePrompts: [
+      'Cinematic hand painted interstellar panoramic observation deck, sweeping silver railings and clean ivory floor beneath a huge transparent dome, luminous nebula and dense deep navy star field with crescent planets, small distant exploration spacecraft, subtle cyan guide lights and open foreground, awe inspiring peaceful science fiction environment, no people, no text, no watermark',
+      'Cinematic hand painted ancient alien ruins on a remote rocky planet, immense weathered monoliths and broken geometric stone arch with luminous cyan inscriptions without readable text, violet sand dunes and a path toward a glowing circular portal, enormous crescent planet and two moons above the horizon, mysterious elegant deep space expedition atmosphere, no people, no text, no watermark',
+    ],
     coverPrompt: 'Photorealistic Gargantua black hole from Interstellar, matching the iconic distant film view, vertical cinematic cover composition, near circular dark charcoal shadow centered in upper half, intensely luminous creamy ivory white upper AND lower gravitationally lensed accretion disk forming a thick almost complete halo, disk crossing diagonally through the shadow from lower left to upper right at about 25 degrees, smooth curved shoulders merging continuously into long tapered copper gold gas streams, broad soft white photographic bloom and subtle grey atmospheric haze within the shadow, fine turbulent light filaments with amber edges, deep green black space background with sparse stars, realistic film exposure rather than sharp vector outlines, one small sleek silver exploration shuttle below and slightly to the right with a pointed compact fuselage short swept wings dark cockpit and two delicate blue engine trails, spacecraft much smaller than the black hole but clearly readable, subject centered for narrow portrait crop, darker lower third behind title, no space station, no circular modular spacecraft, no orbital structures, no solid planet, no cartoon, no flat beige arch, no wireframe, no text, no logo, no watermark',
     prompt: 'Cinematic hand painted interstellar exploration game environment, magnificent orbital space station observation deck with sweeping silver architecture and enormous panoramic windows, vast deep navy star field outside, enormous blue gas giant planet with elegant luminous rings filling the upper right sky, a small sleek expedition spacecraft docked on left, distant nebula and tiny moons, clean ivory metal deck with subtle cyan navigation lights and railings, awe inspiring peaceful space travel atmosphere, wide immersive eye level composition with open foreground for walking, highly detailed animated science fiction concept art, no terrestrial city, no medieval buildings, no text, no watermark',
   },

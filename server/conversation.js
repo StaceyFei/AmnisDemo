@@ -2,6 +2,8 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { signRtcRequest } from './volc-sign.js';
 import JSONbig from 'json-bigint';
 import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
+import { museumNpcs } from '../src/config/npcs.js';
+import { imageURL } from '../src/config/index.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -44,9 +46,11 @@ export async function voiceAPI(action, body) {
   }
   return result.Result;
 }
-function avatarFor(worldId) {
+function avatarFor(worldId, character) {
   const map = JSON.parse(process.env.VIDU_AVATARS_JSON || '{}');
-  const avatar = map[worldId] || (process.env.VIDU_AVATAR_ID ? { avatar_id: process.env.VIDU_AVATAR_ID }
+  const avatar = (character && map[`${worldId}:${character.characterId}`]) || map[worldId]
+    || (character ? { image_uri: imageURL(character.portrait, 'portrait_4_3') } : null)
+    || (process.env.VIDU_AVATAR_ID ? { avatar_id: process.env.VIDU_AVATAR_ID }
     : process.env.VIDU_IMAGE_URI ? { image_uri: process.env.VIDU_IMAGE_URI } : null);
   if (!avatar || (!avatar.avatar_id && !avatar.image_uri)) throw fail('这个世界尚未配置数字人形象，请配置对应的 Vidu Avatar ID 或参考图', 503);
   if (avatar.image_uri && !/^https:\/\//.test(avatar.image_uri)) throw fail('数字人参考图需要可公开访问的 HTTPS 地址', 503);
@@ -58,13 +62,16 @@ export async function conversation(body) {
   if (missing.length) throw fail(`对话服务尚未配置：${missing.join('、')}`, 503);
   if (body.action === 'prepare') {
     const worldId = limitedText(body.world?.id, 80);
-    const avatar = avatarFor(worldId);
+    const character = worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId) : null;
+    if (worldId === 'museum' && !character) throw fail('博物馆角色不存在，请重新选择地点');
+    const avatar = avatarFor(worldId, character);
     const id = randomBytes(12).toString('hex');
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
       task: `task_${id}`, exp, avatar,
-      npc: limitedText(body.world?.npc, 80), role: limitedText(body.world?.role, 150),
-      context: limitedText(body.world?.context, 4000), greeting: limitedText(body.world?.greeting, 500) };
+      npc: limitedText(character?.npc ?? body.world?.npc, 80), role: limitedText(character?.role ?? body.world?.role, 150),
+      context: limitedText(body.world?.context, character ? 3000 : 4000) + (character ? `。${character.background}。文物苏醒是奇幻设定；介绍藏品与历史时区分史实和想象，不确定的细节应坦诚说明，不能编造考古结论。` : ''),
+      greeting: limitedText(character?.greeting ?? body.world?.greeting, 500) };
     return { ticket: ticket(session), appId: process.env.RTC_APP_ID, roomId: session.room, userId: session.user,
       botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
       token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, session.room, session.user, Math.floor(exp / 1000)) };

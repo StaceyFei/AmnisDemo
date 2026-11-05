@@ -4,6 +4,13 @@
 .world-space { background: #132842; }
 .world-palace { background: #253b36; }
 .world-shanhai { background: #b4d6c4; }
+.world-museum { background: #877b64; }
+.portal-card[data-world-card="museum"] .portal-shade { background: linear-gradient(0deg, #2f3c31f5, #6b554a66 40%, transparent 78%); }
+.game-stage[data-player-theme="museum"] .follow-player { --player-cloth: #b9b496; --player-cloth-light: #d5c9ae; --player-cloth-dark: #6b7563; --player-trim: #c4ad7b; }
+.game-stage[data-player-theme="museum"] .game-scene-shade { background: linear-gradient(180deg, #3b392f77, transparent 34%), linear-gradient(0deg, #273b3399, transparent 44%); }
+.game-stage[data-player-theme="museum"] :is(.view-options, .story-hud) { background: #3c403278; }
+.game-stage[data-player-theme="museum"] :is([data-move], .jump-control, .motion-control) { background: #3c40326b; }
+.game-stage[data-player-theme="museum"] :is(.hud-world, .npc-name, .minimap-label) { text-shadow: 0 1px 6px #2e352b; }
 .portal-card[data-world-card="space"] .portal-image { object-position: 50% center; }
 .portal-card[data-world-card="space"] .portal-shade { background: linear-gradient(0deg, #09182df5, #10243d66 35%, transparent 65%); }
 .portal-card[data-world-card="palace"] .portal-shade { background: linear-gradient(0deg, #202b25f5, #28372e90 40%, transparent 78%); }

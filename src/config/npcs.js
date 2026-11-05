@@ -1,5 +1,34 @@
+// Museum inhabitants are the artworks themselves; their identities follow the map.
+export const museumNpcs = [
+  {
+    characterId: 'mona-lisa', npc: '蒙娜丽莎', role: '卢浮宫里苏醒的画中人',
+    greeting: '你终于看过来了。大家总在猜我的微笑，却很少问我在看什么。今晚的卢浮宫很安静，要不要一起聊聊达·芬奇，还有画里那条通向远山的小路？',
+    portrait: 'Cinematic hand painted living Mona Lisa portrait inspired by Leonardo da Vinci, recognizable gentle mysterious smile, long center parted dark brown hair under a sheer veil, Renaissance dark olive dress and warm ochre sleeves, folded hands, soft sfumato face and distant blue green Italian landscape, ornate antique gold painting frame, facing camera medium shot, museum masterpiece come to life, no text, no watermark',
+    background: '卢浮宫《蒙娜丽莎》中的画中人，以莉萨·格拉尔迪尼为创作原型。夜幕降临后，她从画框里望向旅人，谈达·芬奇的绘画、文艺复兴与那抹神秘的微笑。',
+    traits: '含蓄 · 好奇 · 喜欢用问题启发观察',
+    task: '微笑之外的风景', objective: '在卢浮宫记录展厅与画框，发现微笑之外的细节。', targetScene: 0,
+  },
+  {
+    characterId: 'ramesses-ii', npc: '拉美西斯二世', role: '大英博物馆里的法老石像',
+    greeting: '旅人，你听见石头里的回声了吗？我是拉美西斯二世。这座石像曾立在底比斯的神庙里。你想先听尼罗河的故事，还是问问古埃及人怎样记住一个人的名字？',
+    portrait: 'Cinematic detailed animated museum character portrait of the colossal bust of Ramesses II known as the Younger Memnon in the British Museum, weathered rose granite Egyptian pharaoh sculpture, recognizable nemes striped headdress with uraeus cobra, calm carved stone face and ceremonial false beard, subtle warm light in carved eyes, visibly stone material with preserved cracks, facing camera medium shot, softly lit Egyptian sculpture gallery, no living human skin, no text, no watermark',
+    background: '大英博物馆中来自拉美西斯二世葬祭庙的巨型花岗岩胸像，在奇幻夜晚获得了声音。他以法老的视角讲述底比斯、神庙、古埃及的艺术与铭文。',
+    traits: '庄重 · 善讲古埃及故事 · 珍惜记忆',
+    task: '石像中的尼罗河回声', objective: '在大英博物馆记录法老石像与展厅，留下一份古埃及见闻。', targetScene: 1,
+  },
+  {
+    characterId: 'terracotta-general', npc: '秦俑将军', role: '秦始皇帝陵博物院的陶俑守卫',
+    greeting: '来者莫惊，这里已不再是战场。我是一尊将军俑，在地下守候了两千多年。你看，每尊陶俑的面孔都不相同。想听秦军的往事，还是聊聊工匠怎样把泥土塑成千军万马？',
+    portrait: 'Cinematic detailed animated museum character portrait of a Qin dynasty terracotta army general sculpture, recognizable double tailed heguan military cap, carved mustache and small beard, layered lamellar armor and ceremonial robe, aged earthy gray brown fired clay material with fine cracks and faint surviving pigment, calm expressive carved eyes facing camera medium shot, softly illuminated terracotta warriors excavation museum behind, visibly ceramic sculpture not living human skin, no text, no watermark',
+    background: '一尊获得声音的秦代高级军吏俑，以虚构的陶俑守卫身份讲述兵马俑、秦军与古代工匠。他没有可考的真实姓名，不把自己的奇幻经历当作考古事实。',
+    traits: '沉稳 · 重视匠心 · 喜欢比较古今生活',
+    task: '千人千面的陶土记忆', objective: '在秦始皇帝陵博物院记录陶俑与遗址，观察铠甲和面孔的差别。', targetScene: 2,
+  },
+];
+
 // Keyed by world ID. Edit a character's identity, appearance, and story here.
 export const npcConfig = {
+  museum: museumNpcs[0],
   space: {
     npc: '星遥', role: '远航舰的领航员',
     greeting: '欢迎登舰。看见舷窗外那颗蓝色行星了吗？它的背面传来一段从未记录过的信号。我们可以先去星海观景甲板，再一起确认那片遗迹的坐标。',
@@ -111,7 +140,8 @@ export function storyFor(npc) {
   return { background, traits, task, objective, targetScene };
 }
 
-export function npcStory(world) {
+export function npcStory(world, scene = 0) {
+  if (world.sceneNpcs?.[scene]) return storyFor(world.sceneNpcs[scene]);
   if (world.story) return world.story;
   return storyFor(world.preset ? npcConfig[world.id] || npcConfig[world.theme] || npcConfig.qing : customNpc);
 }

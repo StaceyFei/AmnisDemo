@@ -6,7 +6,7 @@ import { createMovement } from './movement.js';
 import { playerBack } from './player-avatar.js';
 import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
-import { createWorlds, createCustomWorld, defaultWorldId, lobbyOrder, npcStory, presetsFor } from './config/index.js';
+import { createWorlds, createCustomWorld, defaultWorldId, lobbyOrder, npcStory, npcAtScene, presetsFor } from './config/index.js';
 import { playerCostume } from './player-costume.js';
 import { createStudioMedia } from './studio-media.js';
 import './studio.css';
@@ -16,6 +16,8 @@ import './apocalypse.css';
 import { themedScene, spaceCover } from './themed-scenes.js';
 import './world-themes.css';
 import { expansionScene } from './expansion-scenes.js';
+import { additionalScene } from './additional-scenes.js';
+import { museumScene } from './museum-art.js';
 import { fairytaleCover } from './fairytale-scene.js';
 import './expansion.css';
 import './recordings.css';
@@ -58,7 +60,9 @@ const paths = {
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
 const worlds = createWorlds();
 function drawnScene(w, portrait = false, sceneIndex = 0) {
-  if (w.otherScenePrompts && !portrait) return expansionScene(w.theme, sceneIndex);
+  if (w.theme === 'museum' && !portrait) return museumScene(Math.max(0, sceneIndex));
+  if (['wild', 'fantasy', 'fairytale', 'jurassic', 'art', 'extreme'].includes(w.theme) && !portrait) return expansionScene(w.theme, sceneIndex);
+  if (w.preset && sceneIndex > 0 && !portrait) return additionalScene(w.theme, sceneIndex);
   if (['palace', 'shanhai', 'space'].includes(w.theme) && !portrait) return themedScene(w.theme);
   if (w.theme === 'apocalypse' && !portrait) return apocalypseScene();
   if (portrait) return `<div class="drawn-character character-${w.theme}" aria-label="${w.npc}风格化人物示意"><div class="character-halo"></div><div class="character-hair"></div><div class="character-face"><i></i><i></i><span></span></div><div class="character-neck"></div><div class="character-coat"><div></div></div><div class="portrait-frame"></div><span class="character-caption">CHARACTER STUDY / ${w.number}</span></div>`;
@@ -99,6 +103,7 @@ let accessory = 0;
 let activeWorldId = null;
 let captures = [];
 let questState = 'offered';
+let npcQuests = {};
 let overlayPanel = null;
 let expandedPhotoId = null;
 let photoPriorFocus;
@@ -112,9 +117,10 @@ const npcMedia = createNpcMedia();
 const studioMedia = createStudioMedia();
 const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: message => toast(message) });
 const playerSettings = () => ({ theme: selected.theme, outfit, appearance, accessory });
+const currentNpc = () => npcAtScene(selected, scene);
 const conversationWorld = () => {
-  const story = npcStory(selected);
-  return { id: selected.id, npc: selected.npc, role: selected.role, greeting: selected.greeting,
+  const story = npcStory(selected, scene), character = currentNpc();
+  return { id: selected.id, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
     context: `${selected.title}；当前位置：${selected.spots[scene]}。${story.background}。${story.traits}。委托：${story.task}。目标：${story.objective}。当前委托状态：${questState}` };
 };
 const sceneImage = (index = scene) => selected.sceneImages?.[index] || selected.image;
@@ -128,7 +134,8 @@ const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 
 function persistSession() {
   if (!activeWorldId) return;
-  sessions.set(activeWorldId, { scene, outfit, appearance, accessory, movement: movement.snapshot(), captures: [...captures], questState });
+  if (selected.sceneNpcs) npcQuests[scene] = questState;
+  sessions.set(activeWorldId, { scene, outfit, appearance, accessory, movement: movement.snapshot(), captures: [...captures], questState, npcQuests: { ...npcQuests } });
 }
 
 function enterWorld(id) {
@@ -147,6 +154,7 @@ function enterWorld(id) {
   accessory = session?.accessory ?? 0;
   captures = [...(session?.captures ?? [])];
   questState = session?.questState ?? 'offered';
+  npcQuests = { ...(session?.npcQuests ?? {}) };
   dialog = null;
   overlayPanel = null;
   page = 'explore';
@@ -198,8 +206,8 @@ function explorePage() {
     <div class="game-scene-view"><img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/></div><div class="game-scene-shade"></div>
     <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" data-page="worlds" aria-label="返回世界大厅">${icon('back')}</button><div><span>${selected.short}</span><h1>${escapeHTML(selected.title)}</h1></div></div><div class="hud-right"><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${selected.sceneWeathers?.[scene] || selected.weather}</span><button class="hud-invite" data-action="invite">${icon('people')}<span>邀请好友</span></button>${personalMenu()}</div></header>
     <div class="view-switch" role="group" aria-label="视角模式"><div class="view-options">${[['follow','追随视角','从玩家背后探索世界'],['first','第一视角','贴近玩家视线'],['cinematic','电影运镜','自动缓慢推移与构图'],['free','自由视角','显示玩家，拖动画面取景']].map(([mode,label,description])=>`<button data-camera="${mode}" aria-pressed="false" title="${description}"><span>${label}</span></button>`).join('')}</div></div><span class="free-view-hint">拖动画面 · 自由取景</span>
-    <section class="story-hud"><span>${icon('book')}${questState==='active'?'当前任务':questState==='completed'?'委托已完成':'当前故事'}</span><h2>${questState==='offered'?selected.vignette:escapeHTML(npcStory(selected).task)}</h2><p>${questState==='active'?escapeHTML(npcStory(selected).objective):questState==='completed'?'你已记录目的地的景色，继续探索新的故事吧。':scene===0?'与'+selected.npc+'交谈，了解这里发生的故事。':'探索'+selected.spots[scene]+'，或记录沿途的瞬间。'}</p></section>
-    <button class="npc-presence" data-action="chat" aria-label="上前和${escapeHTML(selected.npc)}攀谈"><span class="npc-standing">${npcAvatar(selected.theme)}</span><span class="npc-ground-shadow"></span><span class="npc-name">${escapeHTML(selected.npc)}<small class="npc-approach-hint">上前攀谈 · E</small></span></button>
+    <section class="story-hud"><span>${icon('book')}${questState==='active'?'当前任务':questState==='completed'?'委托已完成':'当前故事'}</span><h2>${questState==='offered'?selected.vignette:escapeHTML(npcStory(selected, scene).task)}</h2><p>${questState==='active'?escapeHTML(npcStory(selected, scene).objective):questState==='completed'?'你已记录目的地的景色，继续探索新的故事吧。':selected.sceneNpcs||scene===0?'与'+currentNpc().npc+'交谈，了解这里发生的故事。':'探索'+selected.spots[scene]+'，或记录沿途的瞬间。'}</p></section>
+    <button class="npc-presence" data-action="chat" aria-label="上前和${escapeHTML(currentNpc().npc)}攀谈"><span class="npc-standing">${npcAvatar(selected.theme, false, scene)}</span><span class="npc-ground-shadow"></span><span class="npc-name">${escapeHTML(currentNpc().npc)}<small class="npc-approach-hint">上前攀谈 · E</small></span></button>
     ${playerBack(selected.theme)}
     <button class="minimap-trigger" data-panel="map" aria-label="打开场景地图"><span class="minimap-orbit">${icon('compass')}</span><span class="minimap-label"><small>当前地点</small><strong>${selected.spots[scene]}</strong><span><kbd>M</kbd>地图</span></span></button>
     <div class="game-dock" role="group" aria-label="游戏快捷操作"><button data-panel="studio" aria-keyshortcuts="c"><span class="dock-icon">${icon('wand')}</span><span>我的形象</span><kbd aria-hidden="true">C</kbd></button><button data-action="capture" aria-keyshortcuts="f"><span class="dock-icon">${icon('camera')}</span><span>记录瞬间</span><kbd aria-hidden="true">F</kbd></button></div>
@@ -261,7 +269,7 @@ function updateTravelUI() {
   // A successful photo can satisfy a scene quest; video recordings never do.
   if (activeWorldId) {
     captures = [...new Set(travelMedia.records.filter(item => item.kind === 'photo' && item.worldId === activeWorldId).map(item => item.scene))];
-    if (questState === 'active' && captures.includes(npcStory(selected).targetScene)) {
+    if (questState === 'active' && captures.includes(npcStory(selected, scene).targetScene)) {
       questState = 'completed';
       const story = document.querySelector('.story-hud');
       if (story) { story.querySelector('span').innerHTML = `${icon('book')}委托已完成`; story.querySelector('p').textContent = '你已记录目的地的景色，继续探索新的故事吧。'; }
@@ -400,7 +408,7 @@ function referenceList() {
   }).join('');
 }
 function npcQuestCard() {
-  const story = npcStory(selected);
+  const story = npcStory(selected, scene);
   return `<div class="npc-quest-heading"><span>角色委托</span><small>${{offered:'待接取',active:'进行中',completed:'已完成'}[questState]}</small></div><h3>${escapeHTML(story.task)}</h3><p>${escapeHTML(story.objective)}</p><button data-action="${questState==='offered'?'accept-npc-quest':'track-npc-quest'}" ${questState==='completed'?'disabled':''}>${questState==='offered'?'接下这份委托':questState==='active'?'查看任务地点':'已留下这段见闻'}${icon(questState==='completed'?'check':'arrow')}</button>`;
 }
 function clearReferenceDraft() {
@@ -422,18 +430,18 @@ function showDialog(type) {
   const root = document.querySelector('#modal-root');
   npcMedia.stop();
   if (type === 'chat') {
-    const story = npcStory(selected);
-    root.innerHTML = `<section class="npc-face-view" data-theme="${selected.theme}" role="dialog" aria-modal="true" aria-label="与${escapeHTML(selected.npc)}面对面交谈">
+    const story = npcStory(selected, scene), character = currentNpc();
+    root.innerHTML = `<section class="npc-face-view" data-theme="${selected.theme}" role="dialog" aria-modal="true" aria-label="与${escapeHTML(character.npc)}面对面交谈">
       <div class="npc-face-scene"><img src="${sceneImage()}" alt=""/><div class="npc-face-shade"></div></div>
-      <div class="npc-closeup">${npcAvatar(selected.theme, true)}</div>
+      <div class="npc-closeup">${npcAvatar(selected.theme, true, scene)}</div>
       <div class="npc-avatar-stream" aria-label="角色实时数字人画面"></div>
-      <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button><div><h2>${escapeHTML(selected.npc)}</h2><p>${escapeHTML(selected.role)}</p></div></header>
+      <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button><div><h2>${escapeHTML(character.npc)}</h2><p>${escapeHTML(character.role)}</p></div></header>
       <aside class="npc-context">
         <details class="npc-profile" ${matchMedia('(min-width: 961px)').matches?'open':''}><summary>${icon('book')}<span>人物与委托</span>${icon('chevron')}</summary><div class="npc-profile-body"><p class="npc-background">${escapeHTML(story.background)}</p><small class="npc-traits">${escapeHTML(story.traits)}</small><div class="npc-quest" aria-live="polite">${npcQuestCard()}</div></div></details>
       </aside>
       <div class="npc-self-preview" aria-label="你在世界里的形象"><div class="npc-self-scene"><img src="${sceneImage()}" alt=""/></div><div class="npc-costume-guide">${playerCostume(selected.theme,outfit,appearance,accessory)}</div><video class="npc-camera-source" muted autoplay playsinline aria-hidden="true"></video><canvas class="npc-player-composite" aria-label="真人面部与已选服装的实时合成"></canvas><div class="npc-self-label"><strong>你 · ${escapeHTML(selected.outfit[outfit])}</strong><span class="npc-appearance-hint">正在准备你的形象…</span></div></div>
       <footer class="npc-face-footer">
-        <div class="npc-subtitles" aria-label="对话字幕"><div class="npc-subtitle-line npc-subtitle"><span>${escapeHTML(selected.npc)}</span><p data-caption="npc">${escapeHTML(selected.greeting)}</p></div><div class="npc-subtitle-line player-subtitle"><span>你</span><p data-caption="player" aria-live="polite">你的语音将在这里显示</p></div></div>
+        <div class="npc-subtitles" aria-label="对话字幕"><div class="npc-subtitle-line npc-subtitle"><span>${escapeHTML(character.npc)}</span><p data-caption="npc">${escapeHTML(character.greeting)}</p></div><div class="npc-subtitle-line player-subtitle"><span>你</span><p data-caption="player" aria-live="polite">你的语音将在这里显示</p></div></div>
         <div class="npc-audio-meter" aria-label="麦克风音量">${Array.from({length:5},()=>'<i></i>').join('')}</div><button class="npc-media-enable" data-action="enable-npc-media" hidden>重新连入对话</button><p class="npc-media-status" role="status">正在连接麦克风与摄像头…</p><small class="npc-caption-status" role="status">等待实时对话字幕</small><small class="npc-model-note">角色连接后开启实时回应</small>
       </footer>
     </section>`;
@@ -467,8 +475,8 @@ function closeDialog() {
     const story = document.querySelector('.story-hud');
     if (story) {
       story.querySelector('span').innerHTML = `${icon('book')}${questState==='active'?'当前任务':'委托已完成'}`;
-      story.querySelector('h2').textContent = npcStory(selected).task;
-      story.querySelector('p').textContent = questState==='active'?npcStory(selected).objective:'你已记录目的地的景色，继续探索新的故事吧。';
+      story.querySelector('h2').textContent = npcStory(selected, scene).task;
+      story.querySelector('p').textContent = questState==='active'?npcStory(selected, scene).objective:'你已记录目的地的景色，继续探索新的故事吧。';
     }
   }
   if (dialog === 'create') clearReferenceDraft();
@@ -531,7 +539,12 @@ document.addEventListener('click', e => {
     render(); toast(i<0?'已加入我的收藏':'已取消收藏');
   }
   if(target.dataset.tab) { activeTab=target.dataset.tab; render(); }
-  if(target.dataset.scene) { scene=Number(target.dataset.scene); overlayPanel=null; persistSession(); render(); document.querySelector('.minimap-trigger')?.focus(); }
+  if(target.dataset.scene) {
+    persistSession();
+    scene=Number(target.dataset.scene);
+    if (selected.sceneNpcs) questState=npcQuests[scene] ?? 'offered';
+    overlayPanel=null; persistSession(); render(); document.querySelector('.minimap-trigger')?.focus();
+  }
   if (target.dataset.playerPreset && overlayPanel === 'studio') {
     const kind = target.dataset.playerPreset;
     const value = Number(target.dataset.presetIndex);
@@ -554,7 +567,7 @@ document.addEventListener('click', e => {
   if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), playerSettings(), conversationWorld());
   if(action==='retry-studio-media' && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
   if(action==='accept-npc-quest' && dialog==='chat' && questState==='offered') {
-    questState=captures.includes(npcStory(selected).targetScene)?'completed':'active';
+    questState=captures.includes(npcStory(selected, scene).targetScene)?'completed':'active';
     persistSession();
     document.querySelector('.npc-quest').innerHTML=npcQuestCard();
     (document.querySelector('.npc-quest button:not(:disabled)') || document.querySelector('.npc-profile summary'))?.focus();
