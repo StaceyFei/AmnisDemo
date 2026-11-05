@@ -1,0 +1,162 @@
+/* A fourth collected world keeps the existing cards balanced. */
+@media (min-width: 1280px) {
+  .home .world-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1279px) {
+  .home .world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Original palace artwork used when the image service is unavailable. */
+.world-qing {
+  background: linear-gradient(145deg, #9ca99b, #d1ba96 55%, #c5987c);
+}
+.world-qing .art-house {
+  left: 42%;
+  bottom: 13%;
+  width: 45%;
+  height: 52%;
+  background: repeating-linear-gradient(90deg, #934738 0 38px, #bd6950 38px 43px, #6a352d 43px 46px);
+  border: 6px solid #974b39;
+  box-shadow: 14px 0 0 #793d30, 0 11px 0 #dac6a4;
+  transform: none;
+}
+.world-qing .art-house:before {
+  top: -36%;
+  left: -13%;
+  width: 126%;
+  height: 39%;
+  background: repeating-linear-gradient(90deg, #b99751 0 8px, #d1ae62 8px 9px);
+  border-bottom: 9px solid #756147;
+  clip-path: polygon(0 22%, 13% 39%, 32% 22%, 50% 0, 68% 22%, 87% 39%, 100% 22%, 93% 86%, 100% 100%, 0 100%, 7% 86%);
+}
+.world-qing .art-cornice {
+  top: 10%;
+  left: -10%;
+  right: -10%;
+  height: 10px;
+  background: #c7a25b;
+  box-shadow: 0 5px 0 #637165, 0 13px 0 #744337;
+}
+.world-qing .art-windows {
+  height: 43%;
+  top: 23%;
+  left: 10%;
+  right: 10%;
+  gap: 12% 17%;
+}
+.world-qing .art-windows i,
+.world-qing .art-windows i:nth-child(2),
+.world-qing .art-windows i:nth-child(6) {
+  background: repeating-linear-gradient(90deg, #4a4933 0 4px, #aa9060 4px 5px);
+  outline-color: #ba8c58;
+  border-color: #663a2c;
+  box-shadow: none;
+}
+.world-qing .art-door {
+  background: #713d2f;
+  border-color: #c7a46c;
+  height: 43%;
+  width: 25%;
+  left: 38%;
+  border-radius: 4px 4px 0 0;
+}
+.world-qing .art-door:before { border-radius: 0; background: #695538; }
+.world-qing .art-door > span { letter-spacing: 4px; color: #dec295; }
+.world-qing .art-step {
+  left: 15%;
+  width: 70%;
+  height: 14%;
+  bottom: -16%;
+  background: repeating-linear-gradient(0deg, #d4c5ac 0 6px, #9d9584 6px 8px);
+}
+.world-qing .art-far-house {
+  right: -9%;
+  top: 56%;
+  height: 25%;
+  width: 45%;
+  background: #9e5846;
+  border-top: 8px solid #bf9a53;
+  opacity: .8;
+  transform: none;
+  box-shadow: none;
+}
+.world-qing .art-lamp { display: none; }
+.world-qing .art-moon {
+  left: 30%;
+  right: auto;
+  top: 8%;
+  width: 17px;
+  height: 17px;
+  background: #dfb6aa;
+  filter: none;
+  box-shadow: 17px 5px 0 3px #e4c3b3, 9px -13px 0 2px #d7b5a7,
+    -9px -12px 0 2px #e4c3b3, -16px 3px 0 1px #dab4a6,
+    -13px 24px 0 2px #d5af9b, 24px 26px 0 4px #e5c5b6;
+}
+.world-qing .art-street {
+  height: 22%;
+  background: repeating-linear-gradient(0deg, transparent 0 15px, #95836c35 15px 16px),
+    repeating-linear-gradient(110deg, transparent 0 30px, #95836c24 30px 31px),
+    linear-gradient(180deg, #cbbba0, #a99c83);
+}
+.world-qing .art-fog { background: linear-gradient(0deg, #dec9a839, transparent 70%); }
+.world-qing .art-address { color: #fff5d84d; }
+.card-image .world-qing .art-door > span { font-size: 6px; letter-spacing: 1px; }
+
+.character-qing {
+  background: radial-gradient(ellipse at 50% 20%, #e3cdb761, transparent 65%),
+    linear-gradient(135deg, #95685c, #583d39);
+}
+.character-qing .character-hair {
+  top: 17%;
+  left: 34%;
+  width: 33%;
+  height: 20%;
+  border-radius: 40%;
+  background: #263130;
+  box-shadow: -20px -4px 0 -8px #263130, 20px -4px 0 -8px #263130;
+  transform: none;
+}
+.character-qing .character-hair:after {
+  content: "";
+  position: absolute;
+  right: -8%;
+  top: 4%;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #cda49d;
+  box-shadow: 9px 3px 0 -3px #d8bdb0, -3px -7px 0 -4px #debd9b;
+}
+.character-qing .character-face { width: 22%; left: 39%; }
+.character-qing .character-face:before {
+  top: -5%;
+  left: 0;
+  width: 100%;
+  height: 18%;
+  transform: none;
+  background: #263130;
+  border-radius: 40% 40% 25% 25%;
+}
+.character-qing .character-coat {
+  border-radius: 30% 30% 0 0;
+  background: repeating-linear-gradient(150deg, transparent 0 30px, #b9c5a917 30px 32px),
+    linear-gradient(105deg, #52776a, #8baba0 55%, #496e62);
+}
+.character-qing .character-coat:before {
+  left: 35%;
+  top: -3%;
+  width: 30%;
+  height: 10%;
+  background: #d3cfb4;
+  clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+}
+.character-qing .character-coat:after {
+  left: 35%;
+  top: 8%;
+  width: 46%;
+  height: 50%;
+  background: #d1c19a;
+  clip-path: polygon(3% 0, 100% 50%, 100% 57%, 0 4%);
+}
+.character-qing .character-coat > div { display: none; }
