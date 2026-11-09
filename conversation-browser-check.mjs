@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
 await server.listen();
+const loginFixture = { username: 'browser-fixture', password: 'fixture-only-not-a-real-password' };
+Object.assign(process.env, { AUTH_USERNAME: loginFixture.username, AUTH_PASSWORD: loginFixture.password,
+  AUTH_SESSION_SECRET: 'browser-fixture-session-signing-only' });
 process.env.VIDU_API_KEY = ''; // Clear after Vite loads local files; never create a real session in this check.
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
@@ -22,6 +25,12 @@ await context.addInitScript(() => {
 });
 const openConversation = async () => {
   await page.goto(base);
+  await page.waitForFunction(() => document.querySelector('.login-form,[data-enter-world="qing"]'));
+  if (await page.locator('.login-form').count()) {
+    await page.locator('#login-username').fill(loginFixture.username);
+    await page.locator('#login-password').fill(loginFixture.password);
+    await page.locator('.login-submit').click();
+  }
   await page.locator('[data-enter-world="qing"]').click();
   if (await page.locator('.character-picker').count()) {
     await page.locator('[data-entry-gender="female"]').click();

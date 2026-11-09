@@ -6,7 +6,9 @@ if (base && (base.username || base.password || base.search || base.hash ||
   (base.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)))) {
   throw new Error('VITE_API_BASE_URL 需要填写后端的 HTTPS 域名');
 }
-export const apiURL = path => base ? new URL(path, base).href : path;
+// HTTP requests share the frontend origin and its HttpOnly login cookie.
+// Vercel forwards /api to Railway; the backend address is used for WebSockets.
+export const apiURL = path => path;
 
 export function liveSocketURL(path, ticket, directURL, mode) {
   if (mode === 'direct' || (!base && !import.meta.env?.DEV)) return directURL;

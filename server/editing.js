@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import JSONbig from 'json-bigint';
 import WebSocket from 'ws';
+import { authenticated } from './auth.js';
 import { socketTicket } from './live-relay.js';
 import { checkPost } from './security.js';
 import { rtcToken } from './conversation.js';
@@ -111,6 +112,7 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   try {
     if (req.method === 'GET') {
+      if (!authenticated(req)) throw fail('请先登录后再查看角色设计图', 401);
       const query = new URL(req.url, 'http://localhost').searchParams;
       const { image } = await editing({ action: 'reference', theme: query.get('theme'), gender: query.get('gender') });
       const [, format, data] = image.match(/^data:image\/(png|jpeg);base64,(.+)$/);
@@ -131,6 +133,7 @@ export default async function handler(req, res) {
       body = JSON.parse(raw);
     }
     if (typeof body === 'string') body = JSON.parse(body);
+    if (body.action !== 'stop' && !authenticated(req)) throw fail('请先登录后再使用角色预览', 401);
     const result = await editing(body);
     if (result.liveId && (res.destroyed || req.aborted)) {
       await editing({ action: 'stop', ticket: result.ticket });

@@ -5,6 +5,9 @@ import { charactersFor, characterThemes } from './src/config/player-characters.j
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
 await server.listen();
+const loginFixture = { username: 'browser-fixture', password: 'fixture-only-not-a-real-password' };
+Object.assign(process.env, { AUTH_USERNAME: loginFixture.username, AUTH_PASSWORD: loginFixture.password,
+  AUTH_SESSION_SECRET: 'browser-fixture-session-signing-only' });
 process.env.VIDU_API_KEY = '';
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
 const browser = await chromium.launch({
@@ -34,6 +37,9 @@ try {
     navigator.mediaDevices.getUserMedia = async () => { window.__mediaAttempts++; throw new Error('No devices should be requested by the picker'); };
   });
   await page.goto(base);
+  await page.locator('#login-username').fill(loginFixture.username);
+  await page.locator('#login-password').fill(loginFixture.password);
+  await page.locator('.login-submit').click();
 
   await enter('qing');
   assert.equal(await page.locator('.game-stage,.npc-presence,.game-dock').count(), 0);

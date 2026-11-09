@@ -1,0 +1,25 @@
+.login-page { min-height: 100dvh; padding: 42px clamp(24px, 6vw, 88px); box-sizing: border-box; display: flex; flex-direction: column; color: #f3f0e6; background: radial-gradient(ellipse at 80% 10%, #53706755, transparent 55%), radial-gradient(ellipse at 15% 100%, #54716a35, transparent 55%), linear-gradient(135deg, #152a2a, #263e3b 60%, #1a3030); }
+.login-brand { font: 26px var(--serif); letter-spacing: -.6px; }
+.login-brand > span { color: #c7d5c3; }
+.login-brand small { display: block; margin-top: 7px; font: 10px var(--sans); letter-spacing: 4px; color: #cbd7cc99; }
+.login-content { width: min(100%, 380px); margin: auto; padding: 65px 0; }
+.login-eyebrow { margin: 0 0 20px; font-size: 10px; letter-spacing: 3px; color: #b9cbbb; }
+.login-content h1 { font: 36px var(--serif); letter-spacing: 2px; margin: 0; }
+.login-intro { font-size: 13px; color: #d4ded1a6; margin: 18px 0 40px; }
+.login-form > label { display: block; font-size: 12px; letter-spacing: 1px; margin: 22px 0 10px; }
+.login-form input { box-sizing: border-box; width: 100%; height: 50px; padding: 0 14px; border: 1px solid #c4d4c52b; border-radius: 8px; color: #f3f0e6; background: #f0f6ee06; font: 14px var(--sans); outline: none; transition: border-color .2s, background .2s; }
+.login-form input::placeholder { color: #c9d9cd60; }
+.login-form input:focus { border-color: #b9c8aa; background: #f0f6ee0c; }
+.login-password { position: relative; }
+.login-password input { padding-right: 62px; }
+.login-toggle { position: absolute; right: 14px; top: 0; height: 50px; font-size: 11px; color: #d1dbcc; }
+.login-error { min-height: 20px; margin: 13px 0; color: #f2baad; font-size: 12px; line-height: 1.6; }
+.login-submit { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 16px 18px; border-radius: 8px; background: #d9dfc9; color: #203b32; font: 13px var(--sans); letter-spacing: 1px; transition: background .2s; }
+.login-submit:hover { background: #e8ebdc; }
+.login-submit:disabled { opacity: .65; cursor: progress; }
+.login-submit span { font-size: 20px; }
+.login-page button:focus-visible { outline: 2px solid #c6d5bd; outline-offset: 5px; }
+.login-footnote { margin: 0; font-size: 11px; text-align: center; letter-spacing: 3px; color: #c6d4c580; }
+.login-loading { min-height: 100dvh; display: grid; place-items: center; background: #203634; color: #d9dfc9; font: 20px var(--serif); letter-spacing: 2px; }
+.account-logout { color: inherit; font-size: 11px; padding: 8px 0; opacity: .7; }
+@media (max-width: 600px) { .login-page { padding: 28px 24px; } .login-content h1 { font-size: 30px; } .login-content { padding: 45px 0; } }

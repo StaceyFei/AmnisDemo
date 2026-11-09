@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import handler from './server/conversation.js';
 import sceneImage from './server/scene-image.js';
+import auth from './server/auth.js';
 import editing from './server/editing.js';
 
 export default defineConfig(({ mode }) => {
@@ -42,6 +43,7 @@ export default defineConfig(({ mode }) => {
       },
     } },
     plugins: [{ name: 'conversation-api', configureServer(server) {
+    server.middlewares.use('/api/auth', auth);
     server.middlewares.use('/api/conversation', handler);
     server.middlewares.use('/api/scene-image', sceneImage);
     server.middlewares.use('/api/editing', editing);

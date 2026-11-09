@@ -6,6 +6,11 @@ import { readFileSync } from 'node:fs';
 const live = process.argv.includes('--live');
 const server = live ? null : await createServer({ server: { host: '127.0.0.1', port: 0 } });
 if (server) { await server.listen(); process.env.VIDU_API_KEY = ''; }
+const loginFixture = live ? { username: process.env.AUTH_USERNAME, password: process.env.AUTH_PASSWORD }
+  : { username: 'browser-fixture', password: 'fixture-only-not-a-real-password' };
+if (!loginFixture.username || !loginFixture.password) throw new Error('Set AUTH_USERNAME and AUTH_PASSWORD before running the live check.');
+if (!live) Object.assign(process.env, { AUTH_USERNAME: loginFixture.username, AUTH_PASSWORD: loginFixture.password,
+  AUTH_SESSION_SECRET: 'browser-fixture-session-signing-only' });
 const base = server ? `http://127.0.0.1:${server.httpServer.address().port}` : 'http://localhost:5173';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
@@ -30,6 +35,12 @@ await context.addInitScript(() => {
 });
 async function openStudio() {
   await page.goto(base);
+  await page.waitForFunction(() => document.querySelector('.login-form,[data-enter-world="qing"]'));
+  if (await page.locator('.login-form').count()) {
+    await page.locator('#login-username').fill(loginFixture.username);
+    await page.locator('#login-password').fill(loginFixture.password);
+    await page.locator('.login-submit').click();
+  }
   await page.locator('[data-enter-world="qing"]').click();
   await page.locator('[data-entry-gender="female"]').click();
   await page.locator('[data-action="confirm-character"]').click();
@@ -73,6 +84,8 @@ try {
     if (!result.live) process.exitCode = 1;
   } else {
     await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+    const anonymous = await context.request.get(`${base}/api/editing?theme=qing&gender=female`);
+    assert.equal(anonymous.status(), 401);
     await openStudio();
     await page.waitForFunction(() => [...document.querySelectorAll('.character-design-image')]
       .every(image => image.complete && image.naturalWidth > 0));
@@ -227,6 +240,6 @@ try {
     await stoppedResponse;
     assert.equal(calls.at(-1).ticket, 'created');
     assert.deepEqual(errors, []);
-    console.log('PASS: all 26 exact design images, designs before camera and with camera denied, manual preview, two roles, subject replacement, world/location backgrounds, per-world gender, coalesced switch, int64, mobile, hangup, RTC and canvas cleanup, late creation cleanup');
+    console.log('PASS: all 26 exact design images, authenticated image endpoint, designs before camera and with camera denied, manual preview, two roles, subject replacement, world/location backgrounds, per-world gender, coalesced switch, int64, mobile, hangup, RTC and canvas cleanup, late creation cleanup');
   }
 } finally { await browser.close(); await server?.close(); }

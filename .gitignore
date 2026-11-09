@@ -10,8 +10,3 @@ debug-*.md
 .deploy-ready/
 .deploy-work/
 .deploy-api/
-# Local-only login prototype.
-api/auth.js
-server/auth.js
-src/login.js
-src/login.css

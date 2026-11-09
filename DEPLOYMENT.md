@@ -19,10 +19,10 @@ Dockerfile 使用 Node 22，只安装生产依赖、复制后端处理器及其�
 ```env
 ALLOWED_ORIGINS=https://dreamcraft-omega.vercel.app
 LIVE_SOCKET_MODE=relay
-PORT=3000
+PORT=8080
 ```
 
-将现有公共域名的 Target Port 设为 `3000`。如采用其他端口，确保它与 `PORT` 相同。
+将现有公共域名的 Target Port 设为 `8080`。如采用其他端口，确保它与 `PORT` 相同。
 
 | 服务变量 | 用途 |
 | --- | --- |
@@ -32,6 +32,8 @@ PORT=3000
 | `ARK_ENDPOINT_ID` | 方舟模型接入点 |
 | `VIDU_API_KEY` | Vidu |
 | `VIDU_AVATARS_JSON` | 按 `世界ID:NPC角色ID` 绑定数字人素材 |
+| `AUTH_USERNAME` / `AUTH_PASSWORD` | 登录账号及密码，只配置在后端 |
+| `AUTH_SESSION_SECRET` | 登录会话签名密钥，使用独立随机值（建议至少 32 字节） |
 
 `VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。优先使用该 NPC 已确认的素材；缺少绑定时使用二次元小女孩兜底。NPC 的代码内绑定位于 `src/config/npcs.js` 的 `vidu` 字段，统一兜底为 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖。可选音色与形象变量见 `.env.example`。
 
@@ -47,7 +49,9 @@ Production 环境变量：
 VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 ```
 
-修改环境变量后重新部署前端。填写来源域名，不带 `/api` 或其他路径。前端 API、设计图、拍照取图和签名 WebSocket 都访问这个地址。
+修改环境变量后重新部署前端。填写来源域名，不带 `/api` 或其他路径。签名 WebSocket 使用这个地址；HTTP API、设计图和拍照取图使用前端同源 `/api/*`，由 `vercel.json` 转发到 Railway。更换后端域名时同步修改该转发地址。
+
+`api/` 不作为 Vercel 函数发布。登录 Cookie 不指定 Domain，由浏览器保存在前端域名，使用 HttpOnly、Secure、SameSite=Lax；无需第三方 Cookie 或跨站 Cookie 授权。
 
 ## 连接保护
 
@@ -55,14 +59,17 @@ VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 
 WebSocket 中转只支持固定 Vidu 路径。签名绑定直播 ID、临时会话凭据和到期时间，不转发浏览器 Cookie或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
 
-本地用户名密码登录原型未发布。来源检查和实例内限流不能代替正式用户鉴权与账户费用额度。
+登录通过 `/api/auth` 校验服务端环境变量，7 天会话用于保护 NPC 对话与角色预览。生产环境必须设置全部三个 `AUTH_` 变量，否则登录返回 503。修改账号、密码或会话密钥会使旧会话失效；退出登录清除浏览器 Cookie。已有签名直播停止请求仍允许执行以释放资源。
+
+当前登录面向一个配置账号，不包含注册、多用户账户管理或费用额度。
 
 ## 上线验证
 
 `/healthz` 必须返回 JSON `{"status":"ok"}`，不能返回 HTML。它只能证明后端运行，第三方连接还需要单独验证：
 
 - 从前端来源进行 OPTIONS 预检，应返回 204 和正确 CORS 来源。
-- `/api/editing?theme=qing&gender=female` 应返回角色 JPEG。
+- 未登录访问 `/api/editing?theme=qing&gender=female` 应返回 401。
+- 从前端登录后刷新仍保持会话，设计图返回角色 JPEG，退出后重新显示登录页。
 - 验证 NPC 会话创建、语音启动、签名 WebSocket 初始化与 RTC 视频首帧。
 - 验证摄像头角色替换、桌面和手机布局，以及关闭预览后的会话与设备释放。
 

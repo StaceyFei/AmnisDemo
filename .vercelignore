@@ -9,8 +9,4 @@ dist/
 .deploy-ready/
 .deploy-work/
 .deploy-api/
-api/auth.js
-server/auth.js
-src/login.js
-src/login.css
 api/

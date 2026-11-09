@@ -4,6 +4,7 @@ import JSONbig from 'json-bigint';
 import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
 import { museumNpcs, npcConfig, fallbackNpcAvatar } from '../src/config/npcs.js';
 import { ignoredBracketTypes, splitDialogueText } from '../src/dialogue-text.js';
+import { authenticated } from './auth.js';
 import { socketTicket } from './live-relay.js';
 import { checkPost } from './security.js';
 
@@ -147,6 +148,7 @@ export default async function handler(req, res) {
       body = JSON.parse(raw);
     }
     if (typeof body === 'string') body = JSON.parse(body);
+    if (body.action !== 'stop' && !authenticated(req)) throw fail('请先登录后再开始对话', 401);
     const result = await conversation(body);
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify(result));

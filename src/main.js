@@ -1,4 +1,5 @@
 import './style.css';
+import { authRequest, showLogin } from './login.js';
 import './qing-theme.css';
 import './workspace.css';
 import './game.css';
@@ -123,6 +124,8 @@ let characterDraft = null;
 let toastTimer;
 const saved = [];
 const app = document.querySelector('#app');
+let loggedIn = false;
+let currentUsername = '';
 const npcMedia = createNpcMedia();
 const studioMedia = createStudioMedia();
 const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: message => toast(message) });
@@ -294,7 +297,7 @@ function studioPage() {
 
 const durationLabel = ms => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 function personalMenu() {
-  return `<button class="game-icon-button memory-entry" data-page="memories" aria-label="旅行记忆" title="旅行记忆" aria-keyshortcuts="v">${icon('book')}</button><button class="account-entry" aria-label="账户（即将开放）" title="账户 · 即将开放" disabled><span class="game-player-avatar">S</span></button>`;
+  return `<button class="game-icon-button memory-entry" data-page="memories" aria-label="旅行记忆" title="旅行记忆" aria-keyshortcuts="v">${icon('book')}</button><span class="account-entry" aria-label="当前账户 ${escapeHTML(currentUsername)}" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></span><button class="account-logout" data-action="logout">退出登录</button>`;
 }
 function closePersonalMenu() { document.querySelector('.personal-menu')?.removeAttribute('open'); }
 function captureMeta() { return { worldId: activeWorldId, worldTitle: selected.title, spot: selected.spots[scene], scene }; }
@@ -386,6 +389,7 @@ function closePhoto() {
 }
 
 function render() {
+  if (!loggedIn) return;
   closePhoto();
   npcMedia.stop();
   studioMedia.stop();
@@ -540,9 +544,19 @@ document.addEventListener('dreamcraft:recording-ready', event => {
 });
 
 document.addEventListener('click', e => {
+  if (!loggedIn) return;
   if (!e.target.closest('.personal-menu')) closePersonalMenu();
   const target = e.target.closest('button, a');
   if (!target) { if(e.target.classList.contains('modal-overlay')) closeDialog(); return; }
+  if (target.dataset.action === 'logout') {
+    target.disabled = true;
+    authRequest({ action: 'logout' }).then(() => {
+      closePhoto(); npcMedia.stop(); studioMedia.stop(); travelMedia.leave(); movement.stop();
+      persistSession(); loggedIn = false; currentUsername = ''; activeWorldId = null; page = 'worlds'; dialog = null; overlayPanel = null;
+      showLogin(app, finishLogin);
+    }).catch(error => { target.disabled = false; toast(error.message); });
+    return;
+  }
   if(target.classList.contains('brand')) { e.preventDefault(); navigate('worlds'); }
   if(target.dataset.page) navigate(target.dataset.page);
   if(target.dataset.panel) openPanel(target.dataset.panel);
@@ -701,6 +715,7 @@ document.addEventListener('change',e=>{
   persistSession();
 });
 document.addEventListener('keydown',e=>{
+  if (!loggedIn) return;
   if(e.key==='Escape') {
     e.preventDefault();
     if(expandedPhotoId) closePhoto();
@@ -727,4 +742,9 @@ document.addEventListener('keydown',e=>{
   if(key==='e') movement.approachNpc();
   if(key==='f') document.querySelector('.game-dock [data-action="capture"]')?.click();
 });
-render();
+function finishLogin(session) { loggedIn = true; currentUsername = session.username || ''; render(); }
+app.innerHTML = '<div class="login-loading" role="status">造梦空间</div>';
+authRequest().then(session => {
+  if (session.authenticated) finishLogin(session);
+  else showLogin(app, finishLogin);
+}).catch(() => showLogin(app, finishLogin));
