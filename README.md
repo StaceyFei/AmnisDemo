@@ -28,7 +28,11 @@ npm run dev
 
 NPC 实时语音使用 `ThinkingType=disabled` 关闭方舟模型的深度思考，避免普通问答出现长时间等待，保持口语回应。
 
-数字人形象用 `VIDU_AVATARS_JSON` 按世界 ID 配置，例如 `{"qing":{"avatar_id":"你的云岫御花园形象ID","render_mode":"scene"},"baker":{"image_uri":"https://你的域名/holmes.png"}}`。在 `.env.local` 中用单引号包住完整 JSON；部署环境变量直接填写 JSON。参考图需要单人、正面、清晰，URL 必须能被 Vidu 访问；也可用 `VIDU_AVATAR_ID` 或 `VIDU_IMAGE_URI` 配置联调时的共用形象。共用形象会用于所有未单独配置的世界。清宫世界的云岫原图为 `src/assets/yunxiu-palace-maid-concept.png`，地图使用同图裁切缩小的 `yunxiu-map.png`。实时数字人使用云岫原立绘与御花园背景合成的 `yunxiu-imperial-garden-reference.jpg`（2560 × 1440）上传到 Vidu，资产 ID 与处理状态记录在 `src/assets/yunxiu-vidu-garden-avatar.json`，本地绑定在 `.env.local` 的 `VIDU_AVATARS_JSON.qing`。原绿幕资产保留历史记录，当前清宫对话已关闭抠色。其他未配置世界仍沿用联调共用形象。Vidu 上传形象资产会在 90 天后自动删除，届时需要重新上传并更新绑定。世界风景图片和 SVG 示意不会自动充当数字人素材。
+数字人形象优先跟随 NPC 身份绑定。`src/config/npcs.js` 集中定义 `characterId`、角色形象来源和可选的 `vidu` 素材；部署环境可用 `VIDU_AVATARS_JSON` 按 `世界ID:NPC角色ID` 覆盖，例如 `{"qing:yunxiu":{"avatar_id":"你的云岫御花园形象ID","render_mode":"scene"},"baker:sherlock-holmes":{"image_uri":"https://你的域名/holmes.png"}}`。在 `.env.local` 中用单引号包住完整 JSON；部署环境变量直接填写完整 JSON。参考图须是该 NPC 已确认的素材，单人、正面、清晰，URL 必须能被 Vidu 访问。单 NPC 世界兼容旧的世界 ID 键；多 NPC 世界分别绑定。
+
+缺少当前 NPC 的绑定时，使用二次元小女孩作为统一兜底；默认素材在 `fallbackNpcAvatar` 中，可用 `VIDU_AVATAR_ID` 或 `VIDU_IMAGE_URI` 覆盖。兜底不会覆盖已有的 NPC 绑定，也不会按提示词临时生成另一张肖像。错误 JSON、无效参考图或不匹配的角色 ID 仍需修正。
+
+云岫的静态原图、地图裁切图和御花园 Vidu 素材在同一 NPC 配置中关联：原图为 `yunxiu-palace-maid-concept.png`，地图为 `yunxiu-map.png`，数字人参考为 `yunxiu-imperial-garden-reference.jpg`；资产记录在 `src/assets/yunxiu-vidu-garden-avatar.json`。其他角色仍需逐个完成正式素材的同源绑定。Vidu 上传素材会在 90 天后自动删除，更新形象或重新上传时须同步更新绑定。世界风景图片和 SVG 示意不会自动充当数字人素材。
 
 链路：玩家麦克风 → 火山 RTC → ASR / 方舟 LLM / TTS → 回复 PCM 转为 24kHz 单声道 s16le → Vidu WebSocket → Vidu 推回同一 RTC 房间。音频跟随 RTC 回调直接转发，用 WebSocket 发送缓冲检测网络拥塞，避免额外定时器积累延迟。字幕由火山 `subv` 消息返回，用户与角色文本分别以 type 9 / 10 提供给 Vidu 动作匹配；开启 `EnableConversationStateCallback` 获取状态，收到语音打断时发送 type 7 并暂停旧回复的转发，下一轮回应时恢复。默认播放 Vidu 推回的音频并静音语音机器人的原音，若账号组件只返回视频，设置 `AVATAR_AUDIO_SOURCE=voice` 播放火山原音，音画延迟需实测调校。Vidu API Key 不发送给浏览器，浏览器使用会话 `client_secret` 建连。
 
@@ -90,7 +94,7 @@ NPC 对话使用与 Voxie 相同的服务端声纹降噪配置：`AgentConfig.Vo
 
 本原型尚未连接世界模型。NPC 语音及实时 Avatar、玩家实时 Vidu Editing 的连接代码已加入，真实体验需要上述服务配置；探索背影仍是 SVG 示意，不使用换装视频替换。全部 13 个预设世界的 39 个地点均有独立图片提示词与对应原创 Mock 插画，按地图地点切换风景。图片由指定的图片生成服务提供；如服务返回默认图或不可用，将显示代码绘制的原创场景插画与风格化人物示意。
 
-「博物奇夜」位于名画漫游之前，三个地点分别为卢浮宫、大英博物馆和秦始皇帝陵博物院，对话角色分别为画中蒙娜丽莎、拉美西斯二世花岗岩胸像和虚构的秦俑将军。地图切换同步角色插画、姓名、人设、开场白与语音对话身份，每位角色的委托状态独立保存。数字人优先使用 `VIDU_AVATARS_JSON` 中的 `museum:mona-lisa`、`museum:ramesses-ii`、`museum:terracotta-general` 配置，其次使用 `museum` 的统一配置；未配置时使用各角色的生成肖像 URL 作为参考图，真实效果依赖图片生成服务和 Vidu。文物苏醒是奇幻设定，对话要求区分史实与想象。世界序列末尾为博物奇夜 → 名画漫游 → 野性呼唤 → 极限征途。
+「博物奇夜」位于名画漫游之前，三个地点分别为卢浮宫、大英博物馆和秦始皇帝陵博物院，对话角色分别为画中蒙娜丽莎、拉美西斯二世花岗岩胸像和虚构的秦俑将军。地图切换同步角色插画、姓名、人设、开场白与语音对话身份，每位角色的委托状态独立保存。数字人分别使用 `VIDU_AVATARS_JSON` 中的 `museum:mona-lisa`、`museum:ramesses-ii`、`museum:terracotta-general` 或各自 NPC 的 `vidu` 绑定；未配置对应角色素材时使用统一的二次元小女孩兜底。`museum` 世界键不能覆盖所有角色。文物苏醒是奇幻设定，对话要求区分史实与想象。世界序列末尾为博物奇夜 → 名画漫游 → 野性呼唤 → 极限征途。
 
 视觉方向：暖白的应用外壳和绘本质感的电影式风景。贝克街用森林绿与暖灯；清宫梦回用宫墙朱红、琉璃金和海棠粉，探索太和殿前、红墙宫道与御花园，与宫廷引路人云岫对话，体验月白旗装与海棠宫装。
 

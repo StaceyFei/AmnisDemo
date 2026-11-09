@@ -55,7 +55,8 @@ const saved = Object.fromEntries(envNames.map(k => [k, process.env[k]]));
 const realFetch = globalThis.fetch;
 try {
   envNames.forEach(k => { process.env[k] = 'fake'; });
-  process.env.RTC_APP_ID = '123456789012345678901234'; process.env.VIDU_AVATARS_JSON = '{}';
+  process.env.RTC_APP_ID = '123456789012345678901234';
+  process.env.VIDU_AVATARS_JSON = '{"baker:sherlock-holmes":{"avatar_id":"fake-holmes"}}';
   const s = await conversation({ action: 'prepare', world: { id: 'qing', npc: '云岫', role: '引路人', context: '御花园' } });
   const other = await conversation({ action: 'prepare', world: { id: 'baker', npc: '福尔摩斯' } });
   assert.notEqual(s.roomId, other.roomId); assert.notEqual(s.botId, s.avatarUserId);

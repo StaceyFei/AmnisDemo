@@ -14,15 +14,15 @@ function withImages(world) {
   return {
     ...world,
     image: imageURL(world.prompt),
-    avatar: imageURL(world.portrait, 'portrait_4_3'),
+    avatar: world.portraitSource || imageURL(world.portrait, 'portrait_4_3'),
     ...(world.coverPrompt ? { coverImage: imageURL(world.coverPrompt, 'portrait_16_9') } : {}),
     ...(world.otherScenePrompts ? { sceneImages: [imageURL(world.prompt), ...world.otherScenePrompts.map(prompt => imageURL(prompt))] } : {}),
   };
 }
 
 function withNpc(world, character) {
-  const { npc, role, greeting, portrait, characterId } = character;
-  return { ...world, npc, role, greeting, portrait, characterId, story: storyFor(character) };
+  const { npc, role, greeting, portrait, portraitSource, characterId } = character;
+  return { ...world, npc, role, greeting, portrait, portraitSource, characterId, story: storyFor(character) };
 }
 
 export function npcAtScene(world, scene = 0) {

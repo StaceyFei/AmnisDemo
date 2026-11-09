@@ -31,9 +31,9 @@ PORT=3000
 | `VOLC_SPEECH_APP_ID` / `VOLC_SPEECH_ACCESS_TOKEN` | ASR / TTS |
 | `ARK_ENDPOINT_ID` | 方舟模型接入点 |
 | `VIDU_API_KEY` | Vidu |
-| `VIDU_AVATARS_JSON` / `VIDU_AVATAR_ID` | 数字人形象 |
+| `VIDU_AVATARS_JSON` | 按 `世界ID:NPC角色ID` 绑定数字人素材 |
 
-`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号。可选音色与形象变量见 `.env.example`。
+`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。优先使用该 NPC 已确认的素材；缺少绑定时使用二次元小女孩兜底。NPC 的代码内绑定位于 `src/config/npcs.js` 的 `vidu` 字段，统一兜底为 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖。可选音色与形象变量见 `.env.example`。
 
 GitHub 新提交可触发自动部署；手动部署时选择包含本次后端修复的最新提交。网页或 GitHub 自动部署不要求另建项目 Token。
 
