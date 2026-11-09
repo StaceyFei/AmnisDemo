@@ -4,10 +4,12 @@ import './workspace.css';
 import './game.css';
 import { createMovement } from './movement.js';
 import { playerBack } from './player-avatar.js';
+import { createPlayerChoices } from './player-choices.js';
+import './character-picker.css';
 import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
-import { createWorlds, createCustomWorld, defaultWorldId, lobbyOrder, npcStory, npcAtScene, presetsFor } from './config/index.js';
-import { playerCostume } from './player-costume.js';
+import { createWorlds, createCustomWorld, defaultWorldId, lobbyOrder, npcStory, npcAtScene } from './config/index.js';
+import { charactersFor } from './config/player-characters.js';
 import { createStudioMedia } from './studio-media.js';
 import './studio.css';
 import './npc.css';
@@ -73,6 +75,13 @@ function drawnScene(w, portrait = false, sceneIndex = 0) {
 }
 function resolveImage(img) {
   if (!(img instanceof HTMLImageElement)) return;
+  if (img.classList.contains('character-design-image')) {
+    const loaded = img.naturalWidth > 0;
+    img.parentElement.classList.toggle('design-loaded', loaded);
+    const status = img.parentElement.querySelector('.character-design-status');
+    if (status) status.textContent = loaded ? '' : '设计图暂时无法加载';
+    return;
+  }
   const isDefault = img.complete && img.naturalWidth === 1832 && img.naturalHeight === 1832;
   if (!isDefault && img.naturalWidth > 0) return;
   const query = new URL(img.src).searchParams;
@@ -97,9 +106,7 @@ let page = 'worlds';
 let activeTab = 'all';
 let dialog = null;
 let scene = 0;
-let outfit = 0;
-let appearance = 0;
-let accessory = 0;
+let gender = 'female';
 let activeWorldId = null;
 let captures = [];
 let questState = 'offered';
@@ -110,13 +117,15 @@ let photoPriorFocus;
 let lastSurface = null;
 let lastPanel = null;
 const sessions = new Map();
+const playerChoices = createPlayerChoices();
+let characterDraft = null;
 let toastTimer;
 const saved = [];
 const app = document.querySelector('#app');
 const npcMedia = createNpcMedia();
 const studioMedia = createStudioMedia();
 const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: message => toast(message) });
-const playerSettings = () => ({ theme: selected.theme, outfit, appearance, accessory });
+const playerSettings = () => ({ theme: selected.theme, gender });
 const currentNpc = () => npcAtScene(selected, scene);
 const conversationWorld = () => {
   const story = npcStory(selected, scene), character = currentNpc();
@@ -135,7 +144,7 @@ const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 function persistSession() {
   if (!activeWorldId) return;
   if (selected.sceneNpcs) npcQuests[scene] = questState;
-  sessions.set(activeWorldId, { scene, outfit, appearance, accessory, movement: movement.snapshot(), captures: [...captures], questState, npcQuests: { ...npcQuests } });
+  sessions.set(activeWorldId, { scene, gender, movement: movement.snapshot(), captures: [...captures], questState, npcQuests: { ...npcQuests } });
 }
 
 function enterWorld(id) {
@@ -145,13 +154,23 @@ function enterWorld(id) {
   persistSession();
   movement.stop();
   selected = world;
+  dialog = null;
+  overlayPanel = null;
+  const choice = playerChoices.get(id);
+  if (!choice) {
+    activeWorldId = null;
+    characterDraft = null;
+    page = 'character';
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  characterDraft = null;
   activeWorldId = id;
   const session = sessions.get(id);
   movement.restore(session?.movement);
   scene = session?.scene ?? 0;
-  outfit = session?.outfit ?? 0;
-  appearance = session?.appearance ?? 0;
-  accessory = session?.accessory ?? 0;
+  gender = choice;
   captures = [...(session?.captures ?? [])];
   questState = session?.questState ?? 'offered';
   npcQuests = { ...(session?.npcQuests ?? {}) };
@@ -170,17 +189,18 @@ function navigate(nextPage) {
   dialog = null;
   overlayPanel = null;
   page = nextPage;
+  characterDraft = null;
   if (nextPage === 'worlds') { travelMedia.leave(); activeWorldId = null; }
   render();
   window.scrollTo(0, 0);
 }
 
 function worldCard(w) {
-  const played = sessions.has(w.id);
+  const played = !!playerChoices.get(w.id);
   return `<article class="portal-card ${w.id===defaultWorldId?'default-portal':''}" data-world-card="${w.id}">
     <img class="portal-image" src="${w.coverImage || w.image}" alt="${escapeHTML(w.title)}的世界风景"/>
     <div class="portal-shade"></div><div class="portal-top"><span>${w.tag}${w.id===defaultWorldId?' / 默认世界':''}</span><div class="portal-tools"><button class="portal-delete" data-delete-world="${w.id}" aria-label="删除世界：${escapeHTML(w.title)}" title="删除世界">${icon('trash')}</button><button class="portal-save ${saved.includes(w.id)?'is-saved':''}" data-save-world="${w.id}" aria-label="${saved.includes(w.id)?'取消收藏':'收藏'}${escapeHTML(w.title)}" aria-pressed="${saved.includes(w.id)}">${icon('heart')}</button></div></div>
-    <div class="portal-copy"><span class="portal-number">${w.number} / ${w.short}</span><h2>${escapeHTML(w.title)}</h2><p>${w.vignette}</p><button class="portal-enter" data-enter-world="${w.id}" aria-label="${played?'继续旅程':'进入世界'}：${escapeHTML(w.title)}"><span>${played?'继续旅程':'进入世界'}</span><span class="portal-enter-arrow">${icon('arrow')}</span></button><span class="portal-progress">${played?`已记录 ${sessions.get(w.id).captures.length} 个片段`:w.preset?'预设世界':'我的世界'}</span></div>
+    <div class="portal-copy"><span class="portal-number">${w.number} / ${w.short}</span><h2>${escapeHTML(w.title)}</h2><p>${w.vignette}</p><button class="portal-enter" data-enter-world="${w.id}" aria-label="${played?'继续旅程':'进入世界'}：${escapeHTML(w.title)}"><span>${played?'继续旅程':'进入世界'}</span><span class="portal-enter-arrow">${icon('arrow')}</span></button><span class="portal-progress">${played?sessions.has(w.id)?`已记录 ${sessions.get(w.id).captures.length} 个片段`:'形象已保存':w.preset?'预设世界':'我的世界'}</span></div>
   </article>`;
 }
 
@@ -201,14 +221,28 @@ function worldHome() {
   </main>`;
 }
 
+function characterPicker() {
+  const characters = charactersFor(selected.theme);
+  return `<main class="character-picker" aria-labelledby="character-picker-heading" ${dialog?'inert':''}>
+    <div class="lobby-backdrop" aria-hidden="true"></div>
+    <header class="character-picker-header"><button class="character-picker-back" data-page="worlds">${icon('back')}返回世界大厅</button><span>${escapeHTML(selected.title)}</span></header>
+    <section class="character-picker-content"><div class="character-picker-intro"><span>YOUR WORLD, YOUR CHARACTER</span><h1 id="character-picker-heading" tabindex="-1">在这里，你是谁？</h1><p>挑选你的形象，开启${escapeHTML(selected.title)}的旅程。</p></div>
+    <div class="entry-character-options" role="group" aria-label="选择世界形象">${characters.map(item => `<button class="entry-character-option" data-entry-gender="${item.gender}" aria-pressed="${characterDraft===item.gender}" aria-label="选择${escapeHTML(item.name)}">
+      <span class="entry-character-design"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}" alt="${escapeHTML(item.name)}设计图" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></span>
+      <span class="entry-character-info"><strong>${escapeHTML(item.name)}</strong><span class="entry-character-check">${icon('check')}</span></span>
+    </button>`).join('')}</div>
+    <footer class="character-picker-footer"><p>旅程中可随时在「我的形象」里更换</p><button class="character-picker-confirm" data-action="confirm-character" ${characterDraft?'':'disabled'}><span>${characterDraft?'以此形象进入世界':'先选择你的形象'}</span>${icon('arrow')}</button></footer></section>
+  </main>`;
+}
+
 function explorePage() {
-  return `<main class="game-stage" data-world-id="${selected.id}" data-player-theme="${selected.theme}" aria-label="${escapeHTML(selected.title)}探索场景" tabindex="0" ${overlayPanel||dialog?'inert':''}>
+  return `<main class="game-stage" data-world-id="${selected.id}" data-player-theme="${selected.theme}" data-player-gender="${gender}" aria-label="${escapeHTML(selected.title)}探索场景" tabindex="0" ${overlayPanel||dialog?'inert':''}>
     <div class="game-scene-view"><img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/></div><div class="game-scene-shade"></div>
     <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" data-page="worlds" aria-label="返回世界大厅">${icon('back')}</button><div><span>${selected.short}</span><h1>${escapeHTML(selected.title)}</h1></div></div><div class="hud-right"><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${selected.sceneWeathers?.[scene] || selected.weather}</span><button class="hud-invite" data-action="invite">${icon('people')}<span>邀请好友</span></button>${personalMenu()}</div></header>
     <div class="view-switch" role="group" aria-label="视角模式"><div class="view-options">${[['follow','追随视角','从玩家背后探索世界'],['first','第一视角','贴近玩家视线'],['cinematic','电影运镜','自动缓慢推移与构图'],['free','自由视角','显示玩家，拖动画面取景']].map(([mode,label,description])=>`<button data-camera="${mode}" aria-pressed="false" title="${description}"><span>${label}</span></button>`).join('')}</div></div><span class="free-view-hint">拖动画面 · 自由取景</span>
     <section class="story-hud"><span>${icon('book')}${questState==='active'?'当前任务':questState==='completed'?'委托已完成':'当前故事'}</span><h2>${questState==='offered'?selected.vignette:escapeHTML(npcStory(selected, scene).task)}</h2><p>${questState==='active'?escapeHTML(npcStory(selected, scene).objective):questState==='completed'?'你已记录目的地的景色，继续探索新的故事吧。':selected.sceneNpcs||scene===0?'与'+currentNpc().npc+'交谈，了解这里发生的故事。':'探索'+selected.spots[scene]+'，或记录沿途的瞬间。'}</p></section>
     <button class="npc-presence" data-action="chat" aria-label="上前和${escapeHTML(currentNpc().npc)}攀谈"><span class="npc-standing">${npcAvatar(selected.theme, false, scene)}</span><span class="npc-ground-shadow"></span><span class="npc-name">${escapeHTML(currentNpc().npc)}<small class="npc-approach-hint">上前攀谈 · E</small></span></button>
-    ${playerBack(selected.theme)}
+    ${playerBack(selected.theme, gender)}
     <button class="minimap-trigger" data-panel="map" aria-label="打开场景地图"><span class="minimap-orbit">${icon('compass')}</span><span class="minimap-label"><small>当前地点</small><strong>${selected.spots[scene]}</strong><span><kbd>M</kbd>地图</span></span></button>
     <div class="game-dock" role="group" aria-label="游戏快捷操作"><button data-panel="studio" aria-keyshortcuts="c"><span class="dock-icon">${icon('wand')}</span><span>我的形象</span><kbd aria-hidden="true">C</kbd></button><button data-action="capture" aria-keyshortcuts="f"><span class="dock-icon">${icon('camera')}</span><span>记录瞬间</span><kbd aria-hidden="true">F</kbd></button></div>
     <div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住方向按钮移动">${[['w','前进','↑'],['a','左移','←'],['s','后退','↓'],['d','右移','→']].map(([key,label,arrow])=>`<button data-move="${key}" aria-label="${label}" aria-keyshortcuts="${key}"><span>${arrow}</span><kbd>${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span></div><div class="action-controls" role="group" aria-label="角色动作"><button class="jump-control" data-jump aria-label="跳跃" aria-keyshortcuts="Space"><span>跳跃</span><kbd>SPACE</kbd></button>${[['crouch','下蹲','Z'],['dodge','闪避','Q'],['sprint','加速','Shift']].map(([kind,label,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" ${['crouch','sprint'].includes(kind)?'aria-pressed="false"':''}><span>${label}</span><kbd>${key.toUpperCase()}</kbd></button>`).join('')}<span class="motion-status" role="status"></span></div></div>
@@ -243,17 +277,17 @@ function closePanel() {
 }
 
 function studioPage() {
-  const presets = presetsFor(selected);
-  const choices = (kind, label, options, value) => `<fieldset class="wardrobe-group"><legend>${label}</legend><div class="wardrobe-options">${options.map((name,i)=>`<button data-player-preset="${kind}" data-preset-index="${i}" aria-pressed="${value===i}" class="${value===i?'active':''}"><span>${escapeHTML(name)}</span>${icon('check')}</button>`).join('')}</div></fieldset>`;
+  const characters = charactersFor(selected.theme);
+  const character = characters.find(item => item.gender === gender);
   return `<main class="content session-content appearance-studio"><div class="subpage-intro"><div><h1>我的形象</h1><p class="intro-description">${escapeHTML(selected.title)} · 在这个世界，换一种模样。</p></div><span class="workspace-status">当前世界专属</span></div>
   <div class="studio-layout"><section class="player-video-preview" aria-label="玩家本人的视频预览"><div class="player-preview-grid">
-    <div class="player-video-card"><div class="video-card-label"><strong>摄像头预览</strong><span>真人输入</span></div><div class="player-video-surface source-surface"><video muted autoplay playsinline aria-label="你的实时摄像头画面"></video><div class="studio-camera-placeholder">${icon('camera')}<p>让你自己入镜</p></div><span class="video-surface-label studio-camera-status" role="status">正在开启摄像头…</span></div></div>
-    <div class="player-video-card"><div class="video-card-label"><strong>重绘预览</strong><span class="studio-mock-label">MOCK</span></div><div class="player-video-surface output-surface"><img class="studio-world-backdrop" src="${sceneImage()}" alt=""/><div class="studio-costume-guide">${playerCostume(selected.theme,outfit,appearance,accessory)}</div><canvas class="studio-player-composite" aria-label="真人面部与世界装扮的合成预览"></canvas><div class="studio-output-label"><strong data-studio-outfit>${escapeHTML(selected.outfit[outfit])}</strong><span class="studio-output-status" role="status">装扮示意</span></div></div></div>
-    </div><div class="studio-preview-footer"><p>保留你的脸与表情，换上这个世界的装扮。</p><button class="text-button" data-action="retry-studio-media" hidden>重试预览 ${icon('arrow')}</button></div></section>
-  <aside class="studio-panel"><span class="wardrobe-eyebrow">WORLD WARDROBE</span><h2>我的世界装扮</h2><p>选择后即时预览</p>
-  ${choices('appearance','形象',presets.appearance,appearance)}
-  ${choices('outfit','服装',selected.outfit,outfit)}
-  ${choices('accessory','饰品',presets.accessory,accessory)}
+    <div class="player-video-card"><div class="video-card-label"><strong>摄像头预览</strong><span>真人输入</span></div><div class="player-video-surface source-surface"><video muted autoplay playsinline aria-label="你的实时摄像头画面"></video><div class="studio-camera-placeholder"><button type="button" class="studio-camera-enable" data-action="enable-studio-media">${icon('camera')}<span>开启摄像头预览</span></button></div><span class="video-surface-label studio-camera-status" role="status">摄像头未开启</span></div></div>
+    <div class="player-video-card"><div class="video-card-label"><strong>世界形象</strong><span>角色预览</span></div><div class="player-video-surface output-surface"><div class="studio-editing-video" aria-label="当前世界中的实时角色画面"></div><div class="studio-editing-placeholder"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}" alt="${escapeHTML(character.name)}设计图预览" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></div><div class="studio-output-label"><strong data-studio-character>${escapeHTML(character.name)}</strong><span class="studio-output-status" role="status">角色设计图</span></div></div></div>
+    </div><div class="studio-preview-footer"><p>面向镜头，露出上半身。角色会跟随你的动作。<br>关闭面板即结束预览。</p><button class="text-button" data-action="retry-studio-media" hidden>重试预览 ${icon('arrow')}</button></div></section>
+  <aside class="studio-panel"><span class="character-eyebrow">WORLD CHARACTER</span><h2>选择角色</h2><p>成为这个世界中的你</p>
+  <div class="character-options" role="group" aria-label="角色形象">${characters.map(item => `<button data-player-gender="${item.gender}" aria-pressed="${gender === item.gender}" class="${gender === item.gender ? 'active' : ''}"><span class="character-design"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}" alt="${escapeHTML(item.name)}设计图" width="128" height="172" decoding="async"/><span class="character-design-status">加载设计图…</span></span><span class="character-option-info"><span class="character-option-name">${escapeHTML(item.name)}</span>${icon('check')}</span></button>`).join('')}</div>
+  <p class="character-description">${escapeHTML(character.description)}</p>
+  <p class="studio-background-note">${icon('pin')}背景 · ${escapeHTML(selected.spots[scene])}</p>
   <p class="studio-saved-note">${icon('check')}仅保存于${escapeHTML(selected.title)}</p></aside></div></main>`;
 }
 
@@ -357,17 +391,18 @@ function render() {
   movement.stop();
   document.documentElement.style.setProperty('--accent', activeWorldId?selected.color:'#31584b');
   document.documentElement.style.setProperty('--accent-soft', activeWorldId?selected.light:'#e8eee8');
-  const surface = page === 'memories' ? 'memories' : activeWorldId || 'lobby';
+  const surface = page === 'memories' ? 'memories' : page === 'character' ? `character-${selected.id}` : activeWorldId || 'lobby';
   const changed = surface !== lastSurface;
   const panelChanged = overlayPanel !== lastPanel;
   const scroll = document.querySelector('.game-panel-scroll')?.scrollTop || 0;
-  const focusedOutfit = document.activeElement?.dataset?.outfit;
-  app.innerHTML = `<div class="game-app ${changed?'surface-arrive':''}">${page === 'memories' ? memorySurface() : `${activeWorldId?explorePage():worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div class="toast" role="status" id="toast"></div>`;
+  const focusedGender = document.activeElement?.dataset?.playerGender;
+  app.innerHTML = `<div class="game-app ${changed?'surface-arrive':''}">${page === 'memories' ? memorySurface() : page === 'character' ? characterPicker() : `${activeWorldId?explorePage():worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div class="toast" role="status" id="toast"></div>`;
   lastSurface = surface;
   lastPanel = overlayPanel;
   updateTravelUI();
   movement.mount(document.querySelector('.game-stage'));
   if (page === 'memories') document.querySelector('.memory-return')?.focus({ preventScroll: true });
+  if (page === 'character') document.querySelector('#character-picker-heading')?.focus({ preventScroll: true });
   const portals = document.querySelector('.portal-track');
   if (portals) {
     portals.addEventListener('wheel', event => {
@@ -387,11 +422,10 @@ function render() {
   document.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
   if (overlayPanel) {
     if (!panelChanged) document.querySelector('.game-panel-scroll').scrollTop = scroll;
-    if (focusedOutfit !== undefined && !panelChanged) document.querySelector(`[data-outfit="${focusedOutfit}"]`)?.focus();
+    if (focusedGender !== undefined && !panelChanged) document.querySelector(`[data-player-gender="${focusedGender}"]`)?.focus();
     else document.querySelector('.game-panel')?.focus();
   }
   if (dialog) showDialog(dialog);
-  if (overlayPanel === 'studio' && !dialog) studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
 }
 
 function toast(message) {
@@ -423,7 +457,7 @@ function showDialog(type) {
   studioMedia.stop();
   movement.stop();
   priorFocus = document.activeElement;
-  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page');
+  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page,.character-picker');
   if (surface) surface.inert = true;
   const panel = document.querySelector('.game-panel');
   if (panel) panel.inert = true;
@@ -433,21 +467,20 @@ function showDialog(type) {
     const story = npcStory(selected, scene), character = currentNpc();
     root.innerHTML = `<section class="npc-face-view" data-theme="${selected.theme}" role="dialog" aria-modal="true" aria-label="与${escapeHTML(character.npc)}面对面交谈">
       <div class="npc-face-scene"><img src="${sceneImage()}" alt=""/><div class="npc-face-shade"></div></div>
-      <div class="npc-closeup">${npcAvatar(selected.theme, true, scene)}</div>
-      <div class="npc-avatar-stream" aria-label="角色实时数字人画面"></div>
+      <div class="npc-avatar-source" aria-hidden="true"></div>
+      <div class="npc-avatar-stream" aria-label="角色实时数字人画面"><canvas></canvas></div>
       <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button><div><h2>${escapeHTML(character.npc)}</h2><p>${escapeHTML(character.role)}</p></div></header>
       <aside class="npc-context">
         <details class="npc-profile" ${matchMedia('(min-width: 961px)').matches?'open':''}><summary>${icon('book')}<span>人物与委托</span>${icon('chevron')}</summary><div class="npc-profile-body"><p class="npc-background">${escapeHTML(story.background)}</p><small class="npc-traits">${escapeHTML(story.traits)}</small><div class="npc-quest" aria-live="polite">${npcQuestCard()}</div></div></details>
       </aside>
-      <div class="npc-self-preview" aria-label="你在世界里的形象"><div class="npc-self-scene"><img src="${sceneImage()}" alt=""/></div><div class="npc-costume-guide">${playerCostume(selected.theme,outfit,appearance,accessory)}</div><video class="npc-camera-source" muted autoplay playsinline aria-hidden="true"></video><canvas class="npc-player-composite" aria-label="真人面部与已选服装的实时合成"></canvas><div class="npc-self-label"><strong>你 · ${escapeHTML(selected.outfit[outfit])}</strong><span class="npc-appearance-hint">正在准备你的形象…</span></div></div>
       <footer class="npc-face-footer">
         <div class="npc-subtitles" aria-label="对话字幕"><div class="npc-subtitle-line npc-subtitle"><span>${escapeHTML(character.npc)}</span><p data-caption="npc">${escapeHTML(character.greeting)}</p></div><div class="npc-subtitle-line player-subtitle"><span>你</span><p data-caption="player" aria-live="polite">你的语音将在这里显示</p></div></div>
-        <div class="npc-audio-meter" aria-label="麦克风音量">${Array.from({length:5},()=>'<i></i>').join('')}</div><button class="npc-media-enable" data-action="enable-npc-media" hidden>重新连入对话</button><p class="npc-media-status" role="status">正在连接麦克风与摄像头…</p><small class="npc-caption-status" role="status">等待实时对话字幕</small><small class="npc-model-note">角色连接后开启实时回应</small>
+        <div class="npc-audio-meter" aria-label="麦克风音量">${Array.from({length:5},()=>'<i></i>').join('')}</div><button class="npc-media-enable" data-action="enable-npc-media" hidden>重新连入对话</button><p class="npc-media-status" role="status">正在连接麦克风…</p><small class="npc-caption-status" role="status">等待实时对话字幕</small><small class="npc-voiceprint-status" role="status" aria-live="polite" aria-atomic="true" hidden></small><small class="npc-model-note">角色连接后开启实时回应</small>
       </footer>
     </section>`;
     root.querySelectorAll('img').forEach(img => { if (img.complete) resolveImage(img); });
     root.querySelector('[data-action="close"]').focus();
-    npcMedia.enable(root.querySelector('.npc-face-view'), playerSettings(), conversationWorld());
+    npcMedia.enable(root.querySelector('.npc-face-view'), conversationWorld());
     return;
   }
   let body = '';
@@ -464,7 +497,7 @@ function showDialog(type) {
   }
   if(type === 'invite') body = `<div class="invite-image"><img src="${selected.image}" alt="${selected.title}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>来${selected.title}，<br>和我一起探索。</h2><span>来自 Stacey 的世界邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>邀请的世界：${selected.title}。当前为邀请卡预览，多人会话待接入。</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
   if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">DREAM CRAFT GUIDE</p><h2>使用说明</h2><p>选择世界，开始探索；也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','选择场景，切换视角，走近角色交谈'],['面对面交谈','与世界里的角色进行实时语音对话'],['我的形象','更换当前世界的形象、服装与饰品'],['旅行记忆','按日期和地点回看照片与旅程录屏']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>右下角「记录瞬间」保存场景与人物照片。点击右上角的书册图标打开旅行记忆，支持放大、下载和删除照片。</p><p class="panel-hint">快捷键：WASD 移动 · E 交谈 · C 我的形象 · F 拍照 · V 旅行记忆 · M 地图</p></div>`;
-  if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">DREAM CRAFT</p><h2>${escapeHTML(selected.title)}</h2><p>旅程与形象设置将保留在当前会话中。</p><button class="primary full" data-action="close">${icon('play')}继续探索</button><button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
+  if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">DREAM CRAFT</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}继续探索</button><button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='chat'?'wide-dialog':''}" role="dialog" aria-modal="true" aria-label="${({chat:'面对面聊天',create:'创建世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
   root.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
   (root.querySelector(type === 'create' ? '#world-name' : ['delete', 'delete-photo'].includes(type) ? '.delete-actions .secondary' : 'input, button'))?.focus();
@@ -484,14 +517,13 @@ function closeDialog() {
   deletingPhotoId = null;
   dialog = null;
   document.querySelector('#modal-root').innerHTML = '';
-  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page');
+  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page,.character-picker');
   if (surface) surface.inert = !!overlayPanel;
   const panel = document.querySelector('.game-panel');
   if (panel) panel.inert = false;
   if (priorFocus?.isConnected) priorFocus.focus();
   else (document.querySelector('.memory-return') || panel || surface)?.focus({ preventScroll: true });
   movement.resume();
-  if (overlayPanel === 'studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
 }
 
 // A finished recording arrives from the world system with its original world ID.
@@ -545,27 +577,53 @@ document.addEventListener('click', e => {
     if (selected.sceneNpcs) questState=npcQuests[scene] ?? 'offered';
     overlayPanel=null; persistSession(); render(); document.querySelector('.minimap-trigger')?.focus();
   }
-  if (target.dataset.playerPreset && overlayPanel === 'studio') {
-    const kind = target.dataset.playerPreset;
-    const value = Number(target.dataset.presetIndex);
-    if (kind === 'appearance') appearance = value;
-    if (kind === 'outfit') outfit = value;
-    if (kind === 'accessory') accessory = value;
+  if (target.dataset.entryGender && page === 'character' && ['female','male'].includes(target.dataset.entryGender)) {
+    characterDraft = target.dataset.entryGender;
+    document.querySelectorAll('[data-entry-gender]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.entryGender === characterDraft));
+    });
+    const confirm = document.querySelector('[data-action="confirm-character"]');
+    confirm.disabled = false;
+    confirm.querySelector('span').textContent = '以此形象进入世界';
+  }
+  if (['female','male'].includes(target.dataset.playerGender) && overlayPanel === 'studio') {
+    gender = target.dataset.playerGender;
+    if (!playerChoices.set(activeWorldId, gender)) toast('形象已保存于本次会话，浏览器暂时无法保存到本地。');
     persistSession();
-    document.querySelectorAll(`[data-player-preset="${kind}"]`).forEach(button => {
-      const active = Number(button.dataset.presetIndex) === value;
+    const stage = document.querySelector('.game-stage');
+    stage.dataset.playerGender = gender;
+    const previousPlayer = stage.querySelector('.follow-player');
+    const hidden = previousPlayer.getAttribute('aria-hidden');
+    previousPlayer.outerHTML = playerBack(selected.theme, gender);
+    stage.querySelector('.follow-player').setAttribute('aria-hidden', hidden);
+    document.querySelectorAll('button[data-player-gender]').forEach(button => {
+      const active = button.dataset.playerGender === gender;
       button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
     });
-    document.querySelector('.studio-costume-guide').innerHTML = playerCostume(selected.theme,outfit,appearance,accessory);
-    document.querySelector('[data-studio-outfit]').textContent = selected.outfit[outfit];
+    const character = charactersFor(selected.theme).find(item => item.gender === gender);
+    document.querySelector('[data-studio-character]').textContent = character.name;
+    const design = document.querySelector('.studio-editing-placeholder img');
+    design.parentElement.classList.remove('design-loaded');
+    design.parentElement.querySelector('.character-design-status').textContent = '加载设计图…';
+    design.src = `/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`;
+    design.alt = `${character.name}设计图预览`;
+    if (design.complete) resolveImage(design);
+    document.querySelector('.character-description').textContent = character.description;
     studioMedia.update(playerSettings());
   }
   const action=target.dataset.action;
+  if(action==='confirm-character' && page==='character' && characterDraft) {
+    if (!playerChoices.set(selected.id, characterDraft)) {
+      // enterWorld uses the in-memory choice even if local storage is unavailable.
+      enterWorld(selected.id);
+      toast('形象已保存于本次会话，浏览器暂时无法保存到本地。');
+    } else enterWorld(selected.id);
+  }
   if(action==='close-photo') closePhoto();
   if(['create','invite','help'].includes(action)) showDialog(action);
   if(action==='chat') movement.approachNpc();
-  if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), playerSettings(), conversationWorld());
-  if(action==='retry-studio-media' && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
+  if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), conversationWorld());
+  if(['enable-studio-media','retry-studio-media'].includes(action) && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
   if(action==='accept-npc-quest' && dialog==='chat' && questState==='offered') {
     questState=captures.includes(npcStory(selected, scene).targetScene)?'completed':'active';
     persistSession();
@@ -591,6 +649,7 @@ document.addEventListener('click', e => {
     const [world] = worlds.splice(index, 1);
     world.references?.forEach(ref => URL.revokeObjectURL(ref.url));
     sessions.delete(world.id);
+    playerChoices.remove(world.id);
     travelMedia.removeWorld(world.id);
     const savedIndex = saved.indexOf(world.id);
     if (savedIndex >= 0) saved.splice(savedIndex, 1);
@@ -648,6 +707,7 @@ document.addEventListener('keydown',e=>{
     else if(dialog) closeDialog();
     else if(overlayPanel) closePanel();
     else if(page === 'memories') navigate(activeWorldId ? 'explore' : 'worlds');
+    else if(page === 'character') navigate('worlds');
     else if(activeWorldId) showDialog('pause');
     return;
   }

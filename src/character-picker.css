@@ -1,0 +1,49 @@
+.character-picker { position: relative; isolation: isolate; min-height: 100dvh; color: #faf5e6; padding: 30px 54px 36px; }
+.character-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #c3d0ca; font-size: 13px; }
+.character-picker-back { display: inline-flex; align-items: center; gap: 10px; padding: 6px 0; background: none; color: inherit; }
+.character-picker-back .icon { width: 19px; }
+.character-picker-back:hover { color: #fff6db; }
+.character-picker-content { width: min(720px, 100%); margin: 30px auto 0; }
+.character-picker-intro { text-align: center; margin-bottom: 28px; }
+.character-picker-intro > span { color: #b2c9be; font-size: 10px; letter-spacing: 3px; }
+.character-picker-intro h1 { margin: 12px 0; font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); font-weight: 500; letter-spacing: 3px; }
+.character-picker-intro p { margin: 0; color: #b6c8c2; font-size: 13px; line-height: 1.8; }
+.entry-character-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.entry-character-option { padding: 0; background: transparent; color: inherit; text-align: left; border-radius: 12px; }
+.entry-character-design { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #a7aaa5; outline: 1px solid #d3dac92b; outline-offset: 4px; transition: outline-color .2s, box-shadow .2s; }
+.entry-character-design img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.entry-character-design .character-design-status { position: absolute; inset: 0; display: grid; place-items: center; color: #253a35; font-size: 12px; background: #c5c8c3; }
+.entry-character-design.design-loaded .character-design-status { display: none; }
+.entry-character-option:hover .entry-character-design { outline-color: #f0e5bd88; }
+.entry-character-option[aria-pressed="true"] .entry-character-design { outline: 2px solid #dece9d; box-shadow: 0 8px 28px #081c2840; }
+.entry-character-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 2px 0; }
+.entry-character-info strong { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: 2px; }
+.entry-character-check { width: 24px; height: 24px; display: grid; place-items: center; color: #e5d5a6; opacity: 0; transition: opacity .2s; }
+.entry-character-check .icon { width: 20px; }
+.entry-character-option[aria-pressed="true"] .entry-character-check { opacity: 1; }
+.character-picker-footer { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 28px; }
+.character-picker-footer p { margin: 0; font-size: 12px; color: #a9beb6; line-height: 1.8; }
+.character-picker-confirm { display: flex; align-items: center; justify-content: space-between; gap: 28px; min-width: 248px; padding: 15px 24px; border-radius: 6px; background: #e8ddba; color: #203830; font-size: 14px; letter-spacing: 1px; transition: background .2s; }
+.character-picker-confirm .icon { width: 20px; }
+.character-picker-confirm:hover:not(:disabled) { background: #f5e9c9; }
+.character-picker-confirm:disabled { background: #c4d0c014; color: #a5b7ad; cursor: default; }
+.character-picker :focus-visible { outline: 2px solid #ede0b6; outline-offset: 7px; }
+.character-picker-intro h1:focus { outline: none; }
+@media (max-width: 600px) {
+  .character-picker { padding: 20px 24px 28px; }
+  .character-picker-header { font-size: 11px; gap: 12px; }
+  .character-picker-content { margin-top: 46px; }
+  .character-picker-intro { margin-bottom: 30px; }
+  .character-picker-intro > span { font-size: 8px; letter-spacing: 2px; }
+  .character-picker-intro p { font-size: 12px; }
+  .entry-character-options { gap: 18px; }
+  .entry-character-info { padding-top: 16px; gap: 2px; }
+  .entry-character-info strong { font-size: 16px; letter-spacing: 1px; }
+  .entry-character-check { width: 18px; }
+  .entry-character-check .icon { width: 17px; }
+  .character-picker-footer { margin-top: 32px; gap: 22px; }
+  .character-picker-confirm { min-width: 248px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-picker * { transition: none; }
+}

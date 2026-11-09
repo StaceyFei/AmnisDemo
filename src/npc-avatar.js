@@ -1,8 +1,15 @@
 // One original character drawing is shared by the encounter and face view.
 import { expansionNpcGear, expansionNpcHead } from './expansion-avatar.js';
 import { museumNpc } from './museum-art.js';
+import yunxiuImage from './assets/yunxiu-map.png';
 export function npcAvatar(theme, closeup = false, scene = 0) {
   if (theme === 'museum') return museumNpc(scene, closeup);
+  if (theme === 'qing') {
+    // The trimmed transparent portrait shares the map's bottom/ground anchor.
+    return `<svg class="npc-art npc-art-yunxiu" viewBox="${closeup ? '0 -12 240 260' : '0 0 240 620'}" fill="none" aria-hidden="true">
+      <image href="${yunxiuImage}" x="20" y="0" width="200" height="620" preserveAspectRatio="xMidYMax meet"/>
+    </svg>`;
+  }
   const palettes = {
     fairytale: ['#b29dbd', '#ecdeeb', '#837190', '#685447', '#ddc799'],
     jurassic: ['#8e9971', '#d9d0ad', '#4b6448', '#303d31', '#c6aa72'],

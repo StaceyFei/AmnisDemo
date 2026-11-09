@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import handler from './server/conversation.js';
 import sceneImage from './server/scene-image.js';
+import editing from './server/editing.js';
 
 export default defineConfig(({ mode }) => {
   // Vite restarts in the same process. Remove values previously copied from
@@ -15,6 +16,17 @@ export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
   return {
     server: { proxy: {
+      '^/__editing/live/ws/live/connect(?:\\?|$)': {
+        target: 'https://api.vidu.cn', changeOrigin: true, ws: true,
+        rewrite: path => path.replace(/^\/__editing/, ''),
+        configure(proxy) {
+          proxy.on('proxyReqWs', request => {
+            const allowed = new Set(['host', 'connection', 'upgrade', 'sec-websocket-key',
+              'sec-websocket-version', 'sec-websocket-protocol', 'sec-websocket-extensions']);
+            for (const name of request.getHeaderNames()) if (!allowed.has(name.toLowerCase())) request.removeHeader(name);
+          });
+        },
+      },
       '^/__avatar/live/[0-9]+/stream(?:\\?|$)': {
         target: 'https://api.vidu.cn', changeOrigin: true, ws: true,
         rewrite: path => path.replace(/^\/__avatar\/live\//, '/live/v1/external-lives/'),
@@ -32,5 +44,6 @@ export default defineConfig(({ mode }) => {
     plugins: [{ name: 'conversation-api', configureServer(server) {
     server.middlewares.use('/api/conversation', handler);
     server.middlewares.use('/api/scene-image', sceneImage);
+    server.middlewares.use('/api/editing', editing);
   } }] };
 });

@@ -87,6 +87,7 @@ export function createAvatarSocket({ liveId, clientSecret, onError, WebSocketCla
   ws.addEventListener('close', () => error('数字人连接已断开，请重新连接'));
   return {
     connected, stop,
+    resetBaseline() { if (ready && !stopped) send(15); },
     audio(frames) {
       if (!ready || stopped) return;
       // RTC callbacks already follow the audio clock. A second timer drifts

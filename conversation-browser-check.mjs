@@ -23,6 +23,10 @@ await context.addInitScript(() => {
 const openConversation = async () => {
   await page.goto(base);
   await page.locator('[data-enter-world="qing"]').click();
+  if (await page.locator('.character-picker').count()) {
+    await page.locator('[data-entry-gender="female"]').click();
+    await page.locator('[data-action="confirm-character"]').click();
+  }
   await page.keyboard.press('e');
   await page.locator('.npc-face-view').waitFor();
 };

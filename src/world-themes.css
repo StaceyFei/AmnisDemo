@@ -1,6 +1,5 @@
 .illustrated-theme > svg { width: 100%; height: 100%; display: block; }
-.output-surface > .illustrated-theme,
-.npc-self-scene > .illustrated-theme { filter: blur(6px) brightness(.75); transform: scale(1.1); }
+.output-surface > .illustrated-theme { filter: blur(6px) brightness(.75); transform: scale(1.1); }
 .world-space { background: #132842; }
 .world-palace { background: #253b36; }
 .world-shanhai { background: #b4d6c4; }

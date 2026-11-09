@@ -25,19 +25,19 @@ async function embeddableImage(source) {
 }
 
 // Only scenery and character artwork belong in a travel photo.
-export function scenePhotoFilter(stage) {
+export function scenePhotoFilter(stage, { backgroundOnly = false } = {}) {
   return node => {
     if (!(node instanceof Element)) return true;
     if (node.matches('.npc-name, .npc-approach-hint, .art-address, .character-caption')) return false;
     if (node instanceof HTMLImageElement && node.style.display === 'none') return false;
     if (node.parentElement === stage) {
-      return node.matches('.game-scene-view, .game-scene-shade, .npc-presence, .follow-player');
+      return node.matches(backgroundOnly ? '.game-scene-view, .game-scene-shade' : '.game-scene-view, .game-scene-shade, .npc-presence, .follow-player');
     }
     return true;
   };
 }
 
-export async function captureScenePhoto(stage) {
+export async function captureScenePhoto(stage, { backgroundOnly = false, pixelRatio = Math.min(window.devicePixelRatio || 1, 2) } = {}) {
   if (!stage?.isConnected) throw new Error('请进入世界后再拍照。');
   // Let the existing scene image finish loading or switch to its drawn fallback.
   let timeout;
@@ -60,8 +60,8 @@ export async function captureScenePhoto(stage) {
     for (const { image, dataUrl } of prepared) image.src = dataUrl;
     await Promise.all(prepared.map(({ image }) => image.decode()));
     const blob = await toBlob(stage, {
-    filter: scenePhotoFilter(stage),
-    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    filter: scenePhotoFilter(stage, { backgroundOnly }),
+    pixelRatio,
     skipFonts: true,
     onImageErrorHandler: () => { throw new Error('场景图片暂时无法导出，请稍后重试。'); },
     // SVG gradients inherit character colors from CSS custom properties.

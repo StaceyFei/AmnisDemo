@@ -1,57 +1,152 @@
+import { createEditingSocket } from './editing-protocol.js';
+
+async function api(action, data = {}) {
+  let response;
+  try {
+    response = await fetch('/api/editing', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
+  } catch { throw new Error('连接暂时中断，请重试预览'); }
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || '角色预览连接失败');
+  return result;
+}
 export function createStudioMedia() {
-  let generation = 0, stream = null, composite = null;
-  let currentSettings = null;
-  function stop() {
-    generation++;
-    composite?.stop(); composite = null;
-    stream?.getTracks().forEach(track => track.stop()); stream = null;
-    currentSettings = null;
-  }
+  let active = null;
+  function stop() { active?.stop(); active = null; }
   async function enable(root, settings) {
     if (!root) return;
     stop();
-    const token = generation;
-    currentSettings = { ...settings };
-    const video = root.querySelector('video');
+    let stopped = false, stream, engine, SDK, socket, session, live, backgroundInput, rtcPending = Promise.resolve();
+    let expiry, frameDeadline, switchTimer, updateVersion = 0, ready = false, frameShown = false;
+    let currentSettings = { ...settings }, sentImage;
+    const video = root.querySelector('.source-surface video');
     const status = root.querySelector('.studio-camera-status');
     const hint = root.querySelector('.studio-output-status');
     const retry = root.querySelector('[data-action="retry-studio-media"]');
-    retry.hidden = true;
-    status.textContent = '正在开启摄像头…';
-    const alive = () => token === generation && root.isConnected;
-    let acquired;
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
-      acquired = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
-      if (!alive()) { acquired.getTracks().forEach(track => track.stop()); return; }
-      stream = acquired; video.srcObject = stream;
-      await video.play();
-      if (!alive()) return;
-      root.classList.add('studio-media-active');
-      status.textContent = '摄像头已开启';
-      hint.textContent = '正在准备实时预览…';
-      stream.getTracks().forEach(track => track.addEventListener('ended', () => {
-        if (!alive()) return;
-        stop(); video.srcObject = null; root.classList.remove('studio-media-active');
-        status.textContent = '摄像头已断开'; hint.textContent = '装扮示意';
-        retry.hidden = false;
-      }, { once: true }));
-      try {
-        const { startPlayerComposite } = await import('./player-compositor.js');
-        const result = await startPlayerComposite(video, root.querySelector('canvas'), currentSettings, hint, alive);
-        if (!alive()) { result?.stop(); return; }
-        composite = result;
-      } catch {
-        if (alive()) { hint.textContent = '合成未就绪，可重试预览'; retry.hidden = false; }
+    const enableButton = root.querySelector('[data-action="enable-studio-media"]');
+    const output = root.querySelector('.studio-editing-video');
+    const alive = () => !stopped && root.isConnected;
+    const rtcCall = operation => { rtcPending = Promise.resolve(operation()); return rtcPending; };
+    function end() {
+      if (stopped) return;
+      stopped = true; updateVersion++;
+      clearTimeout(expiry); clearTimeout(frameDeadline); clearTimeout(switchTimer);
+      socket?.stop();
+      if (live) void api('stop', { ticket: live.ticket }).catch(() => {});
+      backgroundInput?.stop();
+      stream?.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
+      root.classList.remove('studio-media-active', 'studio-editing-active');
+      enableButton.hidden = false;
+      enableButton.disabled = false;
+      enableButton.removeAttribute('aria-busy');
+      enableButton.querySelector('span').textContent = '开启摄像头预览';
+      output.replaceChildren();
+      if (engine) {
+        const current = engine; engine = null;
+        rtcPending.catch(() => {}).then(() => current.leaveRoom()).catch(() => {}).finally(() => SDK.destroyEngine(current));
       }
-    } catch (error) {
-      acquired?.getTracks().forEach(track => track.stop());
+    }
+    function fail(error) {
       if (!alive()) return;
-      stop(); video.srcObject = null; root.classList.remove('studio-media-active');
-      status.textContent = error.name === 'NotAllowedError' ? '请允许浏览器使用摄像头' : error.name === 'NotFoundError' ? '未找到摄像头' : '摄像头暂不可用';
-      hint.textContent = '装扮示意'; retry.hidden = false;
+      end(); status.textContent = '预览已暂停'; hint.textContent = error.message; retry.hidden = false; enableButton.hidden = true;
+    }
+    async function updateImage() {
+      const version = ++updateVersion;
+      try {
+        const { image } = await api('reference', currentSettings);
+        if (!alive() || version !== updateVersion || !ready || image === sentImage) return;
+        if (socket.switchImage(image)) {
+          sentImage = image; hint.textContent = '正在切换角色，画面将在数秒内更新…';
+          // Successful switches have no acknowledgement. Do not resend them.
+          clearTimeout(switchTimer);
+          switchTimer = setTimeout(() => { if (alive()) hint.textContent = '实时角色 · 当前世界背景'; }, 6000);
+        }
+      } catch (error) { if (alive()) { hint.textContent = error.message; retry.hidden = false; } }
+    }
+    active = { stop: end, pause: () => fail(new Error('预览已暂停，点击重试继续')), update(next) {
+      Object.assign(currentSettings, next);
+      updateVersion++;
+      clearTimeout(switchTimer);
+      if (ready) switchTimer = setTimeout(updateImage, 350);
+    } };
+    retry.hidden = true; enableButton.hidden = false; enableButton.disabled = true;
+    enableButton.setAttribute('aria-busy', 'true');
+    enableButton.querySelector('span').textContent = '正在开启摄像头…';
+    status.textContent = '正在开启摄像头…'; hint.textContent = '等待角色画面';
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('浏览器不支持摄像头');
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 25 } } });
+      if (!alive()) { stream.getTracks().forEach(track => track.stop()); return; }
+      video.srcObject = stream; await video.play();
+      if (!alive()) return;
+      root.classList.add('studio-media-active'); status.textContent = '摄像头已开启'; hint.textContent = '正在准备世界背景…';
+      stream.getVideoTracks()[0].addEventListener('ended', () => fail(new Error('摄像头已断开，请重试')), { once: true });
+      session = await api('prepare');
+      if (!alive()) return;
+      const { startStudioBackground } = await import('./studio-background.js');
+      if (!alive()) return;
+      const preparedBackground = await startStudioBackground(video, document.querySelector('.game-stage'), alive, fail);
+      if (!alive()) { preparedBackground?.stop(); return; }
+      backgroundInput = preparedBackground;
+      hint.textContent = '正在连接角色替换服务…';
+      const module = await import('@volcengine/rtc');
+      if (!alive()) return;
+      SDK = module.default; engine = SDK.createEngine(session.appId);
+      engine.on(SDK.events.onError, () => fail(new Error('角色视频连接发生错误，请重试')));
+      engine.on(SDK.events.onUserUnpublishStream, ({ userId }) => {
+        if (userId === session.renderUserId) fail(new Error('角色画面已断开，请重试'));
+      });
+      engine.on(SDK.events.onUserPublishStream, ({ userId, mediaType }) => {
+        if (!alive() || userId !== session.renderUserId || mediaType === module.MediaType.AUDIO) return;
+        engine.setPlaybackVolume(userId, module.StreamIndex.STREAM_INDEX_MAIN, 0);
+        const resultVideo = engine.setRemoteVideoPlayer(module.StreamIndex.STREAM_INDEX_MAIN,
+          { userId, renderDom: output, renderMode: module.VideoRenderMode.RENDER_MODE_FIT });
+        if (!resultVideo) return;
+        resultVideo.muted = true;
+        const reveal = () => {
+          if (!alive() || !resultVideo.videoWidth || frameShown) return;
+          frameShown = true; clearTimeout(frameDeadline);
+          root.classList.add('studio-editing-active'); hint.textContent = '实时角色 · 当前世界背景';
+        };
+        resultVideo.addEventListener('loadeddata', reveal, { once: true });
+        resultVideo.addEventListener('playing', reveal, { once: true });
+        reveal();
+      });
+      await rtcCall(() => engine.setVideoSourceType(module.StreamIndex.STREAM_INDEX_MAIN, module.VideoSourceType.VIDEO_SOURCE_TYPE_EXTERNAL));
+      if (!alive()) return;
+      await rtcCall(() => engine.setExternalVideoTrack(module.StreamIndex.STREAM_INDEX_MAIN, backgroundInput.track));
+      if (!alive()) return;
+      await rtcCall(() => engine.setVideoEncoderConfig({ width: 640, height: 480, frameRate: 20, maxKbps: 1000 }));
+      if (!alive()) return;
+      await rtcCall(() => engine.joinRoom(session.token, session.roomId, { userId: session.userId },
+        { isAutoPublish: false, isAutoSubscribeAudio: false, isAutoSubscribeVideo: true, roomProfileType: module.RoomProfileType.chat }));
+      if (!alive()) return;
+      await rtcCall(() => engine.publishStream(module.MediaType.VIDEO));
+      if (!alive()) return;
+      ({ image: sentImage } = await api('reference', currentSettings));
+      if (!alive()) return;
+      live = await api('create', { ticket: session.ticket, image: sentImage });
+      if (!alive()) { await api('stop', { ticket: live.ticket }).catch(() => {}); return; }
+      socket = createEditingSocket({ ...live, onError: fail, onSwitchError: error => {
+        if (alive()) { clearTimeout(switchTimer); hint.textContent = error.message; retry.hidden = false; }
+      } });
+      await socket.connected;
+      if (!alive()) return;
+      ready = true; hint.textContent = frameShown ? '实时角色 · 当前世界背景' : '正在生成你的角色…';
+      expiry = setTimeout(() => fail(new Error('本次预览已结束，可以重新开启')), Math.min(session.expiresAt - Date.now(), live.duration * 1000));
+      if (!frameShown) frameDeadline = setTimeout(() => fail(new Error('未收到角色画面，请重试')), 30000);
+      await updateImage();
+    } catch (error) {
+      if (live && !socket) await api('stop', { ticket: live.ticket }).catch(() => {});
+      if (alive()) fail(new Error(error.name === 'NotAllowedError' ? '请允许浏览器使用摄像头'
+        : error.name === 'NotFoundError' ? '未找到摄像头' : error.message));
     }
   }
   window.addEventListener('pagehide', stop);
-  return { enable, stop, update: settings => { if (currentSettings) Object.assign(currentSettings, settings); } };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && active) active.pause();
+  });
+  return { enable, stop, update: settings => active?.update(settings) };
 }

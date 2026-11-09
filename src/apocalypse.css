@@ -1,7 +1,6 @@
 .world-apocalypse { background: #344750; }
 .world-apocalypse > svg { width: 100%; height: 100%; display: block; }
-.output-surface > .world-apocalypse,
-.npc-self-scene > .world-apocalypse { filter: blur(6px) brightness(.72); transform: scale(1.1); }
+.output-surface > .world-apocalypse { filter: blur(6px) brightness(.72); transform: scale(1.1); }
 .portal-card[data-world-card="apocalypse"] .portal-shade { background: linear-gradient(0deg, #14222df5, #263438a1 38%, transparent 75%); }
 .game-stage[data-player-theme="apocalypse"] .game-scene-shade { background: linear-gradient(180deg, #14233188, transparent 30%), linear-gradient(0deg, #14232d80, transparent 38%); }
 .game-stage[data-player-theme="apocalypse"] .follow-player { --player-cloth: #778071; --player-cloth-light: #a1a891; --player-cloth-dark: #394a48; --player-trim: #9b8766; }

@@ -4,6 +4,7 @@ import JSONbig from 'json-bigint';
 import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
 import { museumNpcs } from '../src/config/npcs.js';
 import { imageURL } from '../src/config/index.js';
+import { ignoredBracketTypes, splitDialogueText } from '../src/dialogue-text.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -54,7 +55,12 @@ function avatarFor(worldId, character) {
     : process.env.VIDU_IMAGE_URI ? { image_uri: process.env.VIDU_IMAGE_URI } : null);
   if (!avatar || (!avatar.avatar_id && !avatar.image_uri)) throw fail('这个世界尚未配置数字人形象，请配置对应的 Vidu Avatar ID 或参考图', 503);
   if (avatar.image_uri && !/^https:\/\//.test(avatar.image_uri)) throw fail('数字人参考图需要可公开访问的 HTTPS 地址', 503);
-  return avatar.avatar_id ? { avatar_id: String(avatar.avatar_id) } : { image_uri: avatar.image_uri };
+  if (avatar.chroma_key && avatar.chroma_key !== '#00ff00') throw fail('数字人透明处理目前需要纯绿幕参考图', 503);
+  if (avatar.render_mode && avatar.render_mode !== 'scene') throw fail('数字人画面模式配置无效', 503);
+  if (avatar.render_mode === 'scene' && avatar.chroma_key) throw fail('完整场景数字人不能同时启用绿幕处理', 503);
+  return { ...(avatar.avatar_id ? { avatar_id: String(avatar.avatar_id) } : { image_uri: avatar.image_uri }),
+    ...(avatar.chroma_key ? { chroma_key: avatar.chroma_key } : {}),
+    ...(avatar.render_mode ? { render_mode: avatar.render_mode } : {}) };
 }
 const limitedText = (value, limit) => String(value || '').slice(0, limit);
 export async function conversation(body) {
@@ -74,6 +80,8 @@ export async function conversation(body) {
       greeting: limitedText(character?.greeting ?? body.world?.greeting, 500) };
     return { ticket: ticket(session), appId: process.env.RTC_APP_ID, roomId: session.room, userId: session.user,
       botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
+      chromaKey: avatar.chroma_key,
+      avatarRenderMode: avatar.render_mode,
       token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, session.room, session.user, Math.floor(exp / 1000)) };
   }
   const s = verify(body.ticket);
@@ -87,7 +95,8 @@ export async function conversation(body) {
     const response = await fetch('https://api.vidu.cn/live/s_avatar/component', {
       method: 'POST', headers: { Authorization: `Token ${process.env.VIDU_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: 'vidu-s2', resolution: '720p', persona: avatarPersona(s),
-        ...s.avatar, customer_rtc: { provider: 'volcengine', app_id: process.env.RTC_APP_ID,
+        ...(s.avatar.avatar_id ? { avatar_id: s.avatar.avatar_id } : { image_uri: s.avatar.image_uri }),
+        customer_rtc: { provider: 'volcengine', app_id: process.env.RTC_APP_ID,
           channel_id: s.room, user_id: s.avatarUser,
           token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, s.room, s.avatarUser, Math.floor(s.exp / 1000)) },
         action: { enabled: true, library_id: process.env.VIDU_ACTION_LIBRARY_ID || '0' } }),
@@ -100,10 +109,13 @@ export async function conversation(body) {
   if (body.action === 'start') {
     const speech = process.env.VOLC_SPEECH_APP_ID, speechToken = process.env.VOLC_SPEECH_ACCESS_TOKEN;
     await voiceAPI('StartVoiceChat', { ...base,
-      AgentConfig: { UserId: s.bot, TargetUserId: [s.user], WelcomeMessage: s.greeting, EnableConversationStateCallback: true },
+      // WelcomeMessage bypasses RTC's bracket filter, so clean it explicitly.
+      AgentConfig: { UserId: s.bot, TargetUserId: [s.user], WelcomeMessage: splitDialogueText(s.greeting).spoken, EnableConversationStateCallback: true,
+        // Match Voxie: automatic enrollment (no IdList), V2 processing and verification.
+        VoicePrint: { Mode: 1, EnableSV: true, VoiceDuration: 2, Score: 35, ProcessMode: 2, SVMode: 2 } },
       Config: { ASRConfig: { Provider: 'volcano', ProviderParams: { Mode: 'bigmodel', AppId: speech,
         AccessToken: speechToken, ApiResourceId: 'volc.seedasr.sauc.duration', StreamMode: 2 } },
-      TTSConfig: { Provider: 'volcano_bidirection', ProviderParams: {
+      TTSConfig: { Provider: 'volcano_bidirection', IgnoreBracketText: ignoredBracketTypes, ProviderParams: {
         app: { appid: speech, token: speechToken }, audio: { voice_type: process.env.VOLC_TTS_VOICE || 'zh_female_sajiaoxuemei_uranus_bigtts', speech_rate: 0 },
         ResourceId: process.env.VOLC_TTS_RESOURCE_ID || 'seed-tts-2.0' } },
       LLMConfig: { Mode: 'ArkV3', EndPointId: process.env.ARK_ENDPOINT_ID, HistoryLength: 20, ThinkingType: 'disabled',
