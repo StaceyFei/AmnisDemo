@@ -1,6 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import JSONbig from 'json-bigint';
 import WebSocket from 'ws';
+import { socketTicket } from './live-relay.js';
+import { checkPost } from './security.js';
 import { rtcToken } from './conversation.js';
 import references from './character-references.json' with { type: 'json' };
 import { playerEditingType } from '../src/config/player-characters.js';
@@ -99,7 +101,9 @@ export async function editing(body) {
       : `角色预览创建失败（${result.code || response.status}）`, 502);
   }
   const liveId = String(result.live.id), clientSecret = result.client_secret;
-  return { liveId, clientSecret, ticket: sign({ ...session, liveId, clientSecret }),
+  return { liveId, clientSecret, socketTicket: socketTicket('editing', liveId, clientSecret, session.exp),
+    socketMode: process.env.LIVE_SOCKET_MODE === 'direct' ? 'direct' : 'relay',
+    ticket: sign({ ...session, liveId, clientSecret }),
     duration: Number(result.live.live_duration) || 120 };
 }
 export default async function handler(req, res) {
@@ -119,7 +123,7 @@ export default async function handler(req, res) {
       return;
     }
     if (req.method !== 'POST') throw fail('请求方式不支持', 405);
-    if (req.headers.origin && ![`https://${req.headers.host}`, `http://${req.headers.host}`].includes(req.headers.origin)) throw fail('请求来源无效', 403);
+    checkPost(req);
     let body = req.body;
     if (!body) {
       let raw = '';

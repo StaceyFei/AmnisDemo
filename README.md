@@ -20,11 +20,11 @@ npm run dev
 
 新增预设世界时，在 `worlds.js` 中添加世界，在 `npcs.js` 中用相同 ID 添加角色，并在 `index.js` 的 `lobbyOrder` 中安排展示顺序。`main.js` 从统一入口读取配置，只维护页面与交互。
 
-面对面模型已加入火山 RTC 语音对话与 **Vidu S2 Avatar 组件版**的连接代码。`npm run dev` 同时提供本地 `/api/conversation`，Vercel 部署时由 `api/conversation.js` 提供服务端接口。静态 `vite preview` 只预览页面，不提供模型接口。
+面对面模型已加入火山 RTC 语音对话与 **Vidu S2 Avatar 组件版**的连接代码。`npm run dev` 同时提供本地 `/api/conversation`。生产环境采用 Vercel 前端 + Railway Node 后端，前端通过 `VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app` 访问后端。仓库的 Dockerfile 与 `railway.json` 使用 Node 22、`npm start` 和 `/healthz`，详见 [DEPLOYMENT.md](./DEPLOYMENT.md)。静态 `vite preview` 只预览页面，不提供模型接口。
 
-本地开发时，Vidu 控制与音频 WebSocket 通过同源的 Vite 服务中转，避免特定 Chrome 会话的外部直连问题；中转仅转发 WebSocket 协议头，不转发浏览器 Cookie 或扩展添加的环境头。生产构建仍直连 Vidu，Vercel 无服务器函数不承担持久 WebSocket 中转。
+本地开发时，Vidu 控制与音频 WebSocket 通过同源的 Vite 服务中转。配置生产后端地址后，WebSocket 通过 Railway 中转，签名凭据绑定单场直播和到期时间；不转发浏览器 Cookie 或扩展环境头。Vercel 只部署前端静态资源。
 
-将 `.env.example` 复制为 `.env.local`，配置火山 RTC / ASR / TTS / 方舟服务和 `VIDU_API_KEY`。本地已复用 Voxie 的七项火山服务配置，并配置 Vidu 密钥与测试形象；已通过真实 Chrome 会话中的开场、连续两轮语音回应、打断恢复与退出验证。密钥只在服务端读取，不添加 `VITE_` 前缀，不提交到 Git。公网环境需在 Vercel 项目中单独配置环境变量。
+将 `.env.example` 复制为 `.env.local`，配置火山 RTC / ASR / TTS / 方舟服务和 `VIDU_API_KEY`。本地已通过真实 Chrome 会话中的开场、连续两轮语音回应、打断恢复与退出验证。密钥只在服务端读取，不添加 `VITE_` 前缀，不提交到 Git。生产密钥配置在 Railway Variables；Vercel 只配置公开的 `VITE_API_BASE_URL`。生产云端链路需在部署后单独验证。
 
 NPC 实时语音使用 `ThinkingType=disabled` 关闭方舟模型的深度思考，避免普通问答出现长时间等待，保持口语回应。
 
@@ -76,7 +76,7 @@ NPC 对话使用与 Voxie 相同的服务端声纹降噪配置：`AgentConfig.Vo
 
 背景默认采用当前地图地点，与探索中的场景一致。`src/studio-background.js` 仅在形象面板加载本地 MediaPipe 人物分割，把摄像头前景合成到不含玩家、NPC 和 HUD 的当前场景上，再通过 Canvas 视频轨上传到独立火山 RTC 房间。Vidu 订阅此输入并做主体替换，因此背景与角色切换可以同时生效，无需轮流切换两个互斥的 Editing 模式。生成画面不做水平镜像，保留世界场景的方向；本人输入预览仍镜像。切换地点后再次打开面板即采用新背景。
 
-本地 `/api/editing` 和 Vercel `api/editing.js` 提供参考图读取、签名会话与创建接口，Editing HTTP 鉴权使用无 `Token` 前缀的 API Key；浏览器仅获得短期 `client_secret`。需要服务端配置 `VIDU_API_KEY`、`RTC_APP_ID`、`RTC_APP_KEY`。Vidu 使用 `customer_rtc.provider: volcengine` 订阅 `sub_user_id` 输入，以另一 `user_id` 发布结果。不采集、上传或订阅音频，与 NPC 对话完全独立。本地 WebSocket 通过 `/__editing` 代理，部署后直连官方 Editing WebSocket。关闭面板、导航、切换到后台或离开页面时挂断直播、退出 RTC 并释放摄像头、Canvas 视频轨、人物分割模型和背景位图；迟到的设备或背景模型准备结果会释放，迟到的直播创建结果由签名停止接口挂断。连接失败、缺少设备或配置时显示具体状态并允许重试。单场时长以 Vidu 创建结果的 `live_duration` 为准，最长不超过本地十分钟凭证；结束后可以重试。官方当前计费为实际直播每秒 1 积分，连接初始化成功起计费，挂断结束计费。
+本地与 Railway `/api/editing` 提供参考图读取、签名会话与创建接口，Editing HTTP 鉴权使用无 `Token` 前缀的 API Key；浏览器仅获得短期 `client_secret`。需要服务端配置 `VIDU_API_KEY`、`RTC_APP_ID`、`RTC_APP_KEY`。Vidu 使用 `customer_rtc.provider: volcengine` 订阅 `sub_user_id` 输入，以另一 `user_id` 发布结果。不采集、上传或订阅音频，与 NPC 对话完全独立。本地 WebSocket 通过 `/__editing` 代理，生产设置 `LIVE_SOCKET_MODE=relay`，通过 Railway 的签名 WebSocket 中转连接官方服务。关闭面板、导航、切换到后台或离开页面时挂断直播、退出 RTC 并释放摄像头、Canvas 视频轨、人物分割模型和背景位图；迟到的设备或背景模型准备结果会释放，迟到的直播创建结果由签名停止接口挂断。连接失败、缺少设备或配置时显示具体状态并允许重试。单场时长以 Vidu 创建结果的 `live_duration` 为准，最长不超过本地十分钟凭证；结束后可以重试。官方当前计费为实际直播每秒 1 积分，连接初始化成功起计费，挂断结束计费。
 
 `npm run check:editing:browser` 使用模拟传输与真实浏览器设备流程验证男女选择、角色参考图、背景合成轨、视频展示、切换、手机布局和退出清理，不调用真实模型。`node editing-browser-check.mjs --live` 在已启动的 localhost:5173 上执行有时长限制的真实模拟摄像头联调，会消耗 Vidu 积分。`node generate-player-characters.mjs` 重新生成缺失的参考资产，可传入世界 ID 仅生成对应世界；需要 `ARK_IMAGE_API_KEY` 或 `ARK_API_KEY`，本地也可复用相邻 Voxie 的 `ARK_API_KEY`。生成节点为 `ep-20260708213403-gzt6b`，输出存档后正常预览不再调用 Seedream。
 

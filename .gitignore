@@ -7,3 +7,11 @@ debug-*.md
 .vercel
 .env*
 !.env.example
+.deploy-ready/
+.deploy-work/
+.deploy-api/
+# Local-only login prototype.
+api/auth.js
+server/auth.js
+src/login.js
+src/login.css

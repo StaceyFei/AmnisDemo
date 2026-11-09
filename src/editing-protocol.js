@@ -1,11 +1,11 @@
 import { playerEditingType } from './config/player-characters.js';
+import { liveSocketURL } from './backend.js';
 
-export function createEditingSocket({ liveId, clientSecret, onError, onSwitchError, WebSocketClass = WebSocket }) {
+export function createEditingSocket({ liveId, clientSecret, socketTicket, socketMode, onError, onSwitchError, WebSocketClass = WebSocket }) {
   const connId = crypto.randomUUID();
   const query = new URLSearchParams({ live_id: liveId, conn_id: connId, client_secret: clientSecret });
-  const url = import.meta.env?.DEV
-    ? `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/__editing/live/ws/live/connect?${query}`
-    : `wss://api.vidu.cn/live/ws/live/connect?${query}`;
+  const url = liveSocketURL(`/__editing/live/ws/live/connect?${query}`, socketTicket,
+    `wss://api.vidu.cn/live/ws/live/connect?${query}`, socketMode);
   const ws = new WebSocketClass(url);
   let sequence = 0, stopped = false, ready = false, retry, deadline;
   let resolveReady, rejectReady;

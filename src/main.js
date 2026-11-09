@@ -24,6 +24,7 @@ import { fairytaleCover } from './fairytale-scene.js';
 import './expansion.css';
 import './recordings.css';
 import { createTravelMedia } from './travel-media.js';
+import { apiURL } from './backend.js';
 
 const paths = {
   spark: '<path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7L20 2Z"/>',
@@ -228,7 +229,7 @@ function characterPicker() {
     <header class="character-picker-header"><button class="character-picker-back" data-page="worlds">${icon('back')}返回世界大厅</button><span>${escapeHTML(selected.title)}</span></header>
     <section class="character-picker-content"><div class="character-picker-intro"><span>YOUR WORLD, YOUR CHARACTER</span><h1 id="character-picker-heading" tabindex="-1">在这里，你是谁？</h1><p>挑选你的形象，开启${escapeHTML(selected.title)}的旅程。</p></div>
     <div class="entry-character-options" role="group" aria-label="选择世界形象">${characters.map(item => `<button class="entry-character-option" data-entry-gender="${item.gender}" aria-pressed="${characterDraft===item.gender}" aria-label="选择${escapeHTML(item.name)}">
-      <span class="entry-character-design"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}" alt="${escapeHTML(item.name)}设计图" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></span>
+      <span class="entry-character-design"><img class="character-design-image" src="${apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}`)}" alt="${escapeHTML(item.name)}设计图" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></span>
       <span class="entry-character-info"><strong>${escapeHTML(item.name)}</strong><span class="entry-character-check">${icon('check')}</span></span>
     </button>`).join('')}</div>
     <footer class="character-picker-footer"><p>旅程中可随时在「我的形象」里更换</p><button class="character-picker-confirm" data-action="confirm-character" ${characterDraft?'':'disabled'}><span>${characterDraft?'以此形象进入世界':'先选择你的形象'}</span>${icon('arrow')}</button></footer></section>
@@ -282,10 +283,10 @@ function studioPage() {
   return `<main class="content session-content appearance-studio"><div class="subpage-intro"><div><h1>我的形象</h1><p class="intro-description">${escapeHTML(selected.title)} · 在这个世界，换一种模样。</p></div><span class="workspace-status">当前世界专属</span></div>
   <div class="studio-layout"><section class="player-video-preview" aria-label="玩家本人的视频预览"><div class="player-preview-grid">
     <div class="player-video-card"><div class="video-card-label"><strong>摄像头预览</strong><span>真人输入</span></div><div class="player-video-surface source-surface"><video muted autoplay playsinline aria-label="你的实时摄像头画面"></video><div class="studio-camera-placeholder"><button type="button" class="studio-camera-enable" data-action="enable-studio-media">${icon('camera')}<span>开启摄像头预览</span></button></div><span class="video-surface-label studio-camera-status" role="status">摄像头未开启</span></div></div>
-    <div class="player-video-card"><div class="video-card-label"><strong>世界形象</strong><span>角色预览</span></div><div class="player-video-surface output-surface"><div class="studio-editing-video" aria-label="当前世界中的实时角色画面"></div><div class="studio-editing-placeholder"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}" alt="${escapeHTML(character.name)}设计图预览" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></div><div class="studio-output-label"><strong data-studio-character>${escapeHTML(character.name)}</strong><span class="studio-output-status" role="status">角色设计图</span></div></div></div>
+    <div class="player-video-card"><div class="video-card-label"><strong>世界形象</strong><span>角色预览</span></div><div class="player-video-surface output-surface"><div class="studio-editing-video" aria-label="当前世界中的实时角色画面"></div><div class="studio-editing-placeholder"><img class="character-design-image" src="${apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`)}" alt="${escapeHTML(character.name)}设计图预览" width="1280" height="1280" decoding="async"/><span class="character-design-status">加载设计图…</span></div><div class="studio-output-label"><strong data-studio-character>${escapeHTML(character.name)}</strong><span class="studio-output-status" role="status">角色设计图</span></div></div></div>
     </div><div class="studio-preview-footer"><p>面向镜头，露出上半身。角色会跟随你的动作。<br>关闭面板即结束预览。</p><button class="text-button" data-action="retry-studio-media" hidden>重试预览 ${icon('arrow')}</button></div></section>
   <aside class="studio-panel"><span class="character-eyebrow">WORLD CHARACTER</span><h2>选择角色</h2><p>成为这个世界中的你</p>
-  <div class="character-options" role="group" aria-label="角色形象">${characters.map(item => `<button data-player-gender="${item.gender}" aria-pressed="${gender === item.gender}" class="${gender === item.gender ? 'active' : ''}"><span class="character-design"><img class="character-design-image" src="/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}" alt="${escapeHTML(item.name)}设计图" width="128" height="172" decoding="async"/><span class="character-design-status">加载设计图…</span></span><span class="character-option-info"><span class="character-option-name">${escapeHTML(item.name)}</span>${icon('check')}</span></button>`).join('')}</div>
+  <div class="character-options" role="group" aria-label="角色形象">${characters.map(item => `<button data-player-gender="${item.gender}" aria-pressed="${gender === item.gender}" class="${gender === item.gender ? 'active' : ''}"><span class="character-design"><img class="character-design-image" src="${apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${item.gender}`)}" alt="${escapeHTML(item.name)}设计图" width="128" height="172" decoding="async"/><span class="character-design-status">加载设计图…</span></span><span class="character-option-info"><span class="character-option-name">${escapeHTML(item.name)}</span>${icon('check')}</span></button>`).join('')}</div>
   <p class="character-description">${escapeHTML(character.description)}</p>
   <p class="studio-background-note">${icon('pin')}背景 · ${escapeHTML(selected.spots[scene])}</p>
   <p class="studio-saved-note">${icon('check')}仅保存于${escapeHTML(selected.title)}</p></aside></div></main>`;
@@ -605,7 +606,7 @@ document.addEventListener('click', e => {
     const design = document.querySelector('.studio-editing-placeholder img');
     design.parentElement.classList.remove('design-loaded');
     design.parentElement.querySelector('.character-design-status').textContent = '加载设计图…';
-    design.src = `/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`;
+    design.src = apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`);
     design.alt = `${character.name}设计图预览`;
     if (design.complete) resolveImage(design);
     document.querySelector('.character-description').textContent = character.description;

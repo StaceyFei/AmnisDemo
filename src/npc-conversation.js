@@ -1,11 +1,12 @@
 import { createAvatarSocket, createPcmEncoder, parseRtcMessage } from './avatar-protocol.js';
 import { createDialogueCaptions } from './dialogue-text.js';
 import { createNpcVideoCompositor } from './npc-video-compositor.js';
+import { apiURL } from './backend.js';
 
 async function api(action, body = {}) {
   // Don't abort a creation request: its eventual response must be cleaned up,
   // even when the user has already left the scene.
-  const response = await fetch('/api/conversation', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const response = await fetch(apiURL('/api/conversation'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...body }), keepalive: action === 'stop' });
   let result;
   try { result = await response.json(); } catch { throw new Error('对话服务不可用，请检查服务端配置'); }

@@ -1,3 +1,5 @@
+import { liveSocketURL } from './backend.js';
+
 // Streaming conversion preserves fractional sample positions across RTC frames.
 export function createPcmEncoder() {
   let samples = [], position = 0, rate = 0, pending = [];
@@ -38,14 +40,11 @@ export function parseRtcMessage(buffer) {
       data: JSON.parse(decoder.decode(new Uint8Array(buffer, 8, length))) };
   } catch { return null; }
 }
-export function createAvatarSocket({ liveId, clientSecret, onError, WebSocketClass = WebSocket }) {
+export function createAvatarSocket({ liveId, clientSecret, socketTicket, socketMode, onError, WebSocketClass = WebSocket }) {
   const connId = crypto.randomUUID();
   const path = `${encodeURIComponent(liveId)}/stream?conn_id=${connId}&client_secret=${encodeURIComponent(clientSecret)}`;
-  // Local development can relay through Node when this Chrome profile cannot
-  // connect directly. Hosted builds still use Vidu's supported browser endpoint.
-  const url = import.meta.env?.DEV
-    ? `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/__avatar/live/${path}`
-    : `wss://api.vidu.cn/live/v1/external-lives/${path}`;
+  const url = liveSocketURL(`/__avatar/live/${path}`, socketTicket,
+    `wss://api.vidu.cn/live/v1/external-lives/${path}`, socketMode);
   const ws = new WebSocketClass(url);
   let sequence = 0, ready = false, stopped = false, retry = 0, deadline;
   let resolveReady, rejectReady;

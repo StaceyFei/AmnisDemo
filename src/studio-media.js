@@ -1,9 +1,10 @@
 import { createEditingSocket } from './editing-protocol.js';
+import { apiURL } from './backend.js';
 
 async function api(action, data = {}) {
   let response;
   try {
-    response = await fetch('/api/editing', { method: 'POST', credentials: 'same-origin',
+    response = await fetch(apiURL('/api/editing'), { method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
   } catch { throw new Error('连接暂时中断，请重试预览'); }
   const result = await response.json();

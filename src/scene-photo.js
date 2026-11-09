@@ -1,4 +1,5 @@
 import { toBlob } from 'html-to-image';
+import { apiURL } from './backend.js';
 
 const embeddedImages = new Map();
 async function embeddableImage(source) {
@@ -6,7 +7,7 @@ async function embeddableImage(source) {
   const url = new URL(source, location.href);
   let resource = source;
   if (url.hostname === 'copilot-cn.bytedance.net' && url.pathname === '/api/ide/v1/text_to_image') {
-    resource = `/api/scene-image?${url.searchParams}`;
+    resource = apiURL(`/api/scene-image?${url.searchParams}`);
   }
   const response = await fetch(resource, { signal: AbortSignal.timeout(25000) });
   if (!response.ok) throw new Error('场景图片读取失败，请稍后再拍照。');

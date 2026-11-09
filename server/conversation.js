@@ -5,6 +5,8 @@ import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js
 import { museumNpcs } from '../src/config/npcs.js';
 import { imageURL } from '../src/config/index.js';
 import { ignoredBracketTypes, splitDialogueText } from '../src/dialogue-text.js';
+import { socketTicket } from './live-relay.js';
+import { checkPost } from './security.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -104,7 +106,9 @@ export async function conversation(body) {
     });
     const result = bigJSON.parse(await response.text());
     if (!response.ok || !result.live?.id || !result.client_secret) throw fail(`数字人创建失败（${result.code || response.status}）`, 502);
-    return { liveId: String(result.live.id), clientSecret: result.client_secret };
+    const liveId = String(result.live.id), clientSecret = result.client_secret;
+    return { liveId, clientSecret, socketTicket: socketTicket('avatar', liveId, clientSecret, s.exp),
+      socketMode: process.env.LIVE_SOCKET_MODE === 'direct' ? 'direct' : 'relay' };
   }
   if (body.action === 'start') {
     const speech = process.env.VOLC_SPEECH_APP_ID, speechToken = process.env.VOLC_SPEECH_ACCESS_TOKEN;
@@ -128,10 +132,8 @@ export async function conversation(body) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
-  if (req.headers.origin && req.headers.origin !== `https://${req.headers.host}` && req.headers.origin !== `http://${req.headers.host}`) {
-    res.statusCode = 403; return res.end();
-  }
   try {
+    checkPost(req);
     let body = req.body;
     if (!body) {
       let raw = '';

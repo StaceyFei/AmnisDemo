@@ -1,0 +1,78 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import WebSocket, { WebSocketServer } from 'ws';
+import { allowedOrigin } from './security.js';
+
+const mac = value => createHmac('sha256', process.env.RTC_APP_KEY).update(`relay:${value}`).digest();
+export function socketTicket(kind, liveId, clientSecret, expiresAt) {
+  const value = Buffer.from(JSON.stringify({ kind, liveId, clientSecret, exp: expiresAt })).toString('base64url');
+  return `${value}.${mac(value).toString('base64url')}`;
+}
+
+export function relayDestination(req) {
+  const url = new URL(req.url, 'http://localhost');
+  const kind = url.pathname === '/__editing/live/ws/live/connect' ? 'editing'
+    : /^\/__avatar\/live\/[0-9]+\/stream$/.test(url.pathname) ? 'avatar' : null;
+  if (!kind || !allowedOrigin(req)) throw new Error('Forbidden');
+  const [value, signature, extra] = (url.searchParams.get('ticket') || '').split('.');
+  const actual = Buffer.from(signature || '', 'base64url');
+  const expected = mac(value || '');
+  if (extra || actual.length !== expected.length || !timingSafeEqual(actual, expected)) throw new Error('Forbidden');
+  const session = JSON.parse(Buffer.from(value, 'base64url'));
+  const liveId = kind === 'editing' ? url.searchParams.get('live_id') : url.pathname.split('/')[3];
+  if (session.kind !== kind || !/^[0-9]+$/.test(liveId || '') || session.liveId !== liveId ||
+    session.clientSecret !== url.searchParams.get('client_secret') ||
+    !Number.isFinite(session.exp) || session.exp <= Date.now()) throw new Error('Forbidden');
+  const connId = url.searchParams.get('conn_id');
+  if (!/^[A-Za-z0-9-]{16,80}$/.test(connId || '')) throw new Error('Forbidden');
+  const query = new URLSearchParams({ conn_id: connId, client_secret: session.clientSecret });
+  if (kind === 'editing') query.set('live_id', liveId);
+  return { url: `wss://api.vidu.cn${kind === 'editing' ? '/live/ws/live/connect' : `/live/v1/external-lives/${liveId}/stream`}?${query}`,
+    expiresAt: session.exp };
+}
+
+export function attachLiveRelay(server) {
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 2100000 });
+  let connections = 0;
+  server.on('upgrade', (req, socket, head) => {
+    let target;
+    try {
+      if (connections >= 40) throw new Error('Busy');
+      target = relayDestination(req);
+    } catch {
+      socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, downstream => {
+      connections++;
+      // Only WebSocket headers and the temporary client credential reach Vidu.
+      const upstream = new WebSocket(target.url, { handshakeTimeout: 10000, maxPayload: 2100000 });
+      let pending = [], pendingBytes = 0;
+      const expiry = setTimeout(() => downstream.close(1000, 'Session expired'), target.expiresAt - Date.now());
+      const close = () => { upstream.terminate(); downstream.terminate(); };
+      downstream.on('message', (data, binary) => {
+        if (upstream.readyState === WebSocket.OPEN) {
+          if (upstream.bufferedAmount + data.length > 2100000) return close();
+          upstream.send(data, { binary });
+        } else if (upstream.readyState === WebSocket.CONNECTING) {
+          pendingBytes += data.length;
+          if (pendingBytes > 2100000) return close();
+          pending.push([data, binary]);
+        }
+      });
+      upstream.on('open', () => {
+        for (const [data, binary] of pending) upstream.send(data, { binary });
+        pending = []; pendingBytes = 0;
+      });
+      upstream.on('message', (data, binary) => {
+        if (downstream.readyState !== WebSocket.OPEN) return;
+        if (downstream.bufferedAmount + data.length > 2100000) return close();
+        downstream.send(data, { binary });
+      });
+      downstream.on('error', close);
+      upstream.on('error', close);
+      upstream.on('close', () => downstream.close());
+      downstream.on('close', () => { connections--; clearTimeout(expiry); upstream.terminate(); });
+    });
+  });
+  return wss;
+}

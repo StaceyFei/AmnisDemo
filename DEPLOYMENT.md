@@ -1,0 +1,69 @@
+# DreamCraft 生产部署
+
+使用同一 GitHub 仓库部署 Vercel 前端和 Railway Node 后端。服务密钥只配置在 Railway，Vercel 只持有公开的后端地址。
+
+| 服务 | 地址 |
+| --- | --- |
+| 前端 | https://dreamcraft-omega.vercel.app |
+| 后端来源 | https://dreamcraft-production.up.railway.app |
+| 后端健康检查 | https://dreamcraft-production.up.railway.app/healthz |
+
+## Railway
+
+服务关联 `StaceyFei/DreamCraft` 的 `main` 分支，Root Directory 为 `/`。仓库根目录的 `railway.json` 选择 Dockerfile，指定 `npm start` 和 `/healthz` 健康检查。
+
+Dockerfile 使用 Node 22，只安装生产依赖、复制后端处理器及其配置文件，不构建前端静态 SPA。Node 服务监听 `0.0.0.0:$PORT`。不要使用 Vite 开发服务或静态托管启动方式。
+
+在 production 服务的 Variables 中保留现有服务凭据，并配置：
+
+```env
+ALLOWED_ORIGINS=https://dreamcraft-omega.vercel.app
+LIVE_SOCKET_MODE=relay
+PORT=3000
+```
+
+将现有公共域名的 Target Port 设为 `3000`。如采用其他端口，确保它与 `PORT` 相同。
+
+| 服务变量 | 用途 |
+| --- | --- |
+| `VOLC_ACCESS_KEY_ID` / `VOLC_SECRET_KEY` | 火山 API |
+| `RTC_APP_ID` / `RTC_APP_KEY` | RTC |
+| `VOLC_SPEECH_APP_ID` / `VOLC_SPEECH_ACCESS_TOKEN` | ASR / TTS |
+| `ARK_ENDPOINT_ID` | 方舟模型接入点 |
+| `VIDU_API_KEY` | Vidu |
+| `VIDU_AVATARS_JSON` / `VIDU_AVATAR_ID` | 数字人形象 |
+
+`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号。可选音色与形象变量见 `.env.example`。
+
+GitHub 新提交可触发自动部署；手动部署时选择包含本次后端修复的最新提交。网页或 GitHub 自动部署不要求另建项目 Token。
+
+## Vercel
+
+Framework 使用 Vite，Build Command 为 `npm run build:frontend`，Output Directory 为 `dist`。`vercel.json` 已提供这些配置，生产构建不导入后端处理器。
+
+Production 环境变量：
+
+```env
+VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
+```
+
+修改环境变量后重新部署前端。填写来源域名，不带 `/api` 或其他路径。前端 API、设计图、拍照取图和签名 WebSocket 都访问这个地址。
+
+## 连接保护
+
+后端校验精确来源、JSON 类型和请求频率。额外前端域名必须明确加入 `ALLOWED_ORIGINS`，多个来源用逗号分隔。
+
+WebSocket 中转只支持固定 Vidu 路径。签名绑定直播 ID、临时会话凭据和到期时间，不转发浏览器 Cookie或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
+
+本地用户名密码登录原型未发布。来源检查和实例内限流不能代替正式用户鉴权与账户费用额度。
+
+## 上线验证
+
+`/healthz` 必须返回 JSON `{"status":"ok"}`，不能返回 HTML。它只能证明后端运行，第三方连接还需要单独验证：
+
+- 从前端来源进行 OPTIONS 预检，应返回 204 和正确 CORS 来源。
+- `/api/editing?theme=qing&gender=female` 应返回角色 JPEG。
+- 验证 NPC 会话创建、语音启动、签名 WebSocket 初始化与 RTC 视频首帧。
+- 验证摄像头角色替换、桌面和手机布局，以及关闭预览后的会话与设备释放。
+
+Node 启动或接口返回缺少配置时，检查 Railway Variables。接口返回 HTML 或 OPTIONS 405 时，检查服务是否仍在静态托管模式，以及部署是否使用了正确的新提交。

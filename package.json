@@ -9,7 +9,9 @@
     "check:editing:browser": "node editing-browser-check.mjs",
     "check:player:browser": "node player-browser-check.mjs",
     "dev": "vite --host 0.0.0.0",
+    "start": "node --env-file-if-exists=.env.local server/index.js",
     "build": "vite build",
+    "build:frontend": "vite build --config vite.production.config.js",
     "preview": "vite preview --host 0.0.0.0"
   },
   "devDependencies": {
