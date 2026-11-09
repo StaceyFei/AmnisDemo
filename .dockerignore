@@ -5,10 +5,6 @@ node_modules
 dist
 .env
 .env.*
-api/auth.js
-server/auth.js
-src/login.js
-src/login.css
 *-check.mjs
 .deploy-ready
 .deploy-work
