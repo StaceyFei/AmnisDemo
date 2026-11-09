@@ -19,6 +19,7 @@ Dockerfile 使用 Node 22，只安装生产依赖、复制后端处理器及其�
 ```env
 ALLOWED_ORIGINS=https://dreamcraft-omega.vercel.app
 LIVE_SOCKET_MODE=relay
+NPC_SOCKET_MODE=direct
 PORT=8080
 ```
 
@@ -57,7 +58,7 @@ VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 
 后端校验精确来源、JSON 类型和请求频率。额外前端域名必须明确加入 `ALLOWED_ORIGINS`，多个来源用逗号分隔。
 
-WebSocket 中转只支持固定 Vidu 路径。签名绑定直播 ID、临时会话凭据和到期时间，不转发浏览器 Cookie或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
+NPC 默认使用 Vidu WebSocket 直连，避免回复音频经海外后端中转；`NPC_SOCKET_MODE=relay` 可切换为中转。`LIVE_SOCKET_MODE` 只控制“我的形象”Editing 流。中转只支持固定 Vidu 路径，签名绑定直播 ID、临时会话凭据和到期时间，每 5 秒发送浏览器侧心跳，不转发浏览器 Cookie 或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
 
 登录通过 `/api/auth` 校验服务端环境变量，7 天会话用于保护 NPC 对话与角色预览。生产环境必须设置全部三个 `AUTH_` 变量，否则登录返回 503。修改账号、密码或会话密钥会使旧会话失效；退出登录清除浏览器 Cookie。已有签名直播停止请求仍允许执行以释放资源。
 
@@ -70,7 +71,7 @@ WebSocket 中转只支持固定 Vidu 路径。签名绑定直播 ID、临时会�
 - 从前端来源进行 OPTIONS 预检，应返回 204 和正确 CORS 来源。
 - 未登录访问 `/api/editing?theme=qing&gender=female` 应返回 401。
 - 从前端登录后刷新仍保持会话，设计图返回角色 JPEG，退出后重新显示登录页。
-- 验证 NPC 会话创建、语音启动、签名 WebSocket 初始化与 RTC 视频首帧。
+- 验证 NPC 会话创建、语音启动、Vidu 直连初始化与 RTC 视频首帧，并持续多轮对话确认没有自动断连。
 - 验证摄像头角色替换、桌面和手机布局，以及关闭预览后的会话与设备释放。
 
 Node 启动或接口返回缺少配置时，检查 Railway Variables。接口返回 HTML 或 OPTIONS 405 时，检查服务是否仍在静态托管模式，以及部署是否使用了正确的新提交。

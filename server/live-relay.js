@@ -27,7 +27,7 @@ export function relayDestination(req) {
   const query = new URLSearchParams({ conn_id: connId, client_secret: session.clientSecret });
   if (kind === 'editing') query.set('live_id', liveId);
   return { url: `wss://api.vidu.cn${kind === 'editing' ? '/live/ws/live/connect' : `/live/v1/external-lives/${liveId}/stream`}?${query}`,
-    expiresAt: session.exp };
+    expiresAt: session.exp, kind };
 }
 
 export function attachLiveRelay(server) {
@@ -47,8 +47,19 @@ export function attachLiveRelay(server) {
       // Only WebSocket headers and the temporary client credential reach Vidu.
       const upstream = new WebSocket(target.url, { handshakeTimeout: 10000, maxPayload: 2100000 });
       let pending = [], pendingBytes = 0;
+      const openedAt = Date.now();
+      let lastPong = openedAt;
       const expiry = setTimeout(() => downstream.close(1000, 'Session expired'), target.expiresAt - Date.now());
       const close = () => { upstream.terminate(); downstream.terminate(); };
+      // Vidu's ping/pong is consumed by ws on the upstream leg. Keep the
+      // browser leg alive too, including silent periods with no JSON replies.
+      const heartbeat = setInterval(() => {
+        if (downstream.readyState !== WebSocket.OPEN) return;
+        if (Date.now() - lastPong >= 30000) return close();
+        downstream.ping();
+      }, 5000);
+      heartbeat.unref();
+      downstream.on('pong', () => { lastPong = Date.now(); });
       downstream.on('message', (data, binary) => {
         if (upstream.readyState === WebSocket.OPEN) {
           if (upstream.bufferedAmount + data.length > 2100000) return close();
@@ -70,8 +81,18 @@ export function attachLiveRelay(server) {
       });
       downstream.on('error', close);
       upstream.on('error', close);
-      upstream.on('close', () => downstream.close());
-      downstream.on('close', () => { connections--; clearTimeout(expiry); upstream.terminate(); });
+      upstream.on('close', (code, reason) => {
+        console.info(JSON.stringify({ event: 'live-relay-upstream-close', kind: target.kind,
+          code, durationMs: Date.now() - openedAt }));
+        // Reserved status codes cannot be sent in a WebSocket close frame.
+        const status = code === 1005 ? 1000 : code === 1006 ? 1011 : code;
+        downstream.close(status, reason);
+      });
+      downstream.on('close', () => {
+        connections--; clearTimeout(expiry); clearInterval(heartbeat);
+        pending = []; pendingBytes = 0;
+        upstream.terminate();
+      });
     });
   });
   return wss;

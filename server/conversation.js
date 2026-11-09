@@ -115,7 +115,9 @@ export async function conversation(body) {
     if (!response.ok || !result.live?.id || !result.client_secret) throw fail(`数字人创建失败（${result.code || response.status}）`, 502);
     const liveId = String(result.live.id), clientSecret = result.client_secret;
     return { liveId, clientSecret, socketTicket: socketTicket('avatar', liveId, clientSecret, s.exp),
-      socketMode: process.env.LIVE_SOCKET_MODE === 'direct' ? 'direct' : 'relay' };
+      // NPC PCM is latency-sensitive. Avoid an extra overseas relay hop by
+      // default; the browser receives only Vidu's temporary live credential.
+      socketMode: process.env.NPC_SOCKET_MODE === 'relay' ? 'relay' : 'direct' };
   }
   if (body.action === 'start') {
     const speech = process.env.VOLC_SPEECH_APP_ID, speechToken = process.env.VOLC_SPEECH_ACCESS_TOKEN;

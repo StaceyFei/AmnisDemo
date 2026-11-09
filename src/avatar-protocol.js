@@ -46,7 +46,7 @@ export function createAvatarSocket({ liveId, clientSecret, socketTicket, socketM
   const url = liveSocketURL(`/__avatar/live/${path}`, socketTicket,
     `wss://api.vidu.cn/live/v1/external-lives/${path}`, socketMode);
   const ws = new WebSocketClass(url);
-  let sequence = 0, ready = false, stopped = false, retry = 0, deadline;
+  let sequence = 0, ready = false, stopped = false, retry = 0, deadline, congestedSince = null;
   let resolveReady, rejectReady;
   const connected = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
   function send(type, payload = {}) {
@@ -91,7 +91,12 @@ export function createAvatarSocket({ liveId, clientSecret, socketTicket, socketM
       if (!ready || stopped) return;
       // RTC callbacks already follow the audio clock. A second timer drifts
       // behind that clock and eventually disconnects even a healthy network.
-      if (ws.bufferedAmount + frames.reduce((sum, frame) => sum + frame.byteLength, 0) > 48000) {
+      // Allow brief network stalls to drain without ending the whole conversation.
+      // Bound both sustained congestion and total queued audio (ten seconds).
+      const buffered = ws.bufferedAmount + frames.reduce((sum, frame) => sum + frame.byteLength, 0);
+      if (buffered > 48000) congestedSince ??= Date.now();
+      else congestedSince = null;
+      if (buffered > 480000 || (congestedSince !== null && Date.now() - congestedSince >= 8000)) {
         error('数字人网络拥塞，请重新连接'); return;
       }
       for (const frame of frames) ws.send(frame);
