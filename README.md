@@ -24,7 +24,7 @@ npm run dev
 
 面对面模型已加入火山 RTC 语音对话与 **Vidu S2 Avatar 组件版**的连接代码。`npm run dev` 同时提供本地 `/api/conversation`。生产环境采用 Vercel 前端 + Railway Node 后端，Vercel 将同源 `/api/*` 转发到 `https://dreamcraft-production.up.railway.app`，登录和模型接口共用前端 Cookie，避免依赖第三方 Cookie。`VITE_API_BASE_URL` 指定 WebSocket 后端来源。仓库的 Dockerfile 与 `railway.json` 使用 Node 22、`npm start` 和 `/healthz`，详见 [DEPLOYMENT.md](./DEPLOYMENT.md)。静态 `vite preview` 只预览页面，不提供模型接口。
 
-NPC 控制与回复音频 WebSocket 默认使用 Vidu 直连，减少经海外后端转发的延迟；浏览器只获得该场直播的临时 `client_secret`，API Key 留在后端。需要中转时可设置 `NPC_SOCKET_MODE=relay`，签名凭据绑定单场直播和到期时间；中转每 5 秒向浏览器发送 WebSocket 心跳，保留上游关闭码，不转发浏览器 Cookie 或扩展环境头。`LIVE_SOCKET_MODE` 单独控制“我的形象”Editing 连接。Vercel 部署前端静态资源并转发 HTTP API。
+NPC 控制与回复音频 WebSocket 优先使用 Vidu 直连，减少经海外后端转发的延迟；直连建连失败或 8 秒内未打开时，自动改用后端中转。本地备用路径是同源 Vite 代理，生产备用路径是 Railway 签名中转。仅建连阶段切换路径，已经建立的会话断开后仍需重新连入，避免误重启正在进行的通话。浏览器只获得该场直播的临时 `client_secret`，API Key 留在后端。需要直接使用中转时可设置 `NPC_SOCKET_MODE=relay`，签名凭据绑定单场直播和到期时间；Railway 中转每 5 秒向浏览器发送 WebSocket 心跳，保留上游关闭码，不转发浏览器 Cookie 或扩展环境头。`LIVE_SOCKET_MODE` 单独控制“我的形象”Editing 连接。Vercel 部署前端静态资源并转发 HTTP API。
 
 将 `.env.example` 复制为 `.env.local`，配置火山 RTC / ASR / TTS / 方舟服务和 `VIDU_API_KEY`。本地已通过真实 Chrome 会话中的开场、连续两轮语音回应、打断恢复与退出验证。密钥只在服务端读取，不添加 `VITE_` 前缀，不提交到 Git。生产密钥配置在 Railway Variables；Vercel 只配置公开的 `VITE_API_BASE_URL`。生产云端链路需在部署后单独验证。
 

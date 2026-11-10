@@ -43,47 +43,89 @@ export function parseRtcMessage(buffer) {
 export function createAvatarSocket({ liveId, clientSecret, socketTicket, socketMode, onError, WebSocketClass = WebSocket }) {
   const connId = crypto.randomUUID();
   const path = `${encodeURIComponent(liveId)}/stream?conn_id=${connId}&client_secret=${encodeURIComponent(clientSecret)}`;
-  const url = liveSocketURL(`/__avatar/live/${path}`, socketTicket,
-    `wss://api.vidu.cn/live/v1/external-lives/${path}`, socketMode);
-  const ws = new WebSocketClass(url);
-  let sequence = 0, ready = false, stopped = false, retry = 0, deadline, congestedSince = null;
+  const directURL = `wss://api.vidu.cn/live/v1/external-lives/${path}`;
+  const url = liveSocketURL(`/__avatar/live/${path}`, socketTicket, directURL, socketMode);
+  const relayURL = socketTicket ? liveSocketURL(`/__avatar/live/${path}`, socketTicket, directURL, 'relay') : null;
+  const fallbackURL = url === directURL && relayURL !== directURL ? relayURL : null;
+  let ws, opened = false, fallbackUsed = false;
+  let sequence = 0, ready = false, stopped = false, retry = 0, deadline, handshake, cancelDeadline, congestedSince = null;
   let resolveReady, rejectReady;
   const connected = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
   function send(type, payload = {}) {
-    if (ws.readyState === 1) ws.send(JSON.stringify({ type, live_id: liveId, conn_id: connId, seq_id: ++sequence, payload }));
+    if (ws?.readyState === 1) ws.send(JSON.stringify({ type, live_id: liveId, conn_id: connId, seq_id: ++sequence, payload }));
   }
   function stop() {
     if (stopped) return;
     stopped = true; ready = false;
-    clearTimeout(retry); clearTimeout(deadline);
+    clearTimeout(retry); clearTimeout(deadline); clearTimeout(handshake);
     rejectReady(new Error('对话已关闭'));
-    if (ws.readyState === 1) { send(5, { hangup: { hangup_reason: 'client_hangup' } }); ws.close(); }
-    else if (ws.readyState === 0) ws.addEventListener('open', () => {
-      send(1, { conn_init: { version: 1 } });
-      send(5, { hangup: { hangup_reason: 'client_hangup' } }); ws.close();
-    }, { once: true });
+    if (ws?.readyState === 1) { send(5, { hangup: { hangup_reason: 'client_hangup' } }); ws.close(); }
+    else if (ws?.readyState === 0) {
+      const current = ws;
+      current.addEventListener('open', () => {
+        clearTimeout(cancelDeadline);
+        send(1, { conn_init: { version: 1 } });
+        send(5, { hangup: { hangup_reason: 'client_hangup' } }); current.close();
+      }, { once: true });
+      cancelDeadline = setTimeout(() => current.close(), 10000);
+    }
   }
   function error(message) {
     if (stopped) return;
     rejectReady(new Error(message)); stop(); onError?.(new Error(message));
   }
   function init() { if (!stopped) send(1, { conn_init: { version: 1 } }); }
+  function fallback(current) {
+    // Only replace a failed handshake. Closing an established Vidu socket
+    // ends its live session, so it cannot be reconnected by changing routes.
+    if (stopped || opened || fallbackUsed || !fallbackURL || current !== ws) return false;
+    fallbackUsed = true;
+    clearTimeout(handshake);
+    ws = null; // Ignore delayed events from the abandoned connection.
+    if (current && current.readyState < 2) current.close();
+    connect(fallbackURL);
+    return true;
+  }
+  function connect(target) {
+    let current;
+    try { current = new WebSocketClass(target); ws = current; }
+    catch {
+      if (!fallback(ws)) error('无法连接数字人服务');
+      return;
+    }
+    handshake = setTimeout(() => {
+      if (current !== ws || stopped || opened) return;
+      if (!fallback(current)) error('数字人连接超时，请重新连接');
+    }, fallbackURL && !fallbackUsed ? 8000 : 15000);
+    current.addEventListener('open', () => {
+      if (current !== ws || stopped) return;
+      opened = true; clearTimeout(handshake); init();
+    });
+    current.addEventListener('message', event => {
+      if (current !== ws || stopped || typeof event.data !== 'string') return;
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+      if (message.type === 2) {
+        const ack = message.payload?.conn_init_ack;
+        if (ack?.success) { ready = true; clearTimeout(deadline); clearTimeout(retry); resolveReady(); }
+        else if (ack?.error_code === 'NOT_READY') { clearTimeout(retry); retry = setTimeout(init, 3000); }
+        else error(`数字人初始化失败（${ack?.error_code || '未知原因'}）`);
+      } else if (message.type === 6) error('数字人会话已结束，请重新连接');
+      else if (message.type === 103) error('数字人渲染发生错误，请重新连接');
+    });
+    current.addEventListener('error', () => {
+      if (current !== ws || stopped) return;
+      if (!fallback(current)) error('无法连接数字人服务');
+    });
+    current.addEventListener('close', () => {
+      if (current !== ws) return;
+      clearTimeout(cancelDeadline);
+      if (stopped) return;
+      if (!fallback(current)) error('数字人连接已断开，请重新连接');
+    });
+  }
   deadline = setTimeout(() => error('数字人连接超时，请重新连接'), 60000);
-  ws.addEventListener('open', init);
-  ws.addEventListener('message', event => {
-    if (stopped || typeof event.data !== 'string') return;
-    let message;
-    try { message = JSON.parse(event.data); } catch { return; }
-    if (message.type === 2) {
-      const ack = message.payload?.conn_init_ack;
-      if (ack?.success) { ready = true; clearTimeout(deadline); clearTimeout(retry); resolveReady(); }
-      else if (ack?.error_code === 'NOT_READY') { clearTimeout(retry); retry = setTimeout(init, 3000); }
-      else error(`数字人初始化失败（${ack?.error_code || '未知原因'}）`);
-    } else if (message.type === 6) error('数字人会话已结束，请重新连接');
-    else if (message.type === 103) error('数字人渲染发生错误，请重新连接');
-  });
-  ws.addEventListener('error', () => error('无法连接数字人服务'));
-  ws.addEventListener('close', () => error('数字人连接已断开，请重新连接'));
+  connect(url);
   return {
     connected, stop,
     resetBaseline() { if (ready && !stopped) send(15); },

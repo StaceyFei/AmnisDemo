@@ -58,7 +58,7 @@ VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 
 后端校验精确来源、JSON 类型和请求频率。额外前端域名必须明确加入 `ALLOWED_ORIGINS`，多个来源用逗号分隔。
 
-NPC 默认使用 Vidu WebSocket 直连，避免回复音频经海外后端中转；`NPC_SOCKET_MODE=relay` 可切换为中转。`LIVE_SOCKET_MODE` 只控制“我的形象”Editing 流。中转只支持固定 Vidu 路径，签名绑定直播 ID、临时会话凭据和到期时间，每 5 秒发送浏览器侧心跳，不转发浏览器 Cookie 或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
+NPC 优先使用 Vidu WebSocket 直连，避免回复音频经海外后端中转；直连握手失败或 8 秒内未打开时，自动使用 Railway 签名中转。`NPC_SOCKET_MODE=relay` 可直接使用中转。`LIVE_SOCKET_MODE` 只控制“我的形象”Editing 流。中转只支持固定 Vidu 路径，签名绑定直播 ID、临时会话凭据和到期时间，每 5 秒发送浏览器侧心跳，不转发浏览器 Cookie 或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
 
 登录通过 `/api/auth` 校验服务端环境变量，7 天会话用于保护 NPC 对话与角色预览。生产环境必须设置全部三个 `AUTH_` 变量，否则登录返回 503。修改账号、密码或会话密钥会使旧会话失效；退出登录清除浏览器 Cookie。已有签名直播停止请求仍允许执行以释放资源。
 
