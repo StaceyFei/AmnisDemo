@@ -48,25 +48,32 @@ export function attachLiveRelay(server) {
       const upstream = new WebSocket(target.url, { handshakeTimeout: 10000, maxPayload: 2100000 });
       let pending = [], pendingBytes = 0;
       const openedAt = Date.now();
-      let lastPong = openedAt;
+      let lastPong = openedAt, closing = false;
       const expiry = setTimeout(() => downstream.close(1000, 'Session expired'), target.expiresAt - Date.now());
-      const close = () => { upstream.terminate(); downstream.terminate(); };
+      const close = (source, errorCode) => {
+        if (closing) return;
+        closing = true;
+        console.info(JSON.stringify({ event: 'live-relay-disconnect', kind: target.kind, source,
+          errorCode, durationMs: Date.now() - openedAt, pongAgeMs: Date.now() - lastPong,
+          upstreamBuffered: upstream.bufferedAmount, downstreamBuffered: downstream.bufferedAmount }));
+        upstream.terminate(); downstream.terminate();
+      };
       // Vidu's ping/pong is consumed by ws on the upstream leg. Keep the
       // browser leg alive too, including silent periods with no JSON replies.
       const heartbeat = setInterval(() => {
         if (downstream.readyState !== WebSocket.OPEN) return;
-        if (Date.now() - lastPong >= 30000) return close();
+        if (Date.now() - lastPong >= 30000) return close('heartbeat-timeout');
         downstream.ping();
       }, 5000);
       heartbeat.unref();
       downstream.on('pong', () => { lastPong = Date.now(); });
       downstream.on('message', (data, binary) => {
         if (upstream.readyState === WebSocket.OPEN) {
-          if (upstream.bufferedAmount + data.length > 2100000) return close();
+          if (upstream.bufferedAmount + data.length > 2100000) return close('upstream-congestion');
           upstream.send(data, { binary });
         } else if (upstream.readyState === WebSocket.CONNECTING) {
           pendingBytes += data.length;
-          if (pendingBytes > 2100000) return close();
+          if (pendingBytes > 2100000) return close('pending-congestion');
           pending.push([data, binary]);
         }
       });
@@ -76,11 +83,11 @@ export function attachLiveRelay(server) {
       });
       upstream.on('message', (data, binary) => {
         if (downstream.readyState !== WebSocket.OPEN) return;
-        if (downstream.bufferedAmount + data.length > 2100000) return close();
+        if (downstream.bufferedAmount + data.length > 2100000) return close('downstream-congestion');
         downstream.send(data, { binary });
       });
-      downstream.on('error', close);
-      upstream.on('error', close);
+      downstream.on('error', error => close('downstream-error', error.code));
+      upstream.on('error', error => close('upstream-error', error.code));
       upstream.on('close', (code, reason) => {
         console.info(JSON.stringify({ event: 'live-relay-upstream-close', kind: target.kind,
           code, durationMs: Date.now() - openedAt }));
