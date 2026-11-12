@@ -14,6 +14,8 @@
 
 Dockerfile 使用 Node 22，只安装生产依赖、复制后端处理器及其配置文件，不构建前端静态 SPA。Node 服务监听 `0.0.0.0:$PORT`。不要使用 Vite 开发服务或静态托管启动方式。
 
+Seed World 接入另有 Python 虚拟环境，SDK 安装、世界绑定及发布状态见 [SEED-WORLD.md](./SEED-WORLD.md)。没有官方 SDK 时，该入口保持未就绪，其他功能继续运行。
+
 在 production 服务的 Variables 中保留现有服务凭据，并配置：
 
 ```env
@@ -34,6 +36,7 @@ PORT=8080
 | `VIDU_API_KEY` | Vidu |
 | `VIDU_AVATARS_JSON` | 按 `世界ID:NPC角色ID` 绑定数字人素材 |
 | `AUTH_USERNAME` / `AUTH_PASSWORD` | 登录账号及密码，只配置在后端 |
+| `AUTH_ADDITIONAL_USERS_JSON` | 可选的额外账号，JSON 格式为 `{"用户名":"密码"}`，不覆盖原账号 |
 | `AUTH_SESSION_SECRET` | 登录会话签名密钥，使用独立随机值（建议至少 32 字节） |
 
 `VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。优先使用该 NPC 已确认的素材；缺少绑定时使用二次元小女孩兜底。NPC 的代码内绑定位于 `src/config/npcs.js` 的 `vidu` 字段，统一兜底为 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖。可选音色与形象变量见 `.env.example`。
@@ -60,9 +63,9 @@ VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 
 NPC 优先使用 Vidu WebSocket 直连，避免回复音频经海外后端中转；直连握手失败或 8 秒内未打开时，自动使用 Railway 签名中转。`NPC_SOCKET_MODE=relay` 可直接使用中转。`LIVE_SOCKET_MODE` 只控制“我的形象”Editing 流。中转只支持固定 Vidu 路径，签名绑定直播 ID、临时会话凭据和到期时间，每 5 秒发送浏览器侧心跳，不转发浏览器 Cookie 或任意目标 URL。浏览器仅获得短时 RTC Token 与单场直播凭据，服务主密钥不进入前端资源。
 
-登录通过 `/api/auth` 校验服务端环境变量，7 天会话用于保护 NPC 对话与角色预览。生产环境必须设置全部三个 `AUTH_` 变量，否则登录返回 503。修改账号、密码或会话密钥会使旧会话失效；退出登录清除浏览器 Cookie。已有签名直播停止请求仍允许执行以释放资源。
+登录通过 `/api/auth` 校验服务端环境变量，7 天会话用于保护 NPC 对话与角色预览。原账号继续通过 `AUTH_USERNAME`、`AUTH_PASSWORD` 配置，可在 `AUTH_ADDITIONAL_USERS_JSON` 中添加更多账号。生产环境必须配置账号和 `AUTH_SESSION_SECRET`，否则登录返回 503。额外账号 JSON 无效或与原账号重名时，登录服务拒绝启动登录。每个会话校验自己的账号和密码版本；添加账号不影响已有会话，修改或删除某个账号只使该账号的旧会话失效，修改会话密钥使全部会话失效。退出登录清除浏览器 Cookie。已有签名直播停止请求仍允许执行以释放资源。
 
-当前登录面向一个配置账号，不包含注册、多用户账户管理或费用额度。
+当前登录支持多个配置账号，不包含注册、账户管理界面或费用额度。账号显示各自用户名；浏览器本地的照片和角色选择仍按当前浏览器保存，没有按登录账号隔离。
 
 ## 上线验证
 

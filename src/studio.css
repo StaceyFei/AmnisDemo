@@ -53,6 +53,10 @@
 .game-panel .appearance-studio .studio-panel .character-description { font-size: 10px; line-height: 1.9; margin: 15px 0 0; }
 .studio-background-note { display: flex; align-items: center; gap: 7px; border-top: 1px solid #d9dfd0; padding-top: 17px; margin-top: 22px; font-size: 10px; color: #60735a; }
 .studio-background-note .icon { width: 12px; height: 12px; }
+.studio-save-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 22px; padding: 13px 16px; border-radius: 8px; background: var(--accent); color: #fff7e8; font-size: 12px; transition: filter .2s; }
+.studio-save-button .icon { width: 14px; height: 14px; }
+.studio-save-button:hover { filter: brightness(1.08); }
+.studio-save-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .game-panel .appearance-studio .studio-panel .studio-saved-note { display: flex; align-items: center; gap: 6px; margin-top: 25px; line-height: 1.8; }
 .studio-saved-note .icon { width: 12px; height: 12px; flex-shrink: 0; }
 @media (max-width: 800px) {

@@ -1,3 +1,33 @@
+// A scene video is already composited upstream. Reveal its decoded first
+// frame, then let the browser play it without copying every frame to canvas.
+export function createNpcVideoPlayback(video, { onFrame }) {
+  let stopped = false, callback, animation, shown = false;
+  function schedule() {
+    if (stopped || shown) return;
+    if (video.requestVideoFrameCallback) callback = video.requestVideoFrameCallback(reveal);
+    else animation = requestAnimationFrame(reveal);
+  }
+  function reveal() {
+    if (stopped || shown) return;
+    if (video.readyState >= 2 && video.videoWidth && video.videoHeight) {
+      shown = true;
+      stop();
+      onFrame();
+    } else schedule();
+  }
+  function stop() {
+    stopped = true;
+    if (callback !== undefined) video.cancelVideoFrameCallback?.(callback);
+    if (animation !== undefined) cancelAnimationFrame(animation);
+    video.removeEventListener('loadeddata', reveal);
+    video.removeEventListener('playing', reveal);
+  }
+  video.addEventListener('loadeddata', reveal);
+  video.addEventListener('playing', reveal);
+  reveal();
+  return { stop };
+}
+
 // The RTC video has no alpha channel. Key the green reference before displaying
 // any frame, so idle and speaking frames share exactly the same composition.
 export function createNpcVideoCompositor(video, canvas, { chromaKey, onFrame, onError }) {

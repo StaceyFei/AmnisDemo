@@ -1,4 +1,6 @@
 .world-wild { background: #82896b; }
+.world-underwater { background: #225a78; }
+.world-racing { background: #5b6b75; }
 .world-fantasy { background: #667d6d; }
 .world-art { background: #719f96; }
 .world-extreme { background: #83aebb; }
@@ -19,15 +21,32 @@
 .character-jurassic { background: #6e8966; }
 .character-jurassic .character-coat { background: #c5c09a; }
 .character-jurassic .character-hair { height: 21%; }
-.portal-card[data-world-card="wild"] .portal-shade { background: linear-gradient(0deg, #3b422af5, #62644980 40%, transparent 78%); }
+.portal-card[data-world-card="wild"] .portal-shade { background: linear-gradient(0deg, #172d3df5, #26475166 40%, transparent 78%); }
 .portal-card[data-world-card="fantasy"] .portal-shade { background: linear-gradient(0deg, #273e39f5, #3a5b4980 40%, transparent 78%); }
-.portal-card[data-world-card="art"] .portal-shade { background: linear-gradient(0deg, #2b4640f5, #557c7066 40%, transparent 78%); }
+.portal-card[data-world-card="art"] .portal-shade { background: linear-gradient(0deg, #101b3bf5, #1d3c7066 40%, transparent 78%); }
 .portal-card[data-world-card="extreme"] .portal-shade { background: linear-gradient(0deg, #224557f5, #4a738980 40%, transparent 78%); }
 .game-stage[data-player-theme="wild"] .follow-player { --player-cloth: #b7ad82; --player-cloth-light: #d0c39c; --player-cloth-dark: #64765d; --player-trim: #b8a276; }
 .game-stage[data-player-theme="fantasy"] .follow-player { --player-cloth: #7d9c82; --player-cloth-light: #b6c4a2; --player-cloth-dark: #3c604b; --player-trim: #c9b387; }
 .game-stage[data-player-theme="art"] .follow-player { --player-cloth: #92b7a5; --player-cloth-light: #b8d0be; --player-cloth-dark: #638e86; --player-trim: #d9c3a3; }
 .game-stage[data-player-theme="extreme"] .follow-player { --player-cloth: #bc857b; --player-cloth-light: #d7b0a2; --player-cloth-dark: #557f93; --player-trim: #d9cba8; }
 .game-stage[data-player-theme="wild"] .game-scene-shade { background: linear-gradient(180deg, #374c3b88, transparent 33%), linear-gradient(0deg, #2a493e99, transparent 44%); }
+.game-stage[data-player-theme="wild"][data-scene-theme="mars"] .game-scene-shade { background: linear-gradient(180deg, #51251733, transparent 33%), linear-gradient(0deg, #58261d77, transparent 44%); }
+.game-stage[data-player-theme="wild"][data-scene-theme="mars"] .game-scene-image { object-position: 60% center; }
+@media (max-width: 720px) {
+  .game-stage[data-player-theme="wild"][data-scene-theme="mars"] .npc-presence { bottom: calc(30% + var(--npc-depth, 10%)); }
+}
+.game-stage[data-player-theme="wild"][data-scene-theme="underwater"] .game-scene-shade { background: linear-gradient(180deg, #1b556c55, transparent 33%), linear-gradient(0deg, #123a5699, transparent 44%); }
+.game-stage[data-scene-theme="underwater"] .npc-presence { width: clamp(160px, 21vw, 250px); height: clamp(110px, 14vw, 160px); bottom: calc(34% + var(--npc-depth, 10%)); }
+.game-stage[data-scene-theme="underwater"] .npc-ground-shadow { display: none; }
+.game-stage[data-scene-theme="underwater"] .diving-player { width: clamp(230px, 29vw, 340px); height: clamp(150px, 19vw, 220px); bottom: 16%; }
+.game-stage[data-scene-theme="racing"] .game-scene-shade { background: linear-gradient(180deg, #36495755, transparent 33%), linear-gradient(0deg, #28333f99, transparent 44%); }
+.dive-bubbles { animation: dive-bubble-rise 8s linear infinite; }
+@keyframes dive-bubble-rise { 0% { transform: translateY(15px); opacity: 0; } 15% { opacity: .7; } 85% { opacity: .5; } 100% { transform: translateY(-115px); opacity: 0; } }
+@media (max-width: 700px) {
+  .game-stage[data-scene-theme="underwater"] .npc-presence { width: 150px; height: 100px; bottom: calc(45% + var(--npc-depth, 10%)); }
+  .game-stage[data-scene-theme="underwater"] .diving-player { width: 205px; height: 140px; bottom: 31%; }
+}
+@media (prefers-reduced-motion: reduce) { .dive-bubbles { animation: none; opacity: .6; } }
 .game-stage[data-player-theme="fantasy"] .game-scene-shade { background: linear-gradient(180deg, #263e3980, transparent 33%), linear-gradient(0deg, #1f3d3099, transparent 44%); }
 .game-stage[data-player-theme="art"] .game-scene-shade { background: linear-gradient(180deg, #303b3f80, transparent 33%), linear-gradient(0deg, #34434799, transparent 44%); }
 .game-stage[data-player-theme="extreme"] .game-scene-shade { background: linear-gradient(180deg, #224c6280, transparent 33%), linear-gradient(0deg, #285666a6, transparent 44%); }

@@ -5,6 +5,8 @@ import handler from './server/conversation.js';
 import sceneImage from './server/scene-image.js';
 import auth from './server/auth.js';
 import editing from './server/editing.js';
+import seedWorld from './server/seed-world.js';
+import { seedWorldSdkAlias } from './seed-world.vite.js';
 
 export default defineConfig(({ mode }) => {
   // Vite restarts in the same process. Remove values previously copied from
@@ -16,6 +18,7 @@ export default defineConfig(({ mode }) => {
   }
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
   return {
+    resolve: { alias: seedWorldSdkAlias() },
     server: { proxy: {
       '^/__editing/live/ws/live/connect(?:\\?|$)': {
         target: 'https://api.vidu.cn', changeOrigin: true, ws: true,
@@ -47,5 +50,6 @@ export default defineConfig(({ mode }) => {
     server.middlewares.use('/api/conversation', handler);
     server.middlewares.use('/api/scene-image', sceneImage);
     server.middlewares.use('/api/editing', editing);
+    server.middlewares.use('/api/seed-world', seedWorld);
   } }] };
 });

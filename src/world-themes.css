@@ -11,6 +11,7 @@
 .game-stage[data-player-theme="museum"] :is([data-move], .jump-control, .motion-control) { background: #3c40326b; }
 .game-stage[data-player-theme="museum"] :is(.hud-world, .npc-name, .minimap-label) { text-shadow: 0 1px 6px #2e352b; }
 .portal-card[data-world-card="space"] .portal-image { object-position: 50% center; }
+.portal-card[data-world-card="wild"] .portal-image { object-position: 50% top; }
 .portal-card[data-world-card="space"] .portal-shade { background: linear-gradient(0deg, #09182df5, #10243d66 35%, transparent 65%); }
 .portal-card[data-world-card="palace"] .portal-shade { background: linear-gradient(0deg, #202b25f5, #28372e90 40%, transparent 78%); }
 .portal-card[data-world-card="shanhai"] .portal-shade { background: linear-gradient(0deg, #163e36f5, #35706680 40%, transparent 78%); }

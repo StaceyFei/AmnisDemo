@@ -1,3 +1,5 @@
+import { realisticNpcs, realisticScenes, realisticPrompt } from './realistic-assets.js';
+
 // Explicit shared fallback used only when the current NPC has no avatar binding.
 export const fallbackNpcAvatar = { avatar_id: '1015841360269291520' };
 
@@ -33,12 +35,12 @@ export const museumNpcs = [
 export const npcConfig = {
   museum: museumNpcs[0],
   space: {
-    characterId: 'xingyao', npc: '星遥', role: '远航舰的领航员',
-    greeting: '欢迎登舰。看见舷窗外那颗蓝色行星了吗？它的背面传来一段从未记录过的信号。我们可以先去星海观景甲板，再一起确认那片遗迹的坐标。',
-    portrait: 'Cinematic hand painted portrait of a young Chinese female starship navigator with short dark blue black hair, curious calm expression, wearing an elegant ivory and slate blue futuristic flight suit with subtle cyan seams and a mission badge, facing camera medium shot on a spacecraft bridge with a ringed blue planet beyond the panoramic window, refined science fiction animated film character design, uncovered face, no text, no watermark',
-    background: '从月球港出发的远航领航员，熟悉星图与跃迁航线。她记录每一个未命名的世界，相信这段来自行星背面的信号会带来新的发现。',
-    traits: '好奇 · 沉着 · 擅长星际导航',
-    task: '未知星域的回声', objective: '前往外星遗迹，记录所见，确认未知信号的坐标。', targetScene: 2,
+    characterId: 'xingyao', npc: '星遥', role: '火星基地的领航员',
+    greeting: '欢迎来到孤独火星。先确认头盔密封和氧气读数，外面正起沙尘。基地刚收到峡谷另一端的微弱信号，跟我沿车辙前进，用影像记录荒原与探测车，别让我们和基地失去联系。',
+    portrait: 'Photorealistic young adult Chinese female Mars expedition navigator Xingyao, short dark blue black bob hair, curious calm natural face clearly visible through a sealed clear EVA helmet, practical ivory and slate blue pressurized spacesuit with copper orange patches and cyan instruments, life support backpack gloves reinforced boots, warm amber Martian sunlight, red rocky plain and small research habitat behind, no painting, no illustration, no anime, no text, no watermark',
+    background: '驻守火星前哨基地的领航员，负责荒原路线与通信中继。她每天检查氧气和能源余量，在漫长的沙尘季里寻找失联探测车的信号，也把每一位来访者平安带回基地。',
+    traits: '沉着 · 熟悉火星地形 · 重视生命保障',
+    task: '沙尘中的微弱信号', objective: '在孤独火星记录红色荒原、前哨基地与探测车，确认沙尘中微弱信号的来处。', targetScene: 1,
   },
   apocalypse: {
     characterId: 'luchen', npc: '陆沉', role: '避难所的无线电员',
@@ -53,6 +55,8 @@ export const npcConfig = {
     // These views and the Vidu asset derive from the same approved character art.
     portraitSource: new URL('../assets/yunxiu-palace-maid-concept.png', import.meta.url).href,
     mapSource: new URL('../assets/yunxiu-map.png', import.meta.url).href,
+    conversationBackgroundSource: new URL('../assets/yunxiu-imperial-garden-background.jpg', import.meta.url).href,
+    conversationFirstFrameSource: new URL('../assets/yunxiu-garden-animation-first-frame.jpg', import.meta.url).href,
     vidu: { avatar_id: '1016202871508574208', render_mode: 'scene' },
     greeting: '你醒了？方才见你倒在海棠树下，手里还攥着一封奇怪的信。先随我去御花园吧，宫里的规矩，我慢慢讲给你听。',
     portrait: 'Elegant hand painted animated film character portrait, young Chinese Qing dynasty palace attendant with gentle friendly expression, black hair in a modest Manchu court hairstyle with small silk flower ornament, wearing pale celadon long sleeved Qing dynasty banner robe with subtle floral embroidery and ivory collar, facing camera medium shot, standing in a vermilion palace garden with pink crabapple flowers, soft warm spring light, historical court costume, no text, no watermark',
@@ -94,19 +98,19 @@ export const npcConfig = {
   },
   jurassic: {
     characterId: 'gusen', npc: '顾森', role: '恐龙行为研究员',
-    greeting: '欢迎来到努布拉岛。先听——湖谷里那阵低鸣是腕龙，围场方向的脚步声才属于霸王龙。跟我沿观察路线走，保持距离，用影像记录它们今天的活动踪迹。',
+    greeting: '欢迎来到史前世界。听见湖谷里那阵低鸣了吗？腕龙正在树梢间觅食。跟我沿湖畔观察路线走，保持距离，用影像记录这些史前生命的活动踪迹。',
     portrait: 'Cinematic hand painted portrait of an original young Chinese male dinosaur behavior researcher, short dark hair, calm observant expression, tan field shirt with rolled sleeves and olive utility vest, shoulder radio and a small field notebook, uncovered face facing camera medium shot, lush tropical dinosaur island research outpost behind, sophisticated animated adventure film character, no text, no logo, no watermark',
-    background: '负责岛上恐龙的行为观察，熟悉腕龙的迁徙路线与霸王龙的活动范围。他坚持在安全距离外记录，让每一次探索都成为理解史前生命的线索。',
+    background: '负责史前湖谷的恐龙行为观察，熟悉腕龙的迁徙路线与林间的古老足迹。他坚持在安全距离外记录，让每一次探索都成为理解史前生命的线索。',
     traits: '沉着 · 熟悉恐龙习性 · 善辨足迹',
-    task: '追踪霸王龙的足迹', objective: '前往霸王龙围场，记录足迹与围场景色，补全今天的恐龙观察日志。', targetScene: 2,
+    task: '史前生命观察日志', objective: '在史前世界记录恐龙与湖谷，补全今天的史前生命观察日志。', targetScene: 0,
   },
   wild: {
-    characterId: 'alan', npc: '阿岚', role: '野生动物观察员',
-    greeting: '看，象群正往河边走。我们就在这里安静地观察，别惊动它们。接下来可以去亚马逊雨林看林间的生命，也可以走向昆仑山脉，看看雪峰、冰川和高山湖泊。',
-    portrait: 'Cinematic hand painted portrait of a young female wildlife observer with warm brown skin and curly dark hair, friendly attentive expression, khaki safari shirt and olive canvas vest, binocular strap, uncovered face, facing camera medium shot, golden African savanna acacia trees behind, sophisticated animated nature film character, no text, no watermark',
-    background: '常年在草原、雨林河流与高山记录自然变化，熟悉动物迁徙、河流与雪线。她更喜欢耐心观察，让自然自己讲述故事。',
-    traits: '耐心 · 尊重自然 · 熟悉动物踪迹',
-    task: '昆仑雪线的自然笔记', objective: '前往昆仑山脉，记录雪峰与高山湖泊，补全这段跨越草原、雨林与雪线的自然笔记。', targetScene: 2,
+    characterId: 'alan', npc: '阿岚', role: '海洋生态观察员',
+    greeting: '调整好呼吸，跟着我慢慢下潜。看，海龟正沿着珊瑚峡谷游过来。保持中性浮力，别触碰珊瑚，让鱼群从我们身边经过。把光线和鳐鱼的巨影记录下来，海底也有自己的生命地图。',
+    portrait: 'Cinematic realistic portrait of the same young female marine ecology observer with warm brown skin and curly dark hair secured for diving, friendly attentive eyes behind a clear scuba mask, charcoal and muted teal wetsuit with compact scuba tank and breathing regulator, floating directly in open ocean water beside a turquoise coral reef, soft underwater caustics, natural facial features visible through the mask, premium ocean expedition photography, no research observatory, no tunnel, no walkway, no text, no watermark',
+    background: '从野外观察转向海洋生态研究的探险向导，熟悉珊瑚礁、海龟与鳐鱼的活动路线。她更喜欢耐心观察，让海洋生命自己讲述故事。',
+    traits: '耐心 · 尊重自然 · 熟悉海洋生态',
+    task: '珊瑚峡谷的生命地图', objective: '在海底秘境记录珊瑚峡谷与海洋生命，补全这片蓝色秘境的观察笔记。', targetScene: 2,
   },
   fantasy: {
     characterId: 'aerien', npc: '艾瑞恩', role: '守护龙纹的精灵法师',
@@ -118,21 +122,35 @@ export const npcConfig = {
   },
   art: {
     characterId: 'yanxi', npc: '颜溪', role: '穿行画境的引路人',
-    greeting: '欢迎来到莫奈的睡莲花园，水面上的倒影也藏着柔软的笔触。沿着池畔小径，下一站是梵高的向日葵画境，最后我们会走入艾舍尔的无尽阶梯，试着换一种方式看世界。',
+    greeting: '欢迎来到莫奈的睡莲花园，水面上的倒影也藏着柔软的笔触。沿着池畔小径，下一站是梵高的星空画境，最后我们会走入艾舍尔的无尽阶梯，试着换一种方式看世界。',
     portrait: 'Original illustrated portrait of a young female painting world guide with short dark hair, friendly curious expression, ivory and graphite geometric painter smock with a subtle ochre scarf, uncovered face looking toward camera, impossible stone staircases and interlocking archways behind, refined black and white lithographic linework inspired by M C Escher with a small warm ochre accent, no text, no watermark',
-    background: '能在空间与色彩之间找到路的画境引路人。她带你从莫奈的睡莲倒影出发，穿过梵高的金色向日葵，最后走入艾舍尔的矛盾阶梯，发现三位画家截然不同的观看方式。',
+    background: '能在空间与色彩之间找到路的画境引路人。她带你从莫奈的睡莲倒影出发，穿过梵高的流转星空，最后走入艾舍尔的矛盾阶梯，发现三位画家截然不同的观看方式。',
     traits: '灵动 · 熟悉空间错觉 · 热爱色彩',
-    task: '收集画中的一束光', objective: '在向日葵画境记录金色笔触，留下你的画中旅行印记。', targetScene: 1,
+    task: '收集画中的一束光', objective: '在星空画境记录旋涡笔触与金色星光，留下你的画中旅行印记。', targetScene: 1,
   },
   extreme: {
-    characterId: 'lingfeng', npc: '凌风', role: '滑雪、冲浪与滑翔教练',
-    greeting: '今天的雪质和能见度都不错。先随我看一看雪道，再去海岸冲浪湾追逐浪尖，最后到峡谷滑翔谷乘风出发。找到最让你心动的风景，我们把这一刻记录下来。',
+    characterId: 'lingfeng', npc: '凌风', role: '滑雪、赛车与滑翔教练',
+    greeting: '今天的雪质和能见度都不错。先随我看一看雪道，再去极速赛车场感受弯道与引擎的节奏，最后到峡谷滑翔谷乘风出发。找到最让你心动的风景，我们把这一刻记录下来。',
     portrait: 'Cinematic hand painted portrait of an original young Chinese male mountain sports instructor, short dark hair and friendly focused expression, bright coral and slate blue technical jacket with shoulder harness, sports helmet and goggles raised above the uncovered face, looking toward camera medium shot, snowy alpine peaks behind, detailed animated sports film character, no text, no watermark',
-    background: '往返于雪山基地、海岸浪区与峡谷起飞点的运动教练，习惯先读懂雪况、潮汐与风向，再带旅人选择适合自己的出发方式。他也喜欢用影像保存每一段旅程。',
-    traits: '专注 · 热爱运动 · 熟悉雪况与潮汐',
+    background: '往返于雪山基地、赛车赛道与峡谷起飞点的运动教练，习惯先读懂雪况、弯道与风向，再带旅人选择适合自己的出发方式。他也喜欢用影像保存每一段旅程。',
+    traits: '专注 · 热爱运动 · 熟悉雪况与赛道',
     task: '记录峡谷的风', objective: '前往峡谷滑翔谷，记录起飞点的景色，留下这段逐风旅程。', targetScene: 2,
   },
 };
+
+// Static map and face views share one photographic source per stable character ID.
+// Preserve registered Vidu bindings and the prior approved character references.
+for (const character of Object.values(npcConfig)) {
+  const sources = realisticNpcs[character.characterId];
+  if (!sources) continue;
+  if (character.characterId === 'yunxiu') {
+    character.previousPortraitSource = character.portraitSource;
+    character.previousConversationFirstFrameSource = character.conversationFirstFrameSource;
+    character.conversationBackgroundSource = realisticScenes.qing[2];
+    character.conversationFirstFrameSource = undefined;
+  }
+  Object.assign(character, sources, { artStyle: 'realistic', portrait: realisticPrompt(character.portrait) });
+}
 
 export const customNpc = {
   characterId: 'dream-guide', npc: '梦境引路人', role: '世界的向导',

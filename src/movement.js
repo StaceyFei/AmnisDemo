@@ -36,7 +36,9 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter })
       stage.style.setProperty('--npc-depth', `${(npc.z - position.z) * 18}%`);
       stage.style.setProperty('--npc-scale', String(Math.max(.6, Math.min(1.4, 1.3 - (npc.z - position.z) * .65))));
       const hint = stage.querySelector('.npc-approach-hint');
-      if (hint) hint.textContent = approaching ? '正在走近…' : '上前攀谈 · E';
+      if (hint) hint.textContent = stage.dataset.sceneTheme === 'underwater'
+        ? approaching ? '正在游近…' : '游近交谈 · E'
+        : approaching ? '正在走近…' : '上前攀谈 · E';
     }
     stage.dataset.camera = camera;
     const stride = walking && !reducedMotion.matches ? Math.sin(gait) : 0;

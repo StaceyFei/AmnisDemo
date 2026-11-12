@@ -17,9 +17,9 @@ const brachiosaur = (x, y, scale = 1) => `<g transform="translate(${x} ${y}) sca
   <path d="M-107-25q38-20 72 3M-11-212l10 119" stroke="#a2b391" stroke-width="4" opacity=".6"/><circle cx="29" cy="-294" r="2.5" fill="#253d30"/>
 </g>`;
 
-export function jurassicScene(scene = 0) {
+export function jurassicScene(scene = 0, { theme = 'jurassic', index = scene, name } = {}) {
   const names = ['公园大门', '腕龙湖谷', '霸王龙围场'];
-  return `<div class="drawn-world world-jurassic illustrated-theme" data-illustrated-scene="${scene}" aria-label="${names[scene]}原创恐龙场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+  return `<div class="drawn-world world-${theme} illustrated-theme" data-illustrated-scene="${index}" aria-label="${name || names[scene]}原创恐龙场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="jurassic-sky" x2="0" y2="1"><stop stop-color="${scene===2?'#64776e':'#95b7a2'}"/><stop offset="1" stop-color="#e2d5a1"/></linearGradient>
       <linearGradient id="jurassic-hide" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#829263"/><stop offset="1" stop-color="#465d40"/></linearGradient>

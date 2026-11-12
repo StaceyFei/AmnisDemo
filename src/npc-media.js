@@ -1,9 +1,21 @@
 import { createNpcConversation } from './npc-conversation.js';
+import { createStudioMedia } from './studio-media.js';
 
 export function createNpcMedia() {
   let generation = 0, stream = null, audio = null, source = null, frame = 0, conversation = null;
+  let activeRoot = null, backgroundSource;
+  const playerMedia = createStudioMedia({
+    enableAction: 'enable-npc-player-media', retryAction: 'retry-npc-player-media',
+    enableText: '开启实时形象', liveText: '实时形象 · 跟随你的动作',
+    frameRate: 15, segmentationRate: 8, maxKbps: 800,
+  });
   function stop() {
     generation++;
+    playerMedia.stop();
+    activeRoot?.querySelectorAll('[data-action="enable-npc-player-media"]').forEach(button => { button.disabled = true; });
+    activeRoot?.classList.remove('player-view-expanded');
+    activeRoot = null;
+    backgroundSource = undefined;
     cancelAnimationFrame(frame); frame = 0;
     conversation?.stop(); conversation = null;
     stream?.getTracks().forEach(track => track.stop()); stream = null;
@@ -15,6 +27,8 @@ export function createNpcMedia() {
     const status = root.querySelector('.npc-media-status');
     if (!button || button.disabled || stream) return;
     const token = ++generation;
+    activeRoot = root;
+    backgroundSource = world.backgroundSource;
     button.disabled = true; button.hidden = true;
     status.textContent = '正在连接麦克风…';
     let acquired;
@@ -28,6 +42,7 @@ export function createNpcMedia() {
       if (token !== generation || !root.isConnected) { acquired.getTracks().forEach(track => track.stop()); return; }
       stream = acquired;
       root.classList.add('media-active'); button.hidden = true;
+      root.querySelectorAll('[data-action="enable-npc-player-media"]').forEach(button => { button.disabled = false; });
       status.textContent = '正在连接角色…';
       root.querySelector('.npc-model-note').textContent = '角色连接后开启实时回应';
       conversation = createNpcConversation(root, stream, world, error => {
@@ -55,10 +70,14 @@ export function createNpcMedia() {
         source.connect(analyser);
         const samples = new Uint8Array(analyser.fftSize);
         const meter = root.querySelector('.npc-audio-meter');
-        const measure = () => {
-          analyser.getByteTimeDomainData(samples);
-          const rms = Math.sqrt(samples.reduce((sum, sample) => sum + ((sample - 128) / 128) ** 2, 0) / samples.length);
-          meter.style.setProperty('--voice-level', String(Math.min(1, rms * 5)));
+        let lastMeasure = -Infinity;
+        const measure = (now = 0) => {
+          if (now - lastMeasure >= 50) {
+            lastMeasure = now;
+            analyser.getByteTimeDomainData(samples);
+            const rms = Math.sqrt(samples.reduce((sum, sample) => sum + ((sample - 128) / 128) ** 2, 0) / samples.length);
+            meter.style.setProperty('--voice-level', String(Math.min(1, rms * 5)));
+          }
           frame = requestAnimationFrame(measure);
         };
         measure();
@@ -74,5 +93,16 @@ export function createNpcMedia() {
     }
   }
   window.addEventListener('pagehide', stop);
-  return { enable, stop };
+  return { enable, stop,
+    enablePlayer: settings => {
+      if (stream && activeRoot?.isConnected) {
+        activeRoot.classList.add('player-view-expanded');
+        return playerMedia.enable(activeRoot.querySelector('.npc-player-preview'), { ...settings, backgroundSource });
+      }
+    },
+    stopPlayer: () => {
+      playerMedia.stop();
+      activeRoot?.classList.remove('player-view-expanded');
+    },
+  };
 }

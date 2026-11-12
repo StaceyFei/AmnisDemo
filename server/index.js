@@ -6,11 +6,12 @@ import conversation from './conversation.js';
 import editing from './editing.js';
 import sceneImage from './scene-image.js';
 import auth from './auth.js';
+import seedWorld from './seed-world.js';
 import { allowedOrigin, cors, rateLimit } from './security.js';
 import { attachLiveRelay } from './live-relay.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
-const routes = new Map([['/api/auth', auth], ['/api/conversation', conversation], ['/api/editing', editing], ['/api/scene-image', sceneImage]]);
+const routes = new Map([['/api/auth', auth], ['/api/conversation', conversation], ['/api/editing', editing], ['/api/scene-image', sceneImage], ['/api/seed-world', seedWorld]]);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm', '.tflite': 'application/octet-stream', '.json': 'application/json' };

@@ -4,7 +4,7 @@ export function apocalypseScene() {
     const lit = i % 17 === 4;
     return `<rect x="${x + i % columns * 24}" y="${y + Math.floor(i / columns) * 31}" width="10" height="16" fill="${lit ? '#c1a06a' : '#202e34'}" opacity="${lit ? '.7' : '.65'}"/>`;
   }).join('');
-  return `<div class="drawn-world world-apocalypse" aria-label="末世来临原创废墟城市插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+  return `<div class="drawn-world world-apocalypse" aria-label="末世求生原创废墟城市插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
     <defs><linearGradient id="ruin-sky" x2="0" y2="1"><stop stop-color="#253b48"/><stop offset="1" stop-color="#9a9f8d"/></linearGradient><linearGradient id="ruin-road" x2="0" y2="1"><stop stop-color="#58666a"/><stop offset="1" stop-color="#1c2e34"/></linearGradient><radialGradient id="shelter-light"><stop stop-color="#edc58a" stop-opacity=".65"/><stop offset="1" stop-color="#edc58a" stop-opacity="0"/></radialGradient></defs>
     <path fill="url(#ruin-sky)" d="M0 0h960v600H0z"/>
     <g fill="#405762" opacity=".6"><path d="M265 124h80v260h-80zm99-44h61v308h-61zm234 23h90v287h-90zm110 64h64v222h-64z"/><path d="m498 317 22-229 22 229m-48-60h53m-49-46h44m-37-72h28" fill="none" stroke="#3b5058" stroke-width="4"/></g>

@@ -40,6 +40,21 @@ export function scenePhotoFilter(stage, { backgroundOnly = false } = {}) {
 
 export async function captureScenePhoto(stage, { backgroundOnly = false, pixelRatio = Math.min(window.devicePixelRatio || 1, 2) } = {}) {
   if (!stage?.isConnected) throw new Error('请进入世界后再拍照。');
+  if (stage.classList.contains('seed-has-frame')) {
+    const video = stage.querySelector('.seed-world-view video');
+    if (!video || video.readyState < 2 || !video.videoWidth) throw new Error('实时画面尚未准备好，请稍后再拍照。');
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(stage.clientWidth * pixelRatio);
+    canvas.height = Math.round(stage.clientHeight * pixelRatio);
+    const scale = Math.max(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+    const width = video.videoWidth * scale, height = video.videoHeight * scale;
+    try {
+      canvas.getContext('2d').drawImage(video, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .9));
+      if (!blob?.size) throw new Error('Empty frame');
+      return blob;
+    } catch { throw new Error('实时画面暂时无法导出，请稍后重试。'); }
+  }
   // Let the existing scene image finish loading or switch to its drawn fallback.
   let timeout;
   try {

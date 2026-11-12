@@ -4,14 +4,18 @@ import { apiURL } from './backend.js';
 async function api(action, data = {}) {
   let response;
   try {
-    response = await fetch(apiURL('/api/editing'), { method: 'POST', credentials: 'same-origin',
+    response = await fetch(apiURL('/api/editing'), { method: 'POST', credentials: 'same-origin', keepalive: action === 'stop',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
   } catch { throw new Error('连接暂时中断，请重试预览'); }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || '角色预览连接失败');
   return result;
 }
-export function createStudioMedia() {
+export function createStudioMedia({
+  enableAction = 'enable-studio-media', retryAction = 'retry-studio-media',
+  enableText = '开启摄像头预览', liveText = '实时角色 · 当前世界背景',
+  frameRate = 20, segmentationRate = 10, maxKbps = 1000,
+} = {}) {
   let active = null;
   function stop() { active?.stop(); active = null; }
   async function enable(root, settings) {
@@ -23,8 +27,9 @@ export function createStudioMedia() {
     const video = root.querySelector('.source-surface video');
     const status = root.querySelector('.studio-camera-status');
     const hint = root.querySelector('.studio-output-status');
-    const retry = root.querySelector('[data-action="retry-studio-media"]');
-    const enableButton = root.querySelector('[data-action="enable-studio-media"]');
+    const retry = root.querySelector(`[data-action="${retryAction}"]`);
+    const enableButton = root.querySelector(`.npc-player-enable[data-action="${enableAction}"]`)
+      || root.querySelector(`[data-action="${enableAction}"]`);
     const output = root.querySelector('.studio-editing-video');
     const alive = () => !stopped && root.isConnected;
     const rtcCall = operation => { rtcPending = Promise.resolve(operation()); return rtcPending; };
@@ -41,7 +46,10 @@ export function createStudioMedia() {
       enableButton.hidden = false;
       enableButton.disabled = false;
       enableButton.removeAttribute('aria-busy');
-      enableButton.querySelector('span').textContent = '开启摄像头预览';
+      enableButton.querySelector('span').textContent = enableText;
+      retry.hidden = true;
+      status.textContent = '摄像头未开启';
+      hint.textContent = '角色设计图';
       output.replaceChildren();
       if (engine) {
         const current = engine; engine = null;
@@ -61,7 +69,7 @@ export function createStudioMedia() {
           sentImage = image; hint.textContent = '正在切换角色，画面将在数秒内更新…';
           // Successful switches have no acknowledgement. Do not resend them.
           clearTimeout(switchTimer);
-          switchTimer = setTimeout(() => { if (alive()) hint.textContent = '实时角色 · 当前世界背景'; }, 6000);
+          switchTimer = setTimeout(() => { if (alive()) hint.textContent = liveText; }, 6000);
         }
       } catch (error) { if (alive()) { hint.textContent = error.message; retry.hidden = false; } }
     }
@@ -78,7 +86,7 @@ export function createStudioMedia() {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('浏览器不支持摄像头');
       stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 25 } } });
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: frameRate, max: frameRate } } });
       if (!alive()) { stream.getTracks().forEach(track => track.stop()); return; }
       video.srcObject = stream; await video.play();
       if (!alive()) return;
@@ -88,7 +96,8 @@ export function createStudioMedia() {
       if (!alive()) return;
       const { startStudioBackground } = await import('./studio-background.js');
       if (!alive()) return;
-      const preparedBackground = await startStudioBackground(video, document.querySelector('.game-stage'), alive, fail);
+      const preparedBackground = await startStudioBackground(video, document.querySelector('.game-stage'), alive, fail,
+        { frameRate, segmentationRate, backgroundSource: currentSettings.backgroundSource });
       if (!alive()) { preparedBackground?.stop(); return; }
       backgroundInput = preparedBackground;
       hint.textContent = '正在连接角色替换服务…';
@@ -109,7 +118,7 @@ export function createStudioMedia() {
         const reveal = () => {
           if (!alive() || !resultVideo.videoWidth || frameShown) return;
           frameShown = true; clearTimeout(frameDeadline);
-          root.classList.add('studio-editing-active'); hint.textContent = '实时角色 · 当前世界背景';
+          root.classList.add('studio-editing-active'); hint.textContent = liveText;
         };
         resultVideo.addEventListener('loadeddata', reveal, { once: true });
         resultVideo.addEventListener('playing', reveal, { once: true });
@@ -119,7 +128,7 @@ export function createStudioMedia() {
       if (!alive()) return;
       await rtcCall(() => engine.setExternalVideoTrack(module.StreamIndex.STREAM_INDEX_MAIN, backgroundInput.track));
       if (!alive()) return;
-      await rtcCall(() => engine.setVideoEncoderConfig({ width: 640, height: 480, frameRate: 20, maxKbps: 1000 }));
+      await rtcCall(() => engine.setVideoEncoderConfig({ width: 640, height: 480, frameRate, maxKbps }));
       if (!alive()) return;
       await rtcCall(() => engine.joinRoom(session.token, session.roomId, { userId: session.userId },
         { isAutoPublish: false, isAutoSubscribeAudio: false, isAutoSubscribeVideo: true, roomProfileType: module.RoomProfileType.chat }));
@@ -135,7 +144,7 @@ export function createStudioMedia() {
       } });
       await socket.connected;
       if (!alive()) return;
-      ready = true; hint.textContent = frameShown ? '实时角色 · 当前世界背景' : '正在生成你的角色…';
+      ready = true; hint.textContent = frameShown ? liveText : '正在生成你的角色…';
       expiry = setTimeout(() => fail(new Error('本次预览已结束，可以重新开启')), Math.min(session.expiresAt - Date.now(), live.duration * 1000));
       if (!frameShown) frameDeadline = setTimeout(() => fail(new Error('未收到角色画面，请重试')), 30000);
       await updateImage();

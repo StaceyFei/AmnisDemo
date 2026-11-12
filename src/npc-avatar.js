@@ -2,7 +2,13 @@
 import { expansionNpcGear, expansionNpcHead } from './expansion-avatar.js';
 import { museumNpc } from './museum-art.js';
 import { npcConfig } from './config/npcs.js';
-export function npcAvatar(theme, closeup = false, scene = 0) {
+import { divingNpc } from './underwater-avatar.js';
+export function npcAvatar(theme, closeup = false, scene = 0, character) {
+  const source = closeup ? character?.portraitSource : character?.mapSource;
+  if (source && character?.mapSource) {
+    return `<img class="npc-art npc-art-realistic" src="${source}" alt="" aria-hidden="true" decoding="${closeup ? 'async' : 'sync'}" data-character-id="${character.characterId}"/>`;
+  }
+  if (theme === 'diving') return divingNpc(closeup);
   if (theme === 'museum') return museumNpc(scene, closeup);
   if (theme === 'qing') {
     // The trimmed transparent portrait shares the map's bottom/ground anchor.

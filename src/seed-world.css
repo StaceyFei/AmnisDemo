@@ -1,0 +1,27 @@
+.seed-world-slot { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.seed-world-view { position: absolute; inset: 0; outline: none; pointer-events: auto; }
+.seed-world-view:empty { pointer-events: none; }
+.seed-world-view video { width: 100%; height: 100%; object-fit: cover; }
+.seed-world-slot { visibility: hidden; }
+.game-stage.seed-has-frame .seed-world-slot { visibility: visible; }
+.game-stage.seed-has-frame > .game-scene-view { visibility: hidden; }
+.game-stage.seed-controls-world > .view-switch,
+.game-stage.seed-controls-world > .free-view-hint,
+.game-stage.seed-controls-world > .movement-hud,
+.game-stage.seed-controls-world > .follow-player { display: none; }
+.game-stage.seed-controls-world .npc-presence { --npc-x: 18%; --npc-scale: .82; --npc-depth: 0%; }
+.seed-world-controls { position: absolute; top: 154px; right: 34px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 320px; color: #fff; }
+.seed-world-controls[hidden], .seed-world-controls [hidden] { display: none; }
+.seed-world-actions { display: flex; align-items: center; gap: 6px; }
+.seed-world-controls button { color: inherit; background: #16302e99; backdrop-filter: blur(16px); border: 1px solid #ffffff20; border-radius: 9px; padding: 9px 12px; cursor: pointer; font-size: 12px; }
+.seed-world-controls button:disabled { opacity: .6; cursor: default; }
+.seed-world-status { font-size: 12px; line-height: 1.6; text-align: right; text-shadow: 0 1px 5px #000; }
+.seed-world-prompt { display: flex; width: 100%; padding: 5px; border: 1px solid #ffffff25; border-radius: 10px; background: #16302eb3; backdrop-filter: blur(16px); }
+.seed-world-prompt input { min-width: 0; flex: 1; border: 0; outline: none; background: transparent; color: #fff; padding: 7px; font: inherit; font-size: 12px; }
+.seed-world-prompt input::placeholder { color: #fff9; }
+.seed-world-prompt button { background: transparent; border: 0; }
+.game-stage.seed-controls-world .seed-world-controls { top: 103px; }
+@media (max-width: 700px) {
+  .seed-world-controls { top: 126px; right: 17px; max-width: 240px; }
+  .game-stage.seed-controls-world .seed-world-controls { top: 82px; }
+}

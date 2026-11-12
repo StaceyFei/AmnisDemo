@@ -46,6 +46,43 @@ function details(design, left, right, end) {
   }
 }
 
+export function playerHeadBack(theme, gender = 'female') {
+  const design = characterBackDesign(theme, gender);
+  const manchu = design.hairstyle === 'manchu';
+  const longHair = ['cap', 'ponytail', 'braid', 'half-up', 'topknot', 'braided-half', 'shoulder', 'waves', 'pinned-waves'].includes(design.hairstyle);
+  const viewBox = manchu ? '0 0 160 166' : longHair ? '52 2 76 116' : '59 10 62 77';
+  const artwork = manchu ? `
+    <path d="M64 110c4 14 3 29-7 43 14 8 32 8 46 0-10-14-11-29-7-43Z" fill="url(#npc-head-skin)"/>
+    <path d="M52 72c-10-4-12 6-8 17 2 7 6 10 11 8m53-25c10-4 12 6 8 17-2 7-6 10-11 8" fill="url(#npc-head-skin)"/>
+    <path d="M51 22C31 8 16 18 14 34c-2 13 6 23 17 21l29-13q20-8 40 0l29 13c11 2 19-8 17-21-2-16-17-26-37-12-18-10-40-10-58 0Z" fill="url(#npc-head-hair)"/>
+    <path d="M30 20c-9 5-12 15-9 23m109-23c9 5 12 15 9 23" stroke="#aaa28e" stroke-opacity=".25" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M48 57c-1-27 11-42 32-42s33 15 32 42l-4 37c-3 23-13 34-28 34S55 117 52 94Z" fill="url(#npc-head-hair)"/>
+    <g stroke="#a49e8a" stroke-linecap="round" fill="none">
+      <path d="M76 22C60 37 54 64 65 103m19-81c16 15 22 42 11 81" stroke-opacity=".25" stroke-width="1.3"/>
+      <path d="M67 27C55 47 56 74 68 103m25-76c12 20 11 47-1 76" stroke-opacity=".16"/>
+      <path d="M80 22v73M61 35c-8 23-3 47 10 66m28-66c8 23 3 47-10 66" stroke-opacity=".1"/>
+    </g>
+    <ellipse cx="80" cy="112" rx="24" ry="17" fill="url(#npc-head-hair)"/>
+    <path d="M59 111c9-12 27-13 40 1M63 117c12-8 23-7 34 0M69 123c8-4 16-4 23-1" fill="none" stroke="#a59b87" stroke-opacity=".25" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="m109 30 23 7" stroke="#b4a17c" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="translate(124 31)" fill="#c9aaa0">
+      <ellipse cy="-4" rx="3" ry="5"/><ellipse cx="4" rx="5" ry="3"/><ellipse cy="4" rx="3" ry="5"/><ellipse cx="-4" rx="5" ry="3"/>
+      <circle r="2.3" fill="#d4c49c"/>
+    </g>
+    <path d="M130 38v15" stroke="#bbaa82" stroke-width="1.2" stroke-linecap="round"/>
+  ` : `<path d="M79 61h22l2 24q-13 8-26 0Z" fill="url(#npc-head-skin)"/>
+    ${hair(design.hairstyle, design.trim).replaceAll('url(#player-hair)', 'url(#npc-head-hair)')}`;
+  return `<svg class="npc-player-head" viewBox="${viewBox}" fill="none" data-hairstyle="${design.hairstyle}" data-character-gender="${gender}" aria-hidden="true">
+    <defs>
+      <radialGradient id="npc-head-hair" cx=".4" cy=".24" r=".8"><stop stop-color="#686459"/><stop offset=".38" stop-color="${design.hair}"/><stop offset="1" stop-color="#151d19"/></radialGradient>
+      <linearGradient id="npc-head-skin" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9d8c71"/><stop offset=".5" stop-color="#d1c1a2"/><stop offset="1" stop-color="#a59579"/></linearGradient>
+      <linearGradient id="npc-head-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white"/><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+      <mask id="npc-head-mask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#npc-head-fade)"/></mask>
+    </defs>
+    <g mask="url(#npc-head-mask)">${artwork}</g>
+  </svg>`;
+}
+
 export function playerBack(theme, gender = 'female') {
   const male = gender === 'male';
   const character = charactersFor(theme).find(item => item.gender === (male ? 'male' : 'female'));

@@ -5,7 +5,7 @@ export { npcStory } from './npcs.js';
 export { presetsFor } from './player-presets.js';
 
 export const defaultWorldId = 'qing';
-export const lobbyOrder = ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'fairytale', 'apocalypse', 'jurassic', 'space', 'museum', 'art', 'wild', 'extreme'];
+export const lobbyOrder = ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'apocalypse', 'wild', 'extreme', 'fairytale', 'art'];
 
 export const imageURL = (prompt, size = 'landscape_16_9') =>
   `https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
@@ -13,16 +13,17 @@ export const imageURL = (prompt, size = 'landscape_16_9') =>
 function withImages(world) {
   return {
     ...world,
-    image: imageURL(world.prompt),
+    image: world.sceneSource || imageURL(world.prompt),
     avatar: world.portraitSource || imageURL(world.portrait, 'portrait_4_3'),
-    ...(world.coverPrompt ? { coverImage: imageURL(world.coverPrompt, 'portrait_16_9') } : {}),
-    ...(world.otherScenePrompts ? { sceneImages: [imageURL(world.prompt), ...world.otherScenePrompts.map(prompt => imageURL(prompt))] } : {}),
+    ...(world.coverSource || world.coverPrompt ? { coverImage: world.coverSource || imageURL(world.coverPrompt, 'portrait_16_9') } : {}),
+    ...(world.otherScenePrompts ? { sceneImages: [world.sceneSource || imageURL(world.prompt),
+      ...world.otherScenePrompts.map((prompt, index) => world.otherSceneSources?.[index] || imageURL(prompt))] } : {}),
   };
 }
 
 function withNpc(world, character) {
-  const { npc, role, greeting, portrait, portraitSource, characterId } = character;
-  return { ...world, npc, role, greeting, portrait, portraitSource, characterId, story: storyFor(character) };
+  const { npc, role, greeting, portrait, portraitSource, mapSource, characterId, avatarTheme, conversationBackgroundSource, conversationFirstFrameSource } = character;
+  return { ...world, npc, role, greeting, portrait, portraitSource, mapSource, characterId, avatarTheme, conversationBackgroundSource, conversationFirstFrameSource, story: storyFor(character) };
 }
 
 export function npcAtScene(world, scene = 0) {
@@ -33,11 +34,14 @@ export function npcAtScene(world, scene = 0) {
 // Return a fresh runtime collection: deleting/creating worlds never mutates config.
 export function createWorlds() {
   return worldConfig.map(config => {
-    const character = npcConfig[config.id];
+    const sceneNpcs = config.id === 'wild'
+      ? [{ ...npcConfig.jurassic, avatarTheme: 'jurassic' }, { ...npcConfig.space, avatarTheme: 'space' }, { ...npcConfig.wild, avatarTheme: 'diving' }]
+      : config.id === 'museum' ? museumNpcs : undefined;
+    const character = sceneNpcs?.[0] || npcConfig[config.id];
     if (!character) throw new Error(`世界 ${config.id} 缺少 NPC 配置`);
     return withImages(withNpc(structuredClone({
       ...config, theme: config.id, preset: true,
-      ...(config.id === 'museum' ? { sceneNpcs: museumNpcs } : {}),
+      ...(sceneNpcs ? { sceneNpcs } : {}),
     }), character));
   });
 }
@@ -54,6 +58,7 @@ export function createCustomWorld({ name, setting, number, references = [] }) {
     short: '我的世界', tag: '自创世界', english: 'A WORLD OF YOUR OWN', setting,
     line: escapeHTML(setting.slice(0, 100)), description: escapeHTML(setting),
     vignette: escapeHTML(setting.slice(0, 36)), prompt, references, otherScenePrompts: undefined,
+    sceneSource: undefined, otherSceneSources: undefined, coverSource: undefined, coverPrompt: undefined, artStyle: undefined,
     spots: ['初见之地', '世界深处', '隐秘角落'], location: name,
     outfit: ['梦境旅装', '幻想礼服', '日常漫游'],
   }, { ...customNpc, portrait: npcConfig[defaultWorldId].portrait }));
