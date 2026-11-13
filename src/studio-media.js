@@ -28,6 +28,7 @@ export function createStudioMedia({
     const status = root.querySelector('.studio-camera-status');
     const hint = root.querySelector('.studio-output-status');
     const retry = root.querySelector(`[data-action="${retryAction}"]`);
+    const closeButton = root.querySelector('[data-action="stop-studio-media"]');
     const enableButton = root.querySelector(`.npc-player-enable[data-action="${enableAction}"]`)
       || root.querySelector(`[data-action="${enableAction}"]`);
     const output = root.querySelector('.studio-editing-video');
@@ -48,6 +49,7 @@ export function createStudioMedia({
       enableButton.removeAttribute('aria-busy');
       enableButton.querySelector('span').textContent = enableText;
       retry.hidden = true;
+      if (closeButton) closeButton.hidden = true;
       status.textContent = '摄像头未开启';
       hint.textContent = '角色设计图';
       output.replaceChildren();
@@ -80,6 +82,7 @@ export function createStudioMedia({
       if (ready) switchTimer = setTimeout(updateImage, 350);
     } };
     retry.hidden = true; enableButton.hidden = false; enableButton.disabled = true;
+    if (closeButton) closeButton.hidden = false;
     enableButton.setAttribute('aria-busy', 'true');
     enableButton.querySelector('span').textContent = '正在开启摄像头…';
     status.textContent = '正在开启摄像头…'; hint.textContent = '等待角色画面';

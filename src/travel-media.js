@@ -1,7 +1,7 @@
 import { captureScenePhoto } from './scene-photo.js';
 
 // Store actual captured media locally; object URLs exist only for this page.
-export function createTravelMedia({ onChange, onMessage }) {
+export function createTravelMedia({ onChange, onMessage, getWorldTitle = () => undefined }) {
   let db, pending = false, epoch = 0;
   let records = [];
   const ready = new Promise(resolve => {
@@ -93,5 +93,7 @@ export function createTravelMedia({ onChange, onMessage }) {
     onChange();
   }
   window.addEventListener('pagehide', event => { leave(); if (!event.persisted) records.forEach(item => URL.revokeObjectURL(item.url)); });
-  return { capture, addRecording, leave, removePhoto, removeWorld, ready, get records() { return records; }, get pending() { return pending; } };
+  // Resolve names by stable world ID so renaming also updates existing fragments.
+  // Retain the captured name as a fallback when the world is unavailable.
+  return { capture, addRecording, leave, removePhoto, removeWorld, ready, get records() { return records.map(item => ({ ...item, worldTitle: getWorldTitle(item.worldId) || item.worldTitle })); }, get pending() { return pending; } };
 }

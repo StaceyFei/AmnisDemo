@@ -10,6 +10,13 @@ if (base && (base.username || base.password || base.search || base.hash ||
 // Vercel forwards /api to Railway; the backend address is used for WebSockets.
 export const apiURL = path => path;
 
+export function worldVoiceSocketURL(ticket) {
+  const url = new URL('/__world-voice', base || location.origin);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('ticket', ticket);
+  return url.href;
+}
+
 export function liveSocketURL(path, ticket, directURL, mode) {
   if (mode === 'direct' || (!base && !import.meta.env?.DEV)) return directURL;
   const url = new URL(path, base || location.origin);

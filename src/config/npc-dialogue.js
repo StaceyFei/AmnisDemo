@@ -5,7 +5,10 @@ export function avatarPersona({ npc, role, context, avatar }) {
     : avatar?.render_mode === 'scene'
       ? '。画面始终保持参考图中的场景环境、背景元素、光线、画风、人物面貌和服饰。固定机位，保持参考图的构图、人物位置和尺寸，不裁切或补画参考图以外的身体部位；不推拉镜头、不切换近景、不切换或清除背景。交流时自然做小幅表情和手势，始终留在原来的位置'
       : '';
-  return `你是${npc}，${role}。${context}。收到“角色动作：”开头的指令时，以当前角色自然执行对应动作或表情${composition}。`;
+  const currentScene = avatar?.sceneReferenceDigest
+    ? '。始终使用当前地图背景与参考图中的同一名角色，保持半身构图，不补画全身，不改变写实或绘画风格'
+    : '';
+  return `你是${npc}，${role}。${context}。收到“角色动作：”开头的指令时，以当前角色自然执行对应动作或表情${composition}${currentScene}。`;
 }
 
 export function conversationPrompt({ npc, role, context }) {

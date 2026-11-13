@@ -1,21 +1,36 @@
 .personal-menu { position: relative; z-index: 12; }
 .game-hud-top { z-index: 10; }
 .lobby-header { position: relative; z-index: 10; }
+.dream-fragment-back { opacity: .6; }
+.dream-fragment-spark { opacity: .85; }
+.memory-entry:hover .dream-fragment-spark, .memory-entry:focus-visible .dream-fragment-spark { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .memory-entry .dream-fragment-spark { transition: opacity .12s ease; }
+}
 .memories-game-panel .game-panel-scroll { padding: 0; }
-.personal-menu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.personal-menu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; color: #fff2d5; }
 .personal-menu > summary::-webkit-details-marker { display: none; }
-.personal-menu > summary > .icon { width: 12px; height: 12px; transform: rotate(90deg); opacity: .7; }
-.personal-menu > summary:focus-visible { outline: 2px solid #f4e3b9; outline-offset: 5px; border-radius: 20px; }
-.personal-dropdown { position: absolute; right: 0; top: 48px; width: 258px; padding: 18px; color: #f8f1df; background: #20392eea; border: 1px solid #f7ebce30; border-radius: 14px; box-shadow: 0 18px 50px #071f2940; backdrop-filter: blur(24px); }
-.personal-identity { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #fff5d51c; margin-bottom: 8px; }
+.personal-menu > summary .game-player-avatar { width: 36px; height: 36px; }
+.account-username { max-width: 88px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; letter-spacing: .2px; text-shadow: 0 1px 5px #14302380; }
+.personal-menu > summary > .icon { width: 10px; height: 10px; transform: rotate(90deg); opacity: .7; transition: transform .18s; }
+.personal-menu[open] > summary > .icon { transform: rotate(-90deg); }
+.personal-menu > summary:focus-visible { outline: 1px solid #f4e3b9; outline-offset: 4px; border-radius: 5px; }
+.personal-dropdown { position: absolute; right: 0; top: calc(100% + 10px); width: 180px; padding: 10px; color: #f8f1df; background: #20392ed9; border: 1px solid #f7ebce24; border-radius: 10px; box-shadow: 0 8px 24px #071f2930; backdrop-filter: blur(24px); }
+.personal-identity { padding: 6px 9px 12px; border-bottom: 1px solid #fff5d51c; margin-bottom: 5px; overflow-wrap: anywhere; }
 .personal-identity strong { font-size: 13px; font-weight: 500; }
-.personal-identity small { display: block; font-size: 10px; opacity: .5; margin-top: 5px; }
-.personal-record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; }
-.personal-record-row > button { display: flex; align-items: center; gap: 10px; width: 100%; font-size: 12px; color: inherit; text-align: left; }
-.personal-record-row > button > .icon:last-child { width: 12px; margin-left: auto; }
-.personal-record-row .icon { width: 17px; height: 17px; color: #decca3; }
-.personal-record-row small { display: block; font-size: 9px; opacity: .55; margin-top: 5px; }
-.personal-record-row button:disabled { opacity: .4; cursor: wait; }
+.personal-dropdown nav > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 9px; border-radius: 5px; font-size: 13px; color: inherit; text-align: left; }
+.personal-dropdown nav > button .icon { width: 17px; height: 17px; opacity: .8; }
+.personal-dropdown nav > button:hover { background: #fff5d50d; }
+.personal-dropdown nav > button:focus-visible { outline: 1px solid #f4e3b9; outline-offset: -1px; }
+.personal-dropdown nav > button:disabled { opacity: .4; cursor: wait; }
+@media (max-width: 850px) {
+  .hud-actions .account-username { display: none; }
+}
+@media (max-width: 600px) {
+  .personal-menu > summary { min-height: 40px; gap: 6px; }
+  .personal-menu > summary .game-player-avatar { display: grid; width: 32px; height: 32px; font-size: 16px; }
+  .lobby-actions .account-username { display: none; }
+}
 .memories-game-panel { max-width: 1080px; }
 .travel-archive { padding: 26px 32px 40px; }
 .memory-page { min-height: 100dvh; background: #f5f5ed; color: var(--ink); }
@@ -112,5 +127,4 @@
   .archive-world-heading h2 { font-size: 22px; }
   .archive-world-heading span { font-size: 9px; white-space: nowrap; }
   .archive-world { margin-bottom: 28px; padding-bottom: 28px; }
-  .personal-dropdown { width: 248px; }
 }

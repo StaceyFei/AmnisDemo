@@ -6,6 +6,7 @@ import sceneImage from './server/scene-image.js';
 import auth from './server/auth.js';
 import editing from './server/editing.js';
 import seedWorld from './server/seed-world.js';
+import worldVoice, { attachWorldVoice } from './server/world-voice.js';
 import { seedWorldSdkAlias } from './seed-world.vite.js';
 
 export default defineConfig(({ mode }) => {
@@ -46,10 +47,12 @@ export default defineConfig(({ mode }) => {
       },
     } },
     plugins: [{ name: 'conversation-api', configureServer(server) {
+    if (server.httpServer) attachWorldVoice(server.httpServer);
     server.middlewares.use('/api/auth', auth);
     server.middlewares.use('/api/conversation', handler);
     server.middlewares.use('/api/scene-image', sceneImage);
     server.middlewares.use('/api/editing', editing);
     server.middlewares.use('/api/seed-world', seedWorld);
+    server.middlewares.use('/api/world-voice', worldVoice);
   } }] };
 });

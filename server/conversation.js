@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { signRtcRequest } from './volc-sign.js';
 import JSONbig from 'json-bigint';
 import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
@@ -49,23 +49,33 @@ export async function voiceAPI(action, body) {
   }
   return result.Result;
 }
-function avatarFor(worldId, character) {
+function avatarFor(worldId, character, sceneReferenceDigest) {
   let map;
   try { map = JSON.parse(process.env.VIDU_AVATARS_JSON || '{}'); }
   catch { throw fail('数字人形象配置无效，请检查 VIDU_AVATARS_JSON', 503); }
   if (!map || typeof map !== 'object' || Array.isArray(map)) throw fail('VIDU_AVATARS_JSON 必须是按 NPC 绑定的 JSON 对象', 503);
+  const legacyAvatar = !['museum', 'wild'].includes(worldId) ? map[worldId] : null;
+  // Old installations copied the former built-in Yunxiu scene into the world
+  // binding. Migrate only that known retired artwork when a current reference
+  // is available; keep dedicated NPC bindings and other world assets intact.
+  const retiredArtwork = sceneReferenceDigest && character?.previousPortraitSource
+    && legacyAvatar?.avatar_id === character?.vidu?.avatar_id;
   const avatar = (character && map[`${worldId}:${character.characterId}`])
     // Legacy world keys are unambiguous only in worlds with a single NPC.
-    || (worldId !== 'museum' ? map[worldId] : null)
+    || (!retiredArtwork ? legacyAvatar : null)
+    // A current-map reference supersedes historical built-in art, while
+    // explicit per-NPC deployment bindings retain their priority.
+    || (sceneReferenceDigest ? { sceneReferenceDigest, render_mode: 'scene' } : null)
     || character?.vidu
     || (process.env.VIDU_AVATAR_ID ? { avatar_id: process.env.VIDU_AVATAR_ID }
       : process.env.VIDU_IMAGE_URI ? { image_uri: process.env.VIDU_IMAGE_URI } : fallbackNpcAvatar);
-  if (!avatar || (!avatar.avatar_id && !avatar.image_uri)) throw fail(`${character?.npc || '当前 NPC'}的数字人形象尚未配置，请绑定该 NPC 的 Vidu 素材`, 503);
+  if (!avatar || (!avatar.avatar_id && !avatar.image_uri && !avatar.sceneReferenceDigest)) throw fail(`${character?.npc || '当前 NPC'}的数字人形象尚未配置，请绑定该 NPC 的 Vidu 素材`, 503);
   if (avatar.image_uri && !/^https:\/\//.test(avatar.image_uri)) throw fail('数字人参考图需要可公开访问的 HTTPS 地址', 503);
   if (avatar.chroma_key && avatar.chroma_key !== '#00ff00') throw fail('数字人透明处理目前需要纯绿幕参考图', 503);
   if (avatar.render_mode && avatar.render_mode !== 'scene') throw fail('数字人画面模式配置无效', 503);
   if (avatar.render_mode === 'scene' && avatar.chroma_key) throw fail('完整场景数字人不能同时启用绿幕处理', 503);
-  return { ...(avatar.avatar_id ? { avatar_id: String(avatar.avatar_id) } : { image_uri: avatar.image_uri }),
+  return { ...(avatar.sceneReferenceDigest ? { sceneReferenceDigest: avatar.sceneReferenceDigest }
+    : avatar.avatar_id ? { avatar_id: String(avatar.avatar_id) } : { image_uri: avatar.image_uri }),
     ...(avatar.chroma_key ? { chroma_key: avatar.chroma_key } : {}),
     ...(avatar.render_mode ? { render_mode: avatar.render_mode } : {}) };
 }
@@ -75,10 +85,15 @@ export async function conversation(body) {
   if (missing.length) throw fail(`对话服务尚未配置：${missing.join('、')}`, 503);
   if (body.action === 'prepare') {
     const worldId = limitedText(body.world?.id, 80);
-    const character = worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId) : npcConfig[worldId];
+    const character = worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId)
+      : worldId === 'wild' ? [npcConfig.jurassic, npcConfig.space, npcConfig.wild].find(npc => npc.characterId === body.world?.characterId)
+      : npcConfig[worldId];
     if (worldId === 'museum' && !character) throw fail('博物馆角色不存在，请重新选择地点');
+    if (worldId === 'wild' && !character) throw fail('当前地图角色不存在，请重新选择地点');
     if (character && body.world?.characterId && body.world.characterId !== character.characterId) throw fail('NPC 与当前世界不匹配，请重新进入场景');
-    const avatar = avatarFor(worldId, character);
+    if (body.sceneReferenceDigest !== undefined && (typeof body.sceneReferenceDigest !== 'string'
+      || !/^[a-f0-9]{64}$/.test(body.sceneReferenceDigest))) throw fail('角色参考画面凭据无效');
+    const avatar = avatarFor(worldId, character, body.sceneReferenceDigest);
     const id = randomBytes(12).toString('hex');
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
@@ -91,6 +106,7 @@ export async function conversation(body) {
       botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
       chromaKey: avatar.chroma_key,
       avatarRenderMode: avatar.render_mode,
+      usesSceneReference: Boolean(avatar.sceneReferenceDigest),
       token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, session.room, session.user, Math.floor(exp / 1000)) };
   }
   const s = verify(body.ticket);
@@ -101,10 +117,21 @@ export async function conversation(body) {
   }
   if (s.exp < Date.now()) throw fail('会话已过期，请重新连接', 401);
   if (body.action === 'avatar') {
+    let sceneReference;
+    if (s.avatar.sceneReferenceDigest) {
+      sceneReference = body.sceneReference;
+      const match = typeof sceneReference === 'string' && sceneReference.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/);
+      const bytes = match && sceneReference.length <= 1500000 ? Buffer.from(match[1], 'base64') : null;
+      if (!bytes || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255
+        || createHash('sha256').update(sceneReference).digest('hex') !== s.avatar.sceneReferenceDigest) {
+        throw fail('角色参考画面与当前会话不匹配，请重新连接');
+      }
+    }
     const response = await fetch('https://api.vidu.cn/live/s_avatar/component', {
       method: 'POST', headers: { Authorization: `Token ${process.env.VIDU_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: 'vidu-s2', resolution: '720p', persona: avatarPersona(s),
-        ...(s.avatar.avatar_id ? { avatar_id: s.avatar.avatar_id } : { image_uri: s.avatar.image_uri }),
+        ...(sceneReference ? { image_uri: sceneReference }
+          : s.avatar.avatar_id ? { avatar_id: s.avatar.avatar_id } : { image_uri: s.avatar.image_uri }),
         customer_rtc: { provider: 'volcengine', app_id: process.env.RTC_APP_ID,
           channel_id: s.room, user_id: s.avatarUser,
           token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, s.room, s.avatarUser, Math.floor(s.exp / 1000)) },
@@ -146,7 +173,7 @@ export default async function handler(req, res) {
     let body = req.body;
     if (!body) {
       let raw = '';
-      for await (const chunk of req) { raw += chunk; if (raw.length > 12000) throw fail('请求过大', 413); }
+      for await (const chunk of req) { raw += chunk; if (raw.length > 1600000) throw fail('请求过大', 413); }
       body = JSON.parse(raw);
     }
     if (typeof body === 'string') body = JSON.parse(body);

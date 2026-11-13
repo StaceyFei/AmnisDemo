@@ -8,6 +8,8 @@
     "check:conversation:browser": "node conversation-browser-check.mjs",
     "check:editing:browser": "node editing-browser-check.mjs",
     "check:player:browser": "node player-browser-check.mjs",
+    "prepare:deploy": "node prepare-deploy.mjs",
+    "prepare:api": "node prepare-api.mjs",
     "dev": "vite --host 0.0.0.0",
     "start": "node --env-file-if-exists=.env.local server/index.js",
     "build": "vite build",

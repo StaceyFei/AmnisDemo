@@ -2,7 +2,7 @@ import { jurassicScene } from './jurassic-scene.js';
 import { fairytaleScene } from './fairytale-scene.js';
 import { underwaterScene } from './underwater-scene.js';
 import { racingScene } from './racing-scene.js';
-import { vanGoghStarryNightSource } from './config/artwork-sources.js';
+import { raphaelSchoolOfAthensSource } from './config/artwork-sources.js';
 const wrap = (theme, scene, name, art) => `<div class="drawn-world world-${theme} illustrated-theme" data-illustrated-scene="${scene}" aria-label="${name}原创场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${art}</svg></div>`;
 const sky = (id, top, bottom) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><path d="M0 0h960v600H0Z" fill="url(#${id})"/>`;
 const dragon = (x, y, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})" fill="#365a52" stroke="#29443f" stroke-width="2"><path d="M-18 4q-20-33-77-48l15 34 29 6-13 21 41-7Zm15 0q28-39 86-53l-17 34-30 5 15 19-42-1Z"/><path d="M-23 10q-13 24-1 36l14 3 20-26 18-4 17-12-8-10-20 3L1 14-9 3Z"/><path d="M-22 37q-31 49-76 9 46 59 79-1Z"/><path d="m26-1 6-12 6 10m-8 20 6 9m-49 13 8 18m-12-18-11 17" stroke="#ccb688" stroke-width="3"/><circle cx="34" cy="6" r="2" fill="#dac48e"/></g>`;
@@ -36,11 +36,11 @@ export function expansionScene(theme, scene = 0) {
     `}
   `);
   if (theme === 'art') {
-    if (scene === 1) return wrap(theme, scene, '梵高《星空》原作', `
-      <image href="${vanGoghStarryNightSource}" width="960" height="600" preserveAspectRatio="xMidYMid slice"/>
+    if (scene === 0) return wrap(theme, scene, '拉斐尔《雅典学院》原作', `
+      <image href="${raphaelSchoolOfAthensSource}" width="960" height="600" preserveAspectRatio="xMidYMid slice"/>
     `);
-    const geometric = scene === 2, lilies = scene === 0;
-    return wrap(theme, scene, ['睡莲花园', '星空画境', '无尽阶梯'][scene], `
+    const geometric = scene === 2, lilies = scene === 1;
+    return wrap(theme, scene, ['雅典学院', '睡莲花园', '无尽阶梯'][scene], `
       ${sky('paint-sky', geometric ? '#949b95' : lilies ? '#a7c2b1' : '#142657', geometric ? '#ddddd0' : lilies ? '#d6d7b4' : '#39658b')}
       ${geometric ? `
         <path d="M0 0h165v600H0Zm705 0h255v600H705Z" fill="#b6bbb0"/><path d="M0 0h960v57L165 112 0 62Z" fill="#707a73"/>

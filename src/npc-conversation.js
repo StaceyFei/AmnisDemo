@@ -2,6 +2,7 @@ import { createAvatarSocket, createPcmEncoder, parseRtcMessage } from './avatar-
 import { createDialogueCaptions } from './dialogue-text.js';
 import { createNpcVideoCompositor, createNpcVideoPlayback } from './npc-video-compositor.js';
 import { apiURL } from './backend.js';
+import { createNpcSceneReference } from './npc-reference.js';
 
 async function api(action, body = {}) {
   // Don't abort a creation request: its eventual response must be cleaned up,
@@ -80,8 +81,10 @@ export function createNpcConversation(root, stream, world, onFailure) {
   }
   async function connect() {
     try {
-      setStatus('正在连接角色…');
-      session = await api('prepare', { world });
+      setStatus('正在准备角色与当前地图…');
+      const reference = await createNpcSceneReference(root, world.backgroundSource, alive);
+      if (!alive()) return;
+      session = await api('prepare', { world, sceneReferenceDigest: reference.digest });
       if (!alive()) return;
       root.classList.toggle('avatar-scene', session.avatarRenderMode === 'scene');
       const directVideo = session.avatarRenderMode === 'scene' && session.chromaKey !== '#00ff00';
@@ -183,7 +186,8 @@ export function createNpcConversation(root, stream, world, onFailure) {
       }));
       if (!alive()) return;
       setStatus('正在准备数字人画面…');
-      const live = await api('avatar', { ticket: session.ticket });
+      const live = await api('avatar', { ticket: session.ticket,
+        ...(session.usesSceneReference ? { sceneReference: reference.image } : {}) });
       avatar = createAvatarSocket({ ...live, onError: fail });
       // Always attach rejection handling, including cancellation before readiness.
       const ready = avatar.connected;

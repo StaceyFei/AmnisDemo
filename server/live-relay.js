@@ -34,6 +34,7 @@ export function attachLiveRelay(server) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2100000 });
   let connections = 0;
   server.on('upgrade', (req, socket, head) => {
+    if (new URL(req.url, 'http://localhost').pathname === '/__world-voice') return;
     let target;
     try {
       if (connections >= 40) throw new Error('Busy');

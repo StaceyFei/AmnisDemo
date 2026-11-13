@@ -1,4 +1,4 @@
-import { vanGoghStarryNightSource } from './artwork-sources.js';
+import { raphaelSchoolOfAthensSource, escherEndlessStaircaseSource } from './artwork-sources.js';
 import { realisticScenes, realisticWildCover, realisticPrompt } from './realistic-assets.js';
 
 const prehistoric = 'Cinematic realistic prehistoric expedition landscape, majestic anatomically accurate Brachiosaurus with an extremely long upright neck browsing tall trees beside a luminous turquoise lake, smaller dinosaur herd in the distance, lush tree ferns and palms, hazy volcanic peaks and waterfalls, warm golden sunlight, open grassy observation path in foreground, emerald sand and lake blue palette, premium adventure film environment, no modern park gates, no people, no text, no watermark, no gore';
@@ -6,14 +6,14 @@ const mars = 'Photorealistic live action Lonely Mars expedition landscape, vast 
 const underwater = 'Cinematic photorealistic first person scuba diving view submerged directly in open ocean water, floating a few meters above a vast turquoise coral canyon, intricate branching coral and sea fans in muted peach and gold framing the lower foreground, graceful sea turtle swimming close by and a majestic manta ray gliding through schools of silver fish, distant deep blue sea cliffs fading into underwater haze, natural soft sunbeams descending from the rippling sea surface and delicate water caustics, small exhaled air bubbles rising at the edge of the view, immersive spacious underwater expedition photography, credible marine anatomy, no glass, no buildings, no observation tunnel, no walkway, no railings, no submarine, no people, no text, no watermark';
 const castle = 'Cinematic hand painted epic western high fantasy landscape, ancient white stone castle with tall towers above a lush emerald valley, arched stone bridge and medieval village, majestic dragon flying across a copper sunset sky, waterfalls and distant mountains, open foreground meadow trail, enchanted adventurous atmosphere, highly detailed fantasy game concept art, no text, no watermark';
 const escher = 'Immersive original impossible architectural world inspired by M C Escher, monumental endless staircases connecting in contradictory directions, interlocking stone galleries and archways with multiple gravity orientations, intricate black and white lithographic linework and cross hatching, warm ivory charcoal and graphite palette, mysterious elegant geometric perspective illusion, open foreground staircase landing suitable for walking into the artwork, panoramic composition, original arrangement, no colorful night sky, no stars, no gallery frames, no text, no watermark';
-const starryNight = 'Vincent van Gogh, The Starry Night, 1889, original oil painting composition with swirling blue sky, yellow stars and crescent moon, dark cypress in the left foreground, hillside village and church steeple, authentic textured post impressionist brushwork';
+const schoolOfAthens = 'Raphael, The School of Athens, Renaissance fresco, faithful original composition with Plato and Aristotle at the center, groups of ancient Greek philosophers gathered on broad marble steps, monumental classical arches and coffered vaults, balanced linear perspective, warm ivory stone and muted terracotta blue robes, original fresco colors and detail, no added people, no modern objects, no text, no watermark';
 const waterLilies = 'Immersive walkable garden inspired by Claude Monet Water Lilies, serene lily pond with pink white water lilies, curved Japanese green wooden footbridge, willow reflections and dappled sunlight, impressionist painterly oil brushstrokes and soft pastel greens lavender rose colors, open garden path in foreground, no gallery frames, no text, no watermark';
 const snow = 'Cinematic hand painted extreme sports alpine landscape, vast pristine ski slopes high in snowy mountains, groomed winding ski trail and ski lift, colorful tiny paraglider canopy gliding over a distant valley, crisp blue sky and brilliant morning sunlight, open foreground snow ridge, immersive athletic adventure atmosphere, detailed animated film scenery, no text, no watermark';
 
 // All preset worlds share this list; their NPCs live in npcs.js under the same ID.
 export const worldConfig = [
   {
-    id: 'baker', title: '贝克街 221B', english: 'THE MYSTERY OF BAKER STREET', short: '迷雾伦敦', tag: '侦探叙事', color: '#31584b', light: '#e8eee8', number: '01',
+    id: 'baker', title: '雾都疑案', english: 'THE MYSTERY OF LONDON', short: '迷雾伦敦', tag: '侦探叙事', color: '#31584b', light: '#e8eee8', number: '01',
     line: '推开门，成为故事里的人。', description: '雾气漫过伦敦的街巷，221B 的壁炉依然亮着。<br>一封未署名的信，正等待你的到来。',
     location: '伦敦 · 贝克街', weather: '薄雾 · 12°C',
     spots: ['贝克街 221B', '苏格兰场', '泰晤士河码头'], outfit: ['英伦侦探', '复古礼服', '日常漫游'], vignette: '一封神秘来信',
@@ -104,12 +104,13 @@ export const worldConfig = [
   },
   {
     id: 'art', title: '名画漫游', english: 'STEP INSIDE THE BRUSHSTROKES', short: '画中奇旅', tag: '艺术漫游', number: '09', color: '#638e86', light: '#e4eee1',
-    line: '越过画布的边缘，走入流转的星空。', description: '莫奈的睡莲映着柔光，梵高的星空流转。<br>最后走入艾舍尔的无尽阶梯，在三位画家的世界里自由漫游。',
-    location: '画境 · 睡莲花园', weather: '画境 · 静谧',
-    spots: ['睡莲花园', '星空画境', '无尽阶梯'], outfit: ['睡莲漫游装', '星夜画境衣', '黑白几何衣'], vignette: '梵高的流转星空',
-    prompt: waterLilies, coverPrompt: starryNight, coverSource: vanGoghStarryNightSource,
-    otherSceneSources: [vanGoghStarryNightSource], otherScenePrompts: [
-      starryNight,
+    line: '越过画框，走入思想与光影交汇的长廊。', description: '从拉斐尔《雅典学院》的长廊出发，走近莫奈的睡莲倒影。<br>最后进入艾舍尔的无尽阶梯，漫游三位画家的世界。',
+    location: '画境 · 雅典学院', weather: '画境 · 静谧',
+    spots: ['雅典学院', '睡莲花园', '无尽阶梯'], outfit: ['古典画境衣', '睡莲漫游装', '黑白几何衣'], vignette: '拉斐尔《雅典学院》',
+    prompt: schoolOfAthens, sceneSource: raphaelSchoolOfAthensSource,
+    coverPrompt: schoolOfAthens, coverSource: raphaelSchoolOfAthensSource,
+    otherSceneSources: [null, escherEndlessStaircaseSource], otherScenePrompts: [
+      waterLilies,
       escher,
     ],
     player: { appearance: ['画中旅人', '印象派画家', '逐光收藏家'], accessory: ['不佩戴', '调色盘胸饰', '画笔挂饰'] },

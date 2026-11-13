@@ -39,7 +39,7 @@ PORT=8080
 | `AUTH_ADDITIONAL_USERS_JSON` | 可选的额外账号，JSON 格式为 `{"用户名":"密码"}`，不覆盖原账号 |
 | `AUTH_SESSION_SECRET` | 登录会话签名密钥，使用独立随机值（建议至少 32 字节） |
 
-`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。优先使用该 NPC 已确认的素材；缺少绑定时使用二次元小女孩兜底。NPC 的代码内绑定位于 `src/config/npcs.js` 的 `vidu` 字段，统一兜底为 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖。可选音色与形象变量见 `.env.example`。
+`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。NPC 专属绑定优先；世界级旧绑定只适用于单 NPC 世界。新版对话默认将当前地图与当前 NPC 半身照合成为同一份参考图，加载预览与 Vidu 的 `image_uri` 共用该图。旧版云岫的世界级内置卡通场景绑定会迁移到当前写实参考图；其他专属绑定保留。未携带新版参考图的旧客户端仍使用 `src/config/npcs.js` 的注册资产及 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖兜底。可选音色与形象变量见 `.env.example`。
 
 GitHub 新提交可触发自动部署；手动部署时选择包含本次后端修复的最新提交。网页或 GitHub 自动部署不要求另建项目 Token。
 
@@ -56,6 +56,8 @@ VITE_API_BASE_URL=https://dreamcraft-production.up.railway.app
 修改环境变量后重新部署前端。填写来源域名，不带 `/api` 或其他路径。签名 WebSocket 使用这个地址；HTTP API、设计图和拍照取图使用前端同源 `/api/*`，由 `vercel.json` 转发到 Railway。更换后端域名时同步修改该转发地址。
 
 `api/` 不作为 Vercel 函数发布。登录 Cookie 不指定 Domain，由浏览器保存在前端域名，使用 HttpOnly、Secure、SameSite=Lax；无需第三方 Cookie 或跨站 Cookie 授权。
+
+世界语音指令的 HTTP `/api/world-voice` 同样经前端转发，流式识别 WebSocket `/__world-voice` 直接连接 `VITE_API_BASE_URL` 指定的 Railway 后端。复用现有 `VOLC_SPEECH_APP_ID` / `VOLC_SPEECH_ACCESS_TOKEN`，ASR 资源默认 `volc.seedasr.sauc.duration`（可用 `VOLC_ASR_RESOURCE_ID` 覆盖）。浏览器仅拿到 30 秒内可用、只能使用一次的连接凭据。ASR 可独立识别；语音文字要驱动实时画面，场景还需要有效的 Seed World 绑定、官方 SDK 与已连接的世界会话。
 
 ## 连接保护
 

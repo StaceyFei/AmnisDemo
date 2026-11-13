@@ -1,11 +1,12 @@
 import { worldConfig } from './worlds.js';
 import { npcConfig, museumNpcs, customNpc, storyFor } from './npcs.js';
+import { generatedWorldName } from './world-name.js';
 
 export { npcStory } from './npcs.js';
 export { presetsFor } from './player-presets.js';
 
 export const defaultWorldId = 'qing';
-export const lobbyOrder = ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'apocalypse', 'wild', 'extreme', 'fairytale', 'art'];
+export const lobbyOrder = ['qing', 'shanhai', 'fantasy', 'palace', 'apocalypse', 'extreme', 'baker', 'wild', 'art', 'fairytale'];
 
 export const imageURL = (prompt, size = 'landscape_16_9') =>
   `https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
@@ -49,17 +50,29 @@ export function createWorlds() {
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char =>
   ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 
-export function createCustomWorld({ name, setting, number, references = [] }) {
+export function customScenePrompt({ title, setting, playerCharacter, defaultCamera }) {
+  const perspective = defaultCamera === 'follow'
+    ? playerCharacter?.backImage
+      ? 'Third-person exploration environment, camera behind the player. The player will be composited separately; no player figure in this background.'
+      : `Third-person exploration view, show the player from behind in the foreground, full body within the scene. Player appearance: ${playerCharacter?.description || 'a traveler dressed to match this world'}.`
+    : 'First-person exploration view from the player’s eyes, no player body or third-person player figure in the frame.';
+  return `Hand painted storybook landscape for a world named ${title}. World setting: ${setting}. ${perspective} These camera instructions override any perspective mentioned in the world setting. Beautiful detailed immersive environment, wide composition, no text, no watermark.`;
+}
+
+export function createCustomWorld({ name, setting, number, references = [], playerCharacter, defaultCamera = 'first' }) {
   const template = worldConfig.find(world => world.id === defaultWorldId);
-  const prompt = `Cinematic hand painted storybook landscape for a world named ${name}. World setting: ${setting}. Beautiful detailed immersive environment, wide composition, no text, no watermark.`;
+  const title = name || generatedWorldName(setting);
+  const camera = defaultCamera === 'follow' ? 'follow' : 'first';
+  const prompt = customScenePrompt({ title, setting, playerCharacter, defaultCamera: camera });
   return withImages(withNpc({
-    ...structuredClone(template), preset: false, theme: template.id,
-    id: `custom-${crypto.randomUUID()}`, title: name, number: String(number).padStart(2, '0'),
+    ...structuredClone(template), preset: false, theme: 'custom', playerCharacter,
+    defaultCamera: camera, sceneCameraModes: undefined,
+    id: `custom-${crypto.randomUUID()}`, title, number: String(number).padStart(2, '0'),
     short: '我的世界', tag: '自创世界', english: 'A WORLD OF YOUR OWN', setting,
     line: escapeHTML(setting.slice(0, 100)), description: escapeHTML(setting),
     vignette: escapeHTML(setting.slice(0, 36)), prompt, references, otherScenePrompts: undefined,
     sceneSource: undefined, otherSceneSources: undefined, coverSource: undefined, coverPrompt: undefined, artStyle: undefined,
-    spots: ['初见之地', '世界深处', '隐秘角落'], location: name,
-    outfit: ['梦境旅装', '幻想礼服', '日常漫游'],
+    spots: ['初见之地', '世界深处', '隐秘角落'], location: title,
+    outfit: ['梦境旅装', '幻想礼服', '日常漫游'], weather: '梦境时分',
   }, { ...customNpc, portrait: npcConfig[defaultWorldId].portrait }));
 }

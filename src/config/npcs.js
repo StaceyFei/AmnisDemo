@@ -122,11 +122,11 @@ export const npcConfig = {
   },
   art: {
     characterId: 'yanxi', npc: '颜溪', role: '穿行画境的引路人',
-    greeting: '欢迎来到莫奈的睡莲花园，水面上的倒影也藏着柔软的笔触。沿着池畔小径，下一站是梵高的星空画境，最后我们会走入艾舍尔的无尽阶梯，试着换一种方式看世界。',
+    greeting: '欢迎走进拉斐尔的《雅典学院》。长廊中央，柏拉图与亚里士多德正展开一场思想的对话。接下来我们会走近莫奈的睡莲倒影，最后进入艾舍尔的无尽阶梯，试着换一种方式看世界。',
     portrait: 'Original illustrated portrait of a young female painting world guide with short dark hair, friendly curious expression, ivory and graphite geometric painter smock with a subtle ochre scarf, uncovered face looking toward camera, impossible stone staircases and interlocking archways behind, refined black and white lithographic linework inspired by M C Escher with a small warm ochre accent, no text, no watermark',
-    background: '能在空间与色彩之间找到路的画境引路人。她带你从莫奈的睡莲倒影出发，穿过梵高的流转星空，最后走入艾舍尔的矛盾阶梯，发现三位画家截然不同的观看方式。',
+    background: '能在空间与色彩之间找到路的画境引路人。她带你从拉斐尔的《雅典学院》出发，穿过莫奈的睡莲倒影，最后走入艾舍尔的矛盾阶梯，发现三位画家截然不同的观看方式。',
     traits: '灵动 · 熟悉空间错觉 · 热爱色彩',
-    task: '收集画中的一束光', objective: '在星空画境记录旋涡笔触与金色星光，留下你的画中旅行印记。', targetScene: 1,
+    task: '收集画中的一束光', objective: '前往睡莲花园，记录水面上的柔光与倒影，留下你的画中旅行印记。', targetScene: 1,
   },
   extreme: {
     characterId: 'lingfeng', npc: '凌风', role: '滑雪、赛车与滑翔教练',

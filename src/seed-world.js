@@ -16,7 +16,12 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
   const valid = record => current === record && !record.retired;
   const resetInput = record => {
     record.input?.dispose(); record.input = null;
-    if (!record.session || record.status !== 'connected' || record.paused || record.retired) return;
+    if (!record.session || record.status !== 'connected' || !record.hasFrame || record.paused || record.retired) return;
+    // The entry reveal finishes before the one-minute exploration window starts.
+    if (!record.expiresAt) {
+      record.expiresAt = Date.now() + 60000;
+      record.deadline = setTimeout(() => stop('本地图的探索时间已结束'), 60000);
+    }
     record.input = record.session.bindInput(record.host, {
       shouldIgnoreTarget: target => record.paused || record.retired || ignoreTarget(target),
       onInputError: () => { if (valid(record)) onMessage('世界操作未能发送，请重试'); },
@@ -27,6 +32,7 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
     record.input?.dispose(); record.input = null;
     record.off.splice(0).forEach(off => off());
     clearTimeout(record.deadline);
+    clearTimeout(record.frameTimeout);
     record.observer?.disconnect(); record.observer = null;
     record.videoOff.splice(0).forEach(off => off());
     // Multiple callers share one close/dispose; stale starts may attach later.
@@ -81,7 +87,7 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
       leave();
       current = { key, worldId, scene, stage, paused, bound: false, available: false, status: 'checking',
         message: '', host: document.createElement('div'), probe: new AbortController(),
-        off: [], videoOff: [], session: null, input: null, retired: false, hasFrame: false };
+        off: [], videoOff: [], session: null, input: null, retired: false, hasFrame: false, motions: {}, held: new Set() };
       current.host.className = 'seed-world-view';
       current.host.tabIndex = 0;
       current.host.setAttribute('aria-label', '实时世界画面，使用键鼠探索');
@@ -97,7 +103,16 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
     if (!current) return;
     const record = current, changed = record.paused !== paused;
     record.paused = paused;
-    if (changed) resetInput(record);
+    if (changed && paused && record.status === 'connected' && (record.motions.crouch || record.motions.sprint || record.held?.size)) {
+      // Release held actions before suppressing input, including when a panel opens.
+      record.held.clear();
+      void performMotion('crouch', false);
+      void performMotion('sprint', false);
+    }
+    if (changed) {
+      resetInput(record);
+      if (!paused && record.hasFrame) record.input?.focus();
+    }
   }
   function observeFrames(record) {
     const seen = new WeakSet();
@@ -112,6 +127,10 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
           }
         }
         if (video.readyState >= 2 && video.videoWidth > 0) record.hasFrame = true;
+      }
+      if (record.hasFrame && record.status === 'connected') {
+        clearTimeout(record.frameTimeout);
+        if (!record.expiresAt) resetInput(record);
       }
       notify(record);
     };
@@ -130,7 +149,8 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
   async function start() {
     const record = current;
     if (!record?.available || record.busy || record.cleaning || ['connecting', 'connected'].includes(record.status)) return;
-    record.busy = true; record.status = 'connecting'; record.message = '正在连接实时世界…'; notify(record);
+    record.busy = true; record.status = 'connecting'; record.hasFrame = false; record.expiresAt = null;
+    record.message = '正在连接实时世界…'; notify(record);
     try {
       await retiring;
       await record.releasing;
@@ -151,27 +171,31 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
       record.session = SeeWorld.createSession(connection);
       if (!valid(record)) { await release(record); return; }
       const session = record.session;
+      const activeSession = () => valid(record) && record.session === session &&
+        ['connecting', 'connected'].includes(record.status);
       session.attachVideo(record.host);
       observeFrames(record);
       record.off = [
-        session.on('output_chunk.done', () => { record.checkFrame?.(); }),
+        session.on('output_chunk.done', () => { if (activeSession()) record.checkFrame?.(); }),
         session.on('session.closed', event => {
-          if (!valid(record) || record.status !== 'connected' && record.status !== 'connecting') return;
+          if (!activeSession()) return;
           record.status = 'ended'; record.hasFrame = false;
           record.message = event.finish_reason ? `本次体验已结束（${String(event.finish_reason).slice(0, 80)}）` : '本次体验已结束';
           release(record, false).finally(() => notify(record));
           notify(record);
         }),
-        session.on('error', () => { fail(record, '实时世界连接中断，请重新进入'); }),
+        session.on('error', () => { if (activeSession()) void fail(record, '实时世界连接中断，请重新进入'); }),
       ];
       await bounded(session.connect(), 20000, '实时世界连接超时，请重试');
       if (!valid(record) || record.status !== 'connecting') { await release(record); return; }
       session.setViewEnabled(true);
       record.status = 'connected'; record.message = 'WASD 移动 · 鼠标控制视线';
+      record.frameTimeout = setTimeout(() => {
+        if (valid(record) && !record.hasFrame) void fail(record, '世界画面渲染超时，请重新进入');
+      }, 20000);
       resetInput(record);
       if (!record.paused) record.input?.focus();
       record.checkFrame?.();
-      record.deadline = setTimeout(() => stop('本次体验已结束，可以再次进入'), 60000);
       notify(record);
     } catch (error) {
       if (valid(record)) await fail(record, error.message || '实时世界连接失败');
@@ -185,27 +209,101 @@ export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = 
     await release(record);
     record.busy = false; notify(record);
   }
+  async function suspendForDialogue() {
+    const record = current;
+    if (!record) return;
+    setPaused(true);
+    clearTimeout(record.deadline);
+    record.expiresAt = null;
+    if (!record.session) return;
+    // Provider sessions have a hard 60s lifetime. Retire this one now, so
+    // neither its timeout nor its close/error events can end NPC dialogue.
+    record.cleaning = true; record.status = 'suspended'; record.hasFrame = false;
+    record.motions = {}; record.held.clear();
+    notify(record);
+    try { await release(record); }
+    finally {
+      record.cleaning = false;
+      if (valid(record) && record.status === 'suspended') {
+        record.status = 'ready'; record.message = '世界探索已暂停';
+        notify(record);
+      }
+    }
+  }
   function toggleView() {
     if (current?.status !== 'connected') return;
     current.session.setViewEnabled(!current.session.viewEnabled);
     current.input?.focus(); notify(current);
   }
-  async function sendText(text) {
+  async function sendText(text, context) {
     const record = current;
-    if (record?.status !== 'connected' || !text.trim()) return false;
+    if (record?.status !== 'connected' || record.paused || !text.trim() ||
+      context && (context.worldId !== record.worldId || context.scene !== record.scene)) return false;
     try {
-      await record.session.sendContent({ content: [{ type: 'text', text: text.trim().slice(0, 2000) }] });
-      if (valid(record)) record.input?.focus();
+      await bounded(record.session.sendContent({ content: [{ type: 'text', text: text.trim().slice(0, 2000) }] }), 8000, '世界指令发送超时');
+      if (!valid(record) || record.status !== 'connected') return false;
+      record.input?.focus();
       return true;
     } catch { onMessage('指令未能发送，请重试'); return false; }
   }
+  function performMotion(kind, desired) {
+    const record = current;
+    if (record?.status !== 'connected' || !['jump', 'crouch', 'sprint'].includes(kind)) return Promise.resolve(false);
+    record.motionCount = (record.motionCount || 0) + 1;
+    record.motionPending = true; notify(record);
+    const operation = async () => {
+      try {
+        if (!valid(record) || record.status !== 'connected') return false;
+        const active = desired ?? !record.motions[kind];
+        if (kind !== 'jump' && !active && !record.motions[kind]) return true;
+        const text = kind === 'jump' ? ['underwater', 'space'].includes(record.stage.dataset.sceneTheme) ? '抬升' : '跳跃'
+          : kind === 'crouch' ? active ? '潜行并下蹲' : '停止潜行，恢复站立'
+          : active ? '冲刺并加速' : '停止冲刺，恢复正常速度';
+        // Action releases remain valid while input is paused, so keys never stick.
+        if (record.paused && active) return false;
+        await bounded(record.session.sendContent({ content: [{ type: 'text', text }] }), 8000, '世界动作发送超时');
+        if (!valid(record) || record.status !== 'connected') return false;
+        if (kind !== 'jump') record.motions = active ? { [kind]: true } : { ...record.motions, [kind]: false };
+        if (!record.paused) record.input?.focus();
+        return true;
+      } catch { if (valid(record)) onMessage('动作未能发送，请重试'); return false; }
+      finally {
+        record.motionCount--;
+        record.motionPending = record.motionCount > 0;
+        notify(record);
+      }
+    };
+    record.motionQueue = (record.motionQueue || Promise.resolve()).then(operation, operation);
+    return record.motionQueue;
+  }
+  // Own these three action keys; the SDK continues to handle WASD and the mouse.
+  // Capture prevents the SDK's key bindings from issuing the same action twice.
+  document.addEventListener('keydown', event => {
+    const record = current;
+    if (record?.status !== 'connected' || record.paused || event.metaKey || event.altKey ||
+      ignoreTarget(event.target) || !record.stage.contains(event.target)) return;
+    const kind = { Space: 'jump', ControlLeft: 'crouch', ControlRight: 'crouch', ShiftLeft: 'sprint', ShiftRight: 'sprint' }[event.code];
+    if (!kind) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (event.repeat || record.held.has(event.code)) return;
+    record.held.add(event.code);
+    void performMotion(kind, true);
+  }, true);
+  document.addEventListener('keyup', event => {
+    const record = current;
+    if (!record?.held?.delete(event.code)) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    const kind = { ControlLeft: 'crouch', ControlRight: 'crouch', ShiftLeft: 'sprint', ShiftRight: 'sprint' }[event.code];
+    if (kind && ![...record.held].some(code => code.startsWith(kind === 'crouch' ? 'Control' : 'Shift'))) void performMotion(kind, false);
+  }, true);
   window.addEventListener('pagehide', () => { leave(); });
   window.addEventListener('blur', () => setPaused(true));
   return {
-    mount, leave, start, stop, setPaused, toggleView, sendText,
+    mount, leave, start, stop, suspendForDialogue, setPaused, toggleView, sendText, performMotion,
     get ownsInput() { return ['connecting', 'connected'].includes(current?.status); },
     snapshot: () => current ? { bound: current.bound, available: current.available, status: current.status,
       busy: !!current.busy || !!current.cleaning, message: current.message, hasFrame: current.hasFrame,
-      viewEnabled: !!current.session?.viewEnabled } : null,
+      expiresAt: current.expiresAt || null,
+      viewEnabled: !!current.session?.viewEnabled, motionPending: !!current.motionPending, motions: { ...current.motions } } : null,
   };
 }

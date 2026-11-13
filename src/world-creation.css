@@ -1,0 +1,28 @@
+.create-identity-section { margin-top: 20px; }
+.create-identity-section textarea { min-height: 78px; }
+.create-identity-section textarea + .create-camera { margin-top: 18px; }
+.create-identity-note { font-size: 11px; line-height: 1.8; color: #72847b; margin: 8px 0 18px; }
+.create-camera { margin: 0 0 20px; padding: 0; border: 0; }
+.create-camera legend { margin-bottom: 12px; padding: 0; font-size: 11px; color: #637660; }
+.create-camera-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.create-camera-options label { position: relative; cursor: pointer; flex: 1; min-width: 98px; }
+.create-camera-options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.create-camera-options span { display: block; padding: 11px 8px; border: 1px solid #46635a28; border-radius: 6px; text-align: center; font-size: 12px; color: #637a6f; transition: color .2s, background .2s; }
+.create-camera-options input:checked + span { background: #e5ece1; color: #294f3e; border-color: #6c8c715e; }
+.create-camera-options input:focus-visible + span { outline: 2px solid #557b62; outline-offset: 3px; }
+.create-camera-recommendation { font-size: 11px; line-height: 1.8; color: #72847b; margin: 8px 0 0; }
+.create-character-preview { margin: 18px 0; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.create-character-preview[hidden] { display: none; }
+.create-character-preview img { display: block; width: 112px; height: 168px; object-fit: contain; background: #f4f3eb; border-radius: 7px; }
+.create-character-preview strong { color: #335343; font-family: var(--serif); font-size: 18px; font-weight: 500; }
+.create-character-preview p { font-size: 12px; color: #72847b; line-height: 1.8; margin: 8px 0; }
+.create-character-preview button { font-size: 11px; color: #496b59; background: transparent; padding: 4px 0; }
+.create-generation-status { color: #637a6f; font-size: 12px; line-height: 1.8; margin: 10px 0; }
+.create-generation-status:empty { display: none; }
+.custom-player-image { height: 100%; max-width: 100%; object-fit: contain; display: block; margin: auto; }
+.view-options button:disabled { opacity: .35; cursor: default; }
+.game-stage[data-generated-camera="first"] .follow-player { display: none; }
+.custom-scene-status { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: #9daf9b; font-size: 12px; background: #243d35; }
+.custom-character-summary { margin: 20px 0 8px; }
+.custom-character-summary img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; background: #eeeee5; }
+@media (prefers-reduced-motion: reduce) { .create-camera-options span { transition: none; } }

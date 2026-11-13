@@ -9,6 +9,16 @@ import references from './character-references.json' with { type: 'json' };
 import { playerEditingType } from '../src/config/player-characters.js';
 
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+function validReference(image) {
+  const match = typeof image === 'string' && image.match(/^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+=*)$/);
+  const bytes = match ? Buffer.from(match[2], 'base64') : Buffer.alloc(0);
+  if (!match || image.length > 2000000 || (match[1] === 'png'
+    ? !bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    : bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255)) {
+    throw fail('角色参考图需要有效的 PNG 或 JPEG 图片');
+  }
+  return image;
+}
 const mac = value => createHmac('sha256', process.env.RTC_APP_KEY).update(`editing:${value}`).digest();
 function sign(session) {
   const value = Buffer.from(JSON.stringify(session)).toString('base64url');
@@ -60,6 +70,7 @@ async function hangup(session) {
 }
 export async function editing(body) {
   if (body.action === 'reference') {
+    if (body.theme === 'custom') return { image: validReference(body.referenceImage) };
     if (!['female', 'male'].includes(body.gender)) throw fail('请选择男或女角色');
     const theme = Object.hasOwn(references, body.theme) ? body.theme : 'qing';
     const image = references[theme]?.[body.gender]?.image;
@@ -79,14 +90,7 @@ export async function editing(body) {
   if (body.action === 'stop') { await hangup(session); return { stopped: true }; }
   if (session.exp < Date.now()) throw fail('角色会话已过期，请重新连接', 401);
   if (body.action !== 'create' || session.liveId) throw fail('未知角色操作');
-  const image = body.image;
-  const match = typeof image === 'string' && image.match(/^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+=*)$/);
-  const bytes = match ? Buffer.from(match[2], 'base64') : Buffer.alloc(0);
-  if (!match || image.length > 2000000 || (match[1] === 'png'
-    ? !bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    : bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255)) {
-    throw fail('角色参考图需要有效的 PNG 或 JPEG 图片');
-  }
+  const image = validReference(body.image);
   const response = await fetch('https://api.vidu.cn/live/s_editing/realtime', {
     method: 'POST', headers: { Authorization: process.env.VIDU_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ image_url: image, editing_type: playerEditingType,
