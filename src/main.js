@@ -159,7 +159,7 @@ const app = document.querySelector('#app');
 let loggedIn = false;
 let currentUsername = '';
 const npcMedia = createNpcMedia();
-const studioMedia = createStudioMedia();
+const studioMedia = createStudioMedia({ fillVideo: true });
 const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: message => toast(message), getWorldTitle: id => worlds.find(world => world.id === id)?.title });
 const playerSettings = () => ({ theme: selected.theme, gender, ...(selected.playerCharacter ? { referenceImage: selected.playerCharacter.referenceImage } : {}) });
 const currentPlayerCharacter = () => selected.playerCharacter || charactersFor(selected.theme).find(item => item.gender === gender);

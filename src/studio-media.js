@@ -15,6 +15,7 @@ export function createStudioMedia({
   enableAction = 'enable-studio-media', retryAction = 'retry-studio-media',
   enableText = '开启摄像头预览', liveText = '实时角色 · 当前世界背景',
   frameRate = 20, segmentationRate = 10, maxKbps = 1000,
+  fillVideo = false,
 } = {}) {
   let active = null;
   function stop() { active?.stop(); active = null; }
@@ -115,7 +116,7 @@ export function createStudioMedia({
         if (!alive() || userId !== session.renderUserId || mediaType === module.MediaType.AUDIO) return;
         engine.setPlaybackVolume(userId, module.StreamIndex.STREAM_INDEX_MAIN, 0);
         const resultVideo = engine.setRemoteVideoPlayer(module.StreamIndex.STREAM_INDEX_MAIN,
-          { userId, renderDom: output, renderMode: module.VideoRenderMode.RENDER_MODE_FIT });
+          { userId, renderDom: output, renderMode: fillVideo ? module.VideoRenderMode.RENDER_MODE_HIDDEN : module.VideoRenderMode.RENDER_MODE_FIT });
         if (!resultVideo) return;
         resultVideo.muted = true;
         const reveal = () => {
