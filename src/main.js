@@ -40,6 +40,7 @@ import './world-map.css';
 import { createMapExploration, mapEntryDuration } from './map-exploration.js';
 import './map-exploration.css';
 import { dreamPortal } from './dream-portal.js';
+import brandMark from './assets/dreamcraft-mark.svg?raw';
 
 const paths = {
   spark: '<path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7L20 2Z"/>',
@@ -431,7 +432,7 @@ function worldHome() {
   const list = activeTab === 'favorites' ? ordered.filter(w => saved.includes(w.id)) : ordered;
   return `<main class="world-lobby" ${dialog || overlayPanel?'inert':''}>
     <div class="lobby-backdrop" aria-hidden="true"></div>
-    <header class="lobby-header"><div class="game-brand"><span>${icon('spark')}</span><div>dream<span>craft</span><small>造梦空间</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
+    <header class="lobby-header"><div class="game-brand"><span aria-hidden="true">${brandMark}</span><div>dream<span>craft</span><small>造梦空间</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
     <section class="lobby-content"><div class="lobby-heading"><div><p>WORLD SELECT</p><h1>选择你的世界</h1></div><div class="lobby-filters" role="tablist" aria-label="世界筛选"><button role="tab" aria-selected="${activeTab==='all'}" class="${activeTab==='all'?'active':''}" data-tab="all">全部世界 <span>${worlds.length}</span></button><button role="tab" aria-selected="${activeTab==='favorites'}" class="${activeTab==='favorites'?'active':''}" data-tab="favorites">${icon('heart')}收藏 <span>${saved.length}</span></button></div></div>
     <div class="portal-track">${list.length?list.map(worldCard).join(''):`<div class="lobby-empty">${icon(activeTab==='favorites'?'heart':'globe')}${activeTab==='favorites'?'还没有收藏的世界。':'还没有世界，创建一个属于你的梦世界吧。'}</div>`}</div>
     <div class="lobby-bottom"><span>选择一个世界，开启或继续你的旅程</span>${list.length>4?`<div><button class="game-icon-button" data-action="portal-prev" aria-label="查看前面的世界">${icon('back')}</button><button class="game-icon-button" data-action="portal-next" aria-label="查看后面的世界">${icon('arrow')}</button></div>`:'<span>✧</span>'}</div>

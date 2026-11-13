@@ -1,5 +1,6 @@
 import './login.css';
 import { apiURL } from './backend.js';
+import brandMark from './assets/dreamcraft-mark.svg?raw';
 
 export async function authRequest(body) {
   const response = await fetch(apiURL('/api/auth'), body ? {
@@ -14,7 +15,7 @@ export async function authRequest(body) {
 }
 export function showLogin(app, onLogin) {
   app.innerHTML = `<main class="login-page">
-    <div class="login-brand">dream<span>craft</span><small>造梦空间</small></div>
+    <div class="login-brand"><span class="login-brand-mark" aria-hidden="true">${brandMark}</span><div>dream<span>craft</span><small>造梦空间</small></div></div>
     <section class="login-content" aria-labelledby="login-title">
       <p class="login-eyebrow">YOUR NEXT CHAPTER</p>
       <h1 id="login-title">故事，从你开始。</h1><p class="login-intro">登录，走进属于你的世界。</p>

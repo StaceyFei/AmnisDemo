@@ -1,6 +1,8 @@
 .login-page { min-height: 100dvh; padding: 42px clamp(24px, 6vw, 88px); box-sizing: border-box; display: flex; flex-direction: column; color: #f3f0e6; background: radial-gradient(ellipse at 80% 10%, #53706755, transparent 55%), radial-gradient(ellipse at 15% 100%, #54716a35, transparent 55%), linear-gradient(135deg, #152a2a, #263e3b 60%, #1a3030); }
-.login-brand { font: 26px var(--serif); letter-spacing: -.6px; }
-.login-brand > span { color: #c7d5c3; }
+.login-brand { display: flex; align-items: center; gap: 12px; font: 26px var(--serif); letter-spacing: -.6px; }
+.login-brand-mark { display: block; width: 44px; height: 44px; flex-shrink: 0; }
+.login-brand-mark > svg { display: block; width: 100%; height: 100%; }
+.login-brand > div > span { color: #c7d5c3; }
 .login-brand small { display: block; margin-top: 7px; font: 10px var(--sans); letter-spacing: 4px; color: #cbd7cc99; }
 .login-content { width: min(100%, 380px); margin: auto; padding: 65px 0; }
 .login-eyebrow { margin: 0 0 20px; font-size: 10px; letter-spacing: 3px; color: #b9cbbb; }

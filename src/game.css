@@ -6,8 +6,8 @@ body { background: #172c2c; }
 .lobby-backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, transparent 30%, #0c1c243b 100%); }
 .lobby-header { display: flex; align-items: center; justify-content: space-between; padding: 32px 54px; gap: 24px; }
 .game-brand { display: flex; gap: 15px; align-items: center; }
-.game-brand > span { display: grid; place-items: center; width: 45px; height: 45px; border: 1px solid #eadfb959; border-radius: 13px; transform: rotate(-6deg); color: #e5d8b0; }
-.game-brand > span .icon { width: 29px; height: 29px; transform: rotate(6deg); }
+.game-brand > span { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; }
+.game-brand > span > svg { display: block; width: 100%; height: 100%; }
 .game-brand > div { font-family: var(--serif); font-size: 31px; line-height: 1; letter-spacing: -.6px; }
 .game-brand > div > span { font-style: italic; }
 .game-brand small { display: block; font-family: var(--sans); font-size: 9px; letter-spacing: 5px; color: #c4cbb5a6; margin-top: 11px; }
@@ -364,8 +364,7 @@ kbd { font-family: var(--sans); font-size: 8px; font-weight: 400; }
   .world-lobby { min-height: 100dvh; }
   .lobby-header { padding: 24px 22px; }
   .game-brand { gap: 10px; }
-  .game-brand > span { width: 34px; height: 36px; border-radius: 10px; }
-  .game-brand > span .icon { width: 23px; height: 23px; }
+  .game-brand > span { width: 38px; height: 38px; }
   .game-brand > div { font-size: 23px; }
   .game-brand small { font-size: 7px; letter-spacing: 3px; margin-top: 8px; }
   .lobby-actions { gap: 10px; }
