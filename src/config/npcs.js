@@ -90,6 +90,9 @@ export const npcConfig = {
   },
   fairytale: {
     characterId: 'lumi', npc: '露米', role: '守护故事之门的仙子',
+    portraitSource: new URL('../assets/styled-npc-lumi-portrait.webp', import.meta.url).href,
+    mapSource: new URL('../assets/styled-npc-lumi-map.webp', import.meta.url).href,
+    artStyle: 'fairytale',
     greeting: '欢迎来到故事的另一页。白兔刚带着怀表跑过茶会，森林里的七个小矮人正等一位访客。别忘了今晚的舞会——我们要在午夜钟声响起前，把星光请柬送到灰姑娘的城堡。',
     portrait: 'Disney animated fairy tale style portrait of an original gentle youthful female fairy guide, expressive bright eyes warm smile soft rounded facial features and flowing chestnut hair, delicate golden star hair ornament, luminous lavender and ivory princess dress, translucent butterfly wings and a slender golden star wand, uncovered friendly face looking toward camera medium shot, enchanted emerald woodland pink flowers and floating pixie dust behind, refined hand painted animation detail cinematic dimensional light rich joyful colors, no text, no logo, no watermark',
     background: '守护经典童话之间的故事之门，收藏每一封被遗忘的请柬。她带旅人跟随白兔、拜访森林小屋，也相信每个人都能在午夜之前找到属于自己的舞会。',
@@ -122,6 +125,9 @@ export const npcConfig = {
   },
   art: {
     characterId: 'yanxi', npc: '颜溪', role: '穿行画境的引路人',
+    portraitSource: new URL('../assets/styled-npc-yanxi-portrait.webp', import.meta.url).href,
+    mapSource: new URL('../assets/styled-npc-yanxi-map.webp', import.meta.url).href,
+    artStyle: 'oil-painting',
     greeting: '欢迎走进拉斐尔的《雅典学院》。长廊中央，柏拉图与亚里士多德正展开一场思想的对话。接下来我们会走近莫奈的睡莲倒影，最后进入艾舍尔的无尽阶梯，试着换一种方式看世界。',
     portrait: 'Original illustrated portrait of a young female painting world guide with short dark hair, friendly curious expression, ivory and graphite geometric painter smock with a subtle ochre scarf, uncovered face looking toward camera, impossible stone staircases and interlocking archways behind, refined black and white lithographic linework inspired by M C Escher with a small warm ochre accent, no text, no watermark',
     background: '能在空间与色彩之间找到路的画境引路人。她带你从拉斐尔的《雅典学院》出发，穿过莫奈的睡莲倒影，最后走入艾舍尔的矛盾阶梯，发现三位画家截然不同的观看方式。',

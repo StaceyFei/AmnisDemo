@@ -7,6 +7,8 @@ import { ignoredBracketTypes, splitDialogueText } from '../src/dialogue-text.js'
 import { authenticated } from './auth.js';
 import { socketTicket } from './live-relay.js';
 import { checkPost } from './security.js';
+import { npcReferenceURI, npcReferenceImage } from './npc-reference.js';
+import { createViduAvatar } from './vidu-fetch.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -127,16 +129,16 @@ export async function conversation(body) {
         throw fail('角色参考画面与当前会话不匹配，请重新连接');
       }
     }
-    const response = await fetch('https://api.vidu.cn/live/s_avatar/component', {
+    const response = await createViduAvatar({
       method: 'POST', headers: { Authorization: `Token ${process.env.VIDU_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: 'vidu-s2', resolution: '720p', persona: avatarPersona(s),
-        ...(sceneReference ? { image_uri: sceneReference }
+        ...(sceneReference ? { image_uri: npcReferenceURI(sceneReference) }
           : s.avatar.avatar_id ? { avatar_id: s.avatar.avatar_id } : { image_uri: s.avatar.image_uri }),
         customer_rtc: { provider: 'volcengine', app_id: process.env.RTC_APP_ID,
           channel_id: s.room, user_id: s.avatarUser,
           token: rtcToken(process.env.RTC_APP_ID, process.env.RTC_APP_KEY, s.room, s.avatarUser, Math.floor(s.exp / 1000)) },
         action: { enabled: true, library_id: process.env.VIDU_ACTION_LIBRARY_ID || '0' } }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(60000),
     });
     const result = bigJSON.parse(await response.text());
     if (!response.ok || !result.live?.id || !result.client_secret) throw fail(`数字人创建失败（${result.code || response.status}）`, 502);
@@ -167,6 +169,15 @@ export async function conversation(body) {
 }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET') {
+    const token = new URL(req.url, 'http://localhost').searchParams.get('reference');
+    if (!token) { res.statusCode = 405; return res.end(); }
+    const image = npcReferenceImage(token);
+    if (!image) { res.statusCode = 404; return res.end(); }
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.end(image);
+  }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
   try {
     checkPost(req);

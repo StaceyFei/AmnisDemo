@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://dreamcraft-production.up.railway.app/api/:path*"
+      "destination": "https://amnisdemo-production.up.railway.app/api/:path*"
     }
   ],
   "headers": [

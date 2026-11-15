@@ -25,6 +25,48 @@ function loadImage(source) {
   });
 }
 
+async function svgSource(element) {
+  const svg = element.cloneNode(true);
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const bounds = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  svg.setAttribute('width', bounds[2]);
+  svg.setAttribute('height', bounds[3]);
+  for (const node of svg.querySelectorAll('image')) {
+    const response = await fetch(node.getAttribute('href'));
+    if (!response.ok) throw new Error('角色参考画面加载失败');
+    node.setAttribute('href', await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result); reader.onerror = reject;
+      response.blob().then(blob => reader.readAsDataURL(blob), reject);
+    }));
+  }
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+}
+
+async function sceneBackground(root, source) {
+  const displayed = root.querySelector('.npc-character-background');
+  if (!displayed) return loadImage(npcBackgroundSource(source));
+  if (!displayed.complete) {
+    await new Promise(resolve => {
+      const timer = setTimeout(finish, 15000);
+      function finish() {
+        clearTimeout(timer);
+        displayed.removeEventListener('load', finish);
+        displayed.removeEventListener('error', finish);
+        resolve();
+      }
+      displayed.addEventListener('load', finish, { once: true });
+      displayed.addEventListener('error', finish, { once: true });
+    });
+  }
+  // Image failure switches the visible scene to an inline illustration.
+  // Use those same pixels instead of requesting the failed source again.
+  const fallback = displayed.parentElement.querySelector('.drawn-world svg');
+  if (fallback && displayed.style.display === 'none') return loadImage(await svgSource(fallback));
+  if (displayed.naturalWidth > 0 && displayed.style.display !== 'none') return displayed;
+  throw new Error('地图图片加载失败，请重试');
+}
+
 export async function createNpcSceneReference(root, backgroundSource, alive) {
   if (references.has(root)) return alive() ? references.get(root) : null;
   const waiting = root.querySelector('.npc-avatar-waiting');
@@ -32,35 +74,18 @@ export async function createNpcSceneReference(root, backgroundSource, alive) {
   if (!portrait) throw new Error('当前角色的半身照尚未准备好');
   let portraitSource;
   if (portrait instanceof HTMLImageElement) portraitSource = portrait.src;
-  else {
-    const svg = portrait.cloneNode(true);
-    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const bounds = svg.getAttribute('viewBox').split(/\s+/).map(Number);
-    svg.setAttribute('width', bounds[2]);
-    svg.setAttribute('height', bounds[3]);
-    // SVG images must be embedded before drawing a self-contained reference.
-    for (const node of svg.querySelectorAll('image')) {
-      const response = await fetch(node.getAttribute('href'));
-      if (!response.ok) throw new Error('角色半身照加载失败');
-      const blob = await response.blob();
-      node.setAttribute('href', await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result); reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      }));
-    }
-    portraitSource = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-  }
+  else portraitSource = await svgSource(portrait);
   const [background, character] = await Promise.all([
-    loadImage(npcBackgroundSource(backgroundSource)), loadImage(portraitSource),
+    sceneBackground(root, backgroundSource), loadImage(portraitSource),
   ]);
   if (!alive()) return null;
   const canvas = document.createElement('canvas');
   canvas.width = 640; canvas.height = 480;
   const context = canvas.getContext('2d');
-  const backgroundScale = Math.max(640 / background.width, 480 / background.height);
-  context.drawImage(background, (640 - background.width * backgroundScale) / 2,
-    (480 - background.height * backgroundScale) / 2, background.width * backgroundScale, background.height * backgroundScale);
+  const backgroundWidth = background.naturalWidth, backgroundHeight = background.naturalHeight;
+  const backgroundScale = Math.max(640 / backgroundWidth, 480 / backgroundHeight);
+  context.drawImage(background, (640 - backgroundWidth * backgroundScale) / 2,
+    (480 - backgroundHeight * backgroundScale) / 2, backgroundWidth * backgroundScale, backgroundHeight * backgroundScale);
   const characterScale = Math.min(640 / character.width, 480 / character.height);
   context.drawImage(character, (640 - character.width * characterScale) / 2,
     480 - character.height * characterScale, character.width * characterScale, character.height * characterScale);

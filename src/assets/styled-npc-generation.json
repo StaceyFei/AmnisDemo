@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-15",
+  "generationService": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "generationTool": "GenerateImage",
+  "characters": [
+    {
+      "characterId": "yanxi",
+      "worldId": "art",
+      "source": "styled-npc-yanxi.jpg",
+      "sourceSha256": "cc9cab822fa2c53747e2f725125bbcacab2cf5a1f2bbf07c9b3d48452d5c030e",
+      "prompt": "Interactive website NPC character asset for the painting world, used as the SAME guide in a map cutout and live dialogue portrait: Full body reference of Yanxi, an original adult Chinese female guide for a journey through classical paintings, short dark bob haircut, warm thoughtful face, ivory artist smock with charcoal geometric trim and a muted ochre silk scarf, slim black trousers and dark ankle boots, calm front facing relaxed pose, hands gently together at waist, complete head and boots visible, rich refined oil painting with Renaissance soft sfumato modelling and natural realistic human proportions, beautiful detailed face, subtle visible brushwork, elegant dimensional fabric, uniform pure chroma green background #00ff00 for clean transparent cutout, one character centered and filling most of the tall frame with small margins, no scenery, no shadows on background, no typography, no watermark, no vector illustration, no flat shapes.",
+      "imageSize": "portrait_4_3",
+      "assets": [
+        {
+          "kind": "map",
+          "asset": "styled-npc-yanxi-map.webp",
+          "width": 504,
+          "height": 1600,
+          "bytes": 108532,
+          "sha256": "5bc899cbfef5538e8d343c2d432095bf5e1d81930a05a688e303b6710e10b13d"
+        },
+        {
+          "kind": "portrait",
+          "asset": "styled-npc-yanxi-portrait.webp",
+          "width": 720,
+          "height": 999,
+          "bytes": 84730,
+          "sha256": "63774467078430a9d0281dbf98a4f8a645f472b038b7121f69eca71efc2cf434"
+        }
+      ]
+    },
+    {
+      "characterId": "lumi",
+      "worldId": "fairytale",
+      "source": "styled-npc-lumi.jpg",
+      "sourceSha256": "05e2b44a3881dd2c874b57e75209785c2ca0d8b902e705ebeee6e9836a471474",
+      "prompt": "Interactive website NPC character asset for the fairy tale world, used as the SAME guide in a map cutout and live dialogue portrait: Full body reference of Lumi, an original adult female fairy who guards the gates between fairy tales, beautiful friendly open face and expressive bright eyes, softly wavy chestnut brown hair, delicate gold star hair ornament, luminous lavender and ivory long fairy dress with fine gold embroidered edges, elegant butterfly wings in solid pale pearl lavender with delicate veining, slender golden star wand held gently beside her body, complete head wings dress hem and shoes visible, relaxed front facing standing pose, premium animated feature character artwork with graceful natural anatomy, exquisite dimensional painterly shading, rich fabric details and soft cinematic light, uniform pure chroma green background #00ff00 for clean transparent cutout, one character centered and filling most of the tall frame with small margins, no forest, no scenery, no shadows on background, no text, no logo, no watermark, no vector graphics, no flat shapes.",
+      "imageSize": "portrait_4_3",
+      "assets": [
+        {
+          "kind": "map",
+          "asset": "styled-npc-lumi-map.webp",
+          "width": 1059,
+          "height": 1600,
+          "bytes": 187788,
+          "sha256": "35454331c66f03cbbf4bf00c3bff8d4678d79b4bf7c337d2e48fe28ece71e5b6"
+        },
+        {
+          "kind": "portrait",
+          "asset": "styled-npc-lumi-portrait.webp",
+          "width": 702,
+          "height": 975,
+          "bytes": 99610,
+          "sha256": "753b8c76d24079f4faa79889e3084f62e1a9f9338d54df2e7b3d07927166068d"
+        }
+      ]
+    }
+  ],
+  "notes": "Each NPC's full-body and half-body images derive from one generated source. Green backgrounds removed with soft alpha and edge despill. Preserve painting and fairy tale art styles; use the half-body image in the shared live dialogue reference."
+}
