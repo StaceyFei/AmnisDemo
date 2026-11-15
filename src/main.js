@@ -747,6 +747,7 @@ function showDialog(type) {
       <div class="npc-face-scene"><img src="${escapeHTML(npcBackgroundSource(sceneImage()))}" alt=""/><div class="npc-face-shade"></div></div>
       <div class="npc-avatar-source" aria-hidden="true"></div>
       <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button></header>
+      <div class="npc-dialogue-frame">
       <div class="npc-dialogue-layout">
       <aside class="npc-context">
         <details class="npc-profile" open><summary>${icon('book')}<span>人物与委托</span>${icon('chevron')}</summary><div class="npc-profile-body"><p class="npc-background">${escapeHTML(story.background)}</p><small class="npc-traits">${escapeHTML(story.traits)}</small><div class="npc-quest" aria-live="polite">${npcQuestCard()}</div></div></details>
@@ -767,8 +768,7 @@ function showDialog(type) {
           <div class="studio-editing-video" aria-label="你的实时重绘画面"></div>
           <div class="studio-editing-placeholder">${playerReferenceSource() ? `<img class="character-design-image" src="${playerReferenceSource()}" alt="${escapeHTML(playerCharacter.name)}设计图" loading="lazy" decoding="async"/><span class="character-design-status">加载设计图…</span>` : '<span class="character-design-status">专属形象尚未生成</span>'}</div>
           ${selected.playerCharacter ? '' : `<div class="npc-player-back" aria-hidden="true">${playerHeadBack(selected.theme, gender)}</div>`}
-          <button class="npc-player-entry" data-action="enable-npc-player-media" disabled aria-label="开启我的实时形象，展开双人画面" aria-describedby="npc-player-hint" title="点击可实时展示玩家形象"></button>
-          <button id="npc-player-hint" class="npc-player-hint" data-action="enable-npc-player-media" disabled>点击可实时展示玩家形象</button>
+          <button class="npc-player-entry" data-action="enable-npc-player-media" disabled aria-label="开启我的实时形象，展开双人画面" aria-describedby="npc-player-hint"></button>
           <button class="npc-player-stop" data-action="stop-npc-player-media" aria-label="关闭摄像头与实时形象" title="关闭摄像头">${icon('close')}</button>
         </div>
         <p class="npc-player-name">你 · ${escapeHTML(playerCharacter.name)}</p>
@@ -779,10 +779,14 @@ function showDialog(type) {
       </aside>
       </div>
       </div>
+      </div>
       <footer class="npc-face-footer">
         <div class="npc-subtitles" aria-label="对话字幕"><div class="npc-subtitle-line npc-subtitle"><span>${escapeHTML(character.npc)}</span><p data-caption="npc">${escapeHTML(character.greeting)}</p></div><div class="npc-subtitle-line player-subtitle"><span>你</span><p data-caption="player" aria-live="polite">你的语音将在这里显示</p></div></div>
+        <div class="npc-dialogue-controls">
+        <button id="npc-player-hint" class="npc-player-hint" data-action="enable-npc-player-media" disabled>${icon('camera')}<span>点击可实时展示玩家形象</span></button>
         <div class="npc-audio-meter" aria-label="麦克风音量">${Array.from({length:5},()=>'<i></i>').join('')}</div><button class="npc-media-enable" data-action="enable-npc-media" hidden>重新连入对话</button><p class="npc-media-status" role="status">正在连接麦克风…</p><small class="npc-caption-status" role="status">等待实时对话字幕</small><small class="npc-voiceprint-status" role="status" aria-live="polite" aria-atomic="true" hidden></small><small class="npc-model-note">角色连接后开启实时回应</small>
         <button class="npc-finish-dialogue" data-action="finish-npc-dialogue" disabled>明白，现在去完成任务${icon('arrow')}</button>
+        </div>
       </footer>
     </section>`;
     root.querySelectorAll('img').forEach(img => { if (img.complete) resolveImage(img); });
