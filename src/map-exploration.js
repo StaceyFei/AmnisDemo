@@ -24,12 +24,23 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     onFailed();
     notify(record);
   }
-  function expire(record) {
+  function expire(record, endReason = 'timeout') {
     if (!valid(record) || record.phase === 'expired') return;
+    clearTimeout(record.wait);
+    clearTimeout(record.arrival);
     clearInterval(record.clock);
     record.phase = 'expired'; record.remaining = 0;
+    record.endReason = endReason;
+    record.message = endReason === 'manual'
+      ? '本次探索已结束，继续下一段旅程吧。'
+      : '本地图的 1 分钟探索已结束，继续下一段旅程吧。';
     onExpired();
     notify(record);
+  }
+  function finish() {
+    if (!current || current.phase !== 'active') return false;
+    expire(current, 'manual');
+    return true;
   }
   function tick(record, force = false) {
     if (!valid(record) || record.phase !== 'active') return;
@@ -103,10 +114,10 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
       record.checkImage?.();
       return;
     }
-    record.source = 'model';
+    record.source = state.source === 'video' ? 'video' : 'model';
     if (state.status === 'ready' && !record.requested) {
       record.requested = true;
-      record.message = '正在渲染世界…'; notify(record);
+      record.message = record.source === 'video' ? '正在准备探索画面…' : '正在渲染世界…'; notify(record);
       void startWorld(); return;
     }
     if (state.status === 'unavailable' || state.status === 'failed') {
@@ -144,12 +155,12 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
   window.addEventListener('focus', () => { if (current) tick(current); });
   window.addEventListener('pagehide', leave);
   return {
-    mount, leave, start, updateSeed, pauseForDialogue, resumeAfterDialogue,
+    mount, leave, start, finish, updateSeed, pauseForDialogue, resumeAfterDialogue,
     get active() { return current?.phase === 'active'; },
     get started() { return !!current && current.phase !== 'preview'; },
     get blocking() { return !current || !['preview', 'active', 'dialogue'].includes(current.phase); },
     snapshot: () => current ? { key: current.key, phase: current.phase, source: current.source,
       remaining: current.remaining, expiresAt: current.expiresAt, message: current.message,
-      resuming: !!current.resuming } : null,
+      resuming: !!current.resuming, endReason: current.endReason ?? null } : null,
   };
 }

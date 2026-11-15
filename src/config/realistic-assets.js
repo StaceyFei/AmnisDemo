@@ -1,16 +1,18 @@
-// Generated through the copilot text_to_image service; see realistic-generation.json.
+// Artwork sources and generation services are recorded in realistic-generation.json.
 // Local WebP derivatives keep gameplay independent of generation-service authentication.
 const asset = name => new URL(`../assets/${name}.webp`, import.meta.url).href;
 
 export const realisticScenes = Object.fromEntries(
-  ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'apocalypse', 'wild', 'extreme']
+  ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'apocalypse', 'wild', 'extreme', 'shanhe']
     .map(id => [id, [1, 2, 3].map(index => asset(`realistic-${id}-map-0${index}`))]),
 );
+realisticScenes.apocalypse[2] = asset('realistic-apocalypse-subway-map');
 realisticScenes.wild[1] = asset('realistic-mars-map');
+realisticScenes.wild[2] = asset('realistic-deep-sea-city-map');
 export const realisticWildCover = asset('realistic-wild-expedition-cover');
 
 export const realisticNpcs = Object.fromEntries(
-  ['yunxiu', 'sherlock-holmes', 'qichuan', 'baize', 'aerien', 'luchen', 'gusen', 'xingyao', 'alan', 'lingfeng']
+  ['yunxiu', 'sherlock-holmes', 'qichuan', 'baize', 'aerien', 'luchen', 'gusen', 'xingyao', 'alan', 'lingfeng', 'guxing']
     .map(characterId => [characterId, {
       mapSource: asset(`realistic-npc-${characterId}-map`),
       portraitSource: asset(`realistic-npc-${characterId}-portrait`),

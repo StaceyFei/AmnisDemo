@@ -93,7 +93,7 @@ function drawnScene(w, portrait = false, sceneIndex = 0) {
   const theme = w.theme;
   const door = { baker:'221B', palace:'天宫', shanhai:'长安', qing:'宫门' }[theme];
   const address = { baker:'BAKER STREET', palace:'ABOVE THE CLOUDS', shanhai:'MOUNTAINS & SEAS', qing:'FORBIDDEN CITY' }[theme];
-  return `<div class="drawn-world world-${theme}" aria-label="${escapeHTML(w.title)}原创建筑插画"><div class="art-moon"></div><div class="art-far-house"></div><div class="art-house"><div class="art-cornice"></div><div class="art-windows">${'<i></i>'.repeat(6)}</div><div class="art-door"><span>${door}</span><i></i><b></b></div><div class="art-step"></div></div><div class="art-lamp"><i></i><span></span></div><div class="art-street"></div><div class="art-fog"></div><span class="art-address">${address}<br><i>${theme==='baker'?'LONDON · 1891':'DREAM CRAFT'}</i></span></div>`;
+  return `<div class="drawn-world world-${theme}" aria-label="${escapeHTML(w.title)}原创建筑插画"><div class="art-moon"></div><div class="art-far-house"></div><div class="art-house"><div class="art-cornice"></div><div class="art-windows">${'<i></i>'.repeat(6)}</div><div class="art-door"><span>${door}</span><i></i><b></b></div><div class="art-step"></div></div><div class="art-lamp"><i></i><span></span></div><div class="art-street"></div><div class="art-fog"></div><span class="art-address">${address}<br><i>${theme==='baker'?'LONDON · 1891':'AMNIS'}</i></span></div>`;
 }
 function resolveImage(img) {
   if (!(img instanceof HTMLImageElement)) return;
@@ -183,7 +183,7 @@ const exploration = createMapExploration({
   onFailed: () => { void seedWorld.leave(); },
   onExpired: () => {
     worldVoice.cancel(); npcMedia.stop(); studioMedia.stop(); movement.stop();
-    void seedWorld.stop('本地图的探索时间已结束');
+    void seedWorld.stop(exploration.snapshot()?.endReason === 'manual' ? '本次探索已结束' : '本地图的探索时间已结束');
     dialog = null; overlayPanel = null;
     if (page === 'explore') render();
   },
@@ -197,8 +197,6 @@ const movement = createMovement({
   getGeneratedCamera: generatedCamera,
   canMove: () => page === 'explore' && !!activeWorldId && exploration.active && !seedWorld.ownsInput && !dialog && !overlayPanel && !document.querySelector('.personal-menu[open]') && !travelMedia.pending && !document.hidden && document.hasFocus(),
   onStop: () => persistSession(),
-  getNpcPosition: () => activeWorldId ? { x: .18, z: .58 } : null,
-  onEncounter: () => showDialog('chat'),
 });
 const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -215,9 +213,10 @@ function updateSeedWorldUI() {
   const ownsInput = seedWorld.ownsInput;
   stage.classList.toggle('seed-controls-world', ownsInput);
   stage.classList.toggle('seed-has-frame', !!state?.hasFrame && state.status === 'connected');
+  stage.classList.toggle('scene-replay', state?.source === 'video');
   const controls = stage.querySelector('.seed-world-controls');
   if (!controls) return;
-  controls.hidden = !state?.bound;
+  controls.hidden = !state?.bound || state.source === 'video';
   controls.querySelector('.seed-world-status').textContent = state?.message || '第一人称探索 · 每次最多 60 秒';
   const start = controls.querySelector('[data-action="seed-start"]');
   start.hidden = state?.status === 'connected';
@@ -231,8 +230,6 @@ function updateSeedWorldUI() {
   stop.hidden = state?.status !== 'connected';
   stop.disabled = !!state?.busy;
   controls.querySelector('.seed-world-prompt').hidden = state?.status !== 'connected';
-  const hint = stage.querySelector('.npc-approach-hint');
-  if (ownsInput && hint) hint.textContent = '交谈 · E';
   if (ownsInput) movement.stop();
   else movement.resume();
   if (ownsInput) stage.querySelectorAll('[data-jump],button[data-motion]').forEach(button => {
@@ -248,6 +245,8 @@ function updateExplorationUI() {
   const stage = document.querySelector('.game-stage');
   if (!root || !stage || !state) return;
   stage.dataset.explorationPhase = state.phase;
+  const npcEntry = stage.querySelector('.npc-easter-egg');
+  if (npcEntry) npcEntry.disabled = state.phase !== 'active';
   const counter = stage.querySelector('[data-map-time]');
   const seconds = state.phase === 'expired' ? 0 : state.remaining;
   if (counter) {
@@ -272,7 +271,7 @@ function updateExplorationUI() {
         <div class="map-entry-content">${waiting ? '' : icon(state.phase === 'expired' ? 'compass' : 'cloud', 'map-entry-symbol')}
         <p class="map-entry-eyebrow">${escapeHTML(selected.title)} · ${String(scene + 1).padStart(2, '0')} / ${String(selected.spots.length).padStart(2, '0')}</p>
         <h2 id="map-entry-heading">${state.phase === 'expired' ? '这段梦境，暂告一段落' : state.phase === 'failed' ? '梦境还未准备好' : escapeHTML(selected.spots[scene])}</h2>
-        <p id="map-entry-message" role="status">${escapeHTML(state.phase === 'expired' ? '本地图的 1 分钟探索已结束，继续下一段旅程吧。' : state.message)}</p>
+        <p id="map-entry-message" role="status">${escapeHTML(state.message)}</p>
         ${state.phase === 'expired' ? `<p id="map-entry-memory-hint" class="map-entry-memory-hint">${icon('fragments', 'dream-fragment-icon')}<span>稍后可以在「梦境碎片」里<br/>查看你的冒险经历。</span></p>` : ''}
         ${waiting ? '<button class="map-entry-back" data-action="world-home">返回世界首页</button>' : `<div class="map-entry-actions">${state.phase === 'expired' && next ? `<button class="map-entry-primary" data-exploration-next>前往${escapeHTML(selected.spots[scene + 1])}${icon('arrow')}</button>` : `<button class="map-entry-primary" data-exploration-retry>${state.phase === 'failed' ? '重新进入' : '再次探索'}${icon('arrow')}</button>`}${state.phase === 'expired' && next ? '<button class="map-entry-back" data-exploration-retry>再次探索当前地图</button>' : ''}<button class="map-entry-back" data-action="world-home">返回世界首页</button></div>`}
         </div></section>` : '';
@@ -318,11 +317,6 @@ function updateWorldVoiceUI() {
   const retry = bubble.querySelector('[data-action="retry-world-command"]');
   retry.hidden = state.status !== 'unsent';
   retry.disabled = seedWorld.snapshot()?.status !== 'connected';
-}
-function approachNpc() {
-  if (!exploration.active) return;
-  if (seedWorld.ownsInput) showDialog('chat');
-  else movement.approachNpc();
 }
 document.addEventListener('visibilitychange', () => seedWorld.setPaused(seedWorldPaused()));
 window.addEventListener('focus', () => seedWorld.setPaused(seedWorldPaused()));
@@ -427,12 +421,16 @@ function worldCard(w) {
 }
 
 function worldHome() {
-  const rank = w => ['fairytale', 'art'].includes(w.id) ? lobbyOrder.indexOf(w.id) + 1 : lobbyOrder.includes(w.id) ? lobbyOrder.indexOf(w.id) : lobbyOrder.length - 2;
+  const customRank = lobbyOrder.indexOf('art');
+  const rank = w => {
+    const index = lobbyOrder.indexOf(w.id);
+    return index < 0 ? customRank : index + (index >= customRank ? 1 : 0);
+  };
   const ordered = [...worlds].sort((a, b) => rank(a) - rank(b));
   const list = activeTab === 'favorites' ? ordered.filter(w => saved.includes(w.id)) : ordered;
   return `<main class="world-lobby" ${dialog || overlayPanel?'inert':''}>
     <div class="lobby-backdrop" aria-hidden="true"></div>
-    <header class="lobby-header"><div class="game-brand"><span aria-hidden="true">${brandMark}</span><div>dream<span>craft</span><small>造梦空间</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
+    <header class="lobby-header"><div class="game-brand"><span aria-hidden="true">${brandMark}</span><div>Am<span>nis</span><small>实时多模态平台</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
     <section class="lobby-content"><div class="lobby-heading"><div><p>WORLD SELECT</p><h1>选择你的世界</h1></div><div class="lobby-filters" role="tablist" aria-label="世界筛选"><button role="tab" aria-selected="${activeTab==='all'}" class="${activeTab==='all'?'active':''}" data-tab="all">全部世界 <span>${worlds.length}</span></button><button role="tab" aria-selected="${activeTab==='favorites'}" class="${activeTab==='favorites'?'active':''}" data-tab="favorites">${icon('heart')}收藏 <span>${saved.length}</span></button></div></div>
     <div class="portal-track">${list.length?list.map(worldCard).join(''):`<div class="lobby-empty">${icon(activeTab==='favorites'?'heart':'globe')}${activeTab==='favorites'?'还没有收藏的世界。':'还没有世界，创建一个属于你的梦世界吧。'}</div>`}</div>
     <div class="lobby-bottom"><span>选择一个世界，开启或继续你的旅程</span>${list.length>4?`<div><button class="game-icon-button" data-action="portal-prev" aria-label="查看前面的世界">${icon('back')}</button><button class="game-icon-button" data-action="portal-next" aria-label="查看后面的世界">${icon('arrow')}</button></div>`:'<span>✧</span>'}</div>
@@ -467,10 +465,9 @@ function explorePage() {
       <span class="seed-world-status" role="status"></span>
       <form class="seed-world-prompt" hidden><input name="instruction" aria-label="世界指令" placeholder="例如：推开青铜门" maxlength="2000" autocomplete="off"/><button type="submit">发送</button></form>
     </aside>
-    ${exploring ? '<div class="exploration-recorder" title="每张地图可探索 1 分钟"><span class="exploration-rec-label"><i aria-hidden="true"></i>REC</span><span class="exploration-rec-time"><span data-map-time role="timer" aria-live="off">01:00</span><span class="exploration-rec-duration" aria-label="总时长 1 分钟">/ 01:00</span></span></div>' : ''}
-    <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" ${exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div><div class="map-visit-status"><span>${escapeHTML(selected.spots[scene])} <small>${scene + 1}/${selected.spots.length}</small></span></div></div></div>${!exploring ? `<div class="hud-actions">${personalMenu()}</div>` : ''}</header>
-    ${!exploring ? `<section class="story-hud"><span>${icon('book')}故事梗概</span><h2>${questState==='offered'&&!selected.sceneNpcs?selected.vignette:escapeHTML(npcStory(selected, scene).task)}</h2><p>${questState==='active'?escapeHTML(npcStory(selected, scene).objective):questState==='completed'?'你已记录目的地的景色，继续探索新的故事吧。':selected.sceneNpcs||scene===0?'与'+currentNpc().npc+'交谈，了解这里发生的故事。':'探索'+selected.spots[scene]+'，或记录沿途的瞬间。'}</p></section>` : ''}
-    <button class="npc-presence" data-action="chat" aria-label="上前和${escapeHTML(currentNpc().npc)}攀谈"><span class="npc-standing">${npcAvatar(currentNpc().avatarTheme || selected.theme, false, scene, currentNpc())}</span><span class="npc-ground-shadow"></span><span class="npc-name">${escapeHTML(currentNpc().npc)}<small class="npc-approach-hint">上前攀谈 · E</small></span></button>
+    ${exploring ? `<div class="exploration-recorder" role="group" aria-label="探索计时与结束" title="每张地图可探索 1 分钟"><span class="exploration-rec-label"><i aria-hidden="true"></i>REC</span><span class="exploration-rec-time"><span data-map-time role="timer" aria-live="off">01:00</span><span class="exploration-rec-duration" aria-label="总时长 1 分钟">/ 01:00</span></span><span class="exploration-rec-divider" aria-hidden="true"></span><button class="exploration-end" data-action="end-exploration" title="结束当前探索">${icon('close')}<span>结束探索</span></button></div>` : ''}
+    <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" ${exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div><div class="map-visit-status"><span>${escapeHTML(selected.spots[scene])} <small>${scene + 1}/${selected.spots.length}</small></span></div></div></div>${exploring ? `<button class="npc-easter-egg" data-action="chat" aria-label="彩蛋：找到${escapeHTML(currentNpc().npc)}和他聊聊" aria-haspopup="dialog" aria-keyshortcuts="e" ${exploration.active ? '' : 'disabled'}><small>彩蛋</small><span>${icon('chat')}<span>找到${escapeHTML(currentNpc().npc)}和他聊聊</span>${icon('chevron')}</span></button>` : `<div class="hud-actions">${personalMenu()}</div>`}</header>
+    ${!exploring ? `<section class="story-hud"><span>${icon('book')}故事梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
     ${selected.sceneThemes?.[scene] === 'underwater' ? divingPlayerBack(gender) : playerBackView()}
     <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p><small data-command-status></small><button data-action="retry-world-command" hidden>重试发送</button></div>
     ${!exploring ? `<section class="world-exploration-entry" aria-label="探索准备"><div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button><button data-panel="memories" aria-label="当前世界的梦境碎片">${icon('fragments', 'dream-fragment-icon')}<span>梦境碎片</span></button></div><button class="world-exploration-start" data-action="start-exploration">${icon('compass')}<span>开始探索</span>${icon('arrow')}</button></section>` : ''}
@@ -481,7 +478,7 @@ function explorePage() {
     ${miniMap(selected, scene)}
     </div>
     ${exploring ? viewSwitch : ''}
-    <div class="game-bottom-meta"><span>Dream Craft</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
+    <div class="game-bottom-meta"><span>Amnis</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
   </main>`;
 }
 
@@ -572,8 +569,6 @@ function updateTravelUI() {
     captures = [...new Set(travelMedia.records.filter(item => item.kind === 'photo' && item.worldId === activeWorldId).map(item => item.scene))];
     if (questState === 'active' && captures.includes(npcStory(selected, scene).targetScene)) {
       questState = 'completed';
-      const story = document.querySelector('.story-hud');
-      if (story) { story.querySelector('span').innerHTML = `${icon('book')}委托已完成`; story.querySelector('p').textContent = '你已记录目的地的景色，继续探索新的故事吧。'; }
       document.querySelectorAll('.map-quest-marker').forEach(marker => marker.remove());
     }
     persistSession();
@@ -673,7 +668,9 @@ function render() {
   updateTravelUI();
   exploration.mount(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
   movement.mount(document.querySelector('.game-stage'));
-  seedWorld.mount(exploration.started ? document.querySelector('.game-stage') : null, { worldId: activeWorldId, scene, paused: seedWorldPaused() });
+  seedWorld.mount(exploration.started ? document.querySelector('.game-stage') : null, {
+    worldId: activeWorldId, scene, replaySource: selected.sceneReplaySources?.[scene], paused: seedWorldPaused(),
+  });
   document.querySelector('.minimap-trigger')?.setAttribute('aria-expanded', String(overlayPanel === 'map'));
   if (page === 'memories') document.querySelector('.memory-return')?.focus({ preventScroll: true });
   const portals = document.querySelector('.portal-track');
@@ -818,8 +815,8 @@ function showDialog(type) {
     body = `<div class="dialog-copy"><h2>删除这张照片？</h2><p>${escapeHTML(photo.worldTitle)} · ${escapeHTML(photo.spot)}<br>删除后无法恢复，你可以先下载保存。</p><div class="delete-actions"><button class="secondary" data-action="close">保留照片</button><button class="primary danger-button" data-action="confirm-delete-photo">${icon('trash')}删除照片</button></div></div>`;
   }
   if(type === 'invite') body = `<div class="invite-image"><img src="${selected.image}" alt="${escapeHTML(selected.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>来${escapeHTML(selected.title)}，<br>和我一起探索。</h2><span>来自 Stacey 的世界邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>邀请的世界：${escapeHTML(selected.title)}。当前为邀请卡预览，多人会话待接入。</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
-  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">DREAM CRAFT GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在世界首页查看本世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页整理形象与碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
-  if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">DREAM CRAFT</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
+  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在世界首页查看本世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页整理形象与碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
+  if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='rename'?'rename-dialog':''} ${type==='character'?'character-picker-dialog':''}" role="dialog" aria-modal="true" ${type==='character'?'aria-labelledby="character-picker-heading" aria-describedby="character-picker-description"':`aria-label="${({create:'创建世界',rename:'重命名世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"`}><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
   root.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
   (root.querySelector(type === 'character' ? '#character-picker-heading' : type === 'create' ? '#world-dream' : type === 'rename' ? '#rename-world-name' : ['delete', 'delete-photo'].includes(type) ? '.delete-actions .secondary' : 'input, button'))?.focus({ preventScroll: true });
@@ -828,14 +825,6 @@ function showDialog(type) {
 function closeDialog() {
   const wasNpcDialogue = dialog === 'chat';
   npcMedia.stop();
-  if (dialog === 'chat' && questState !== 'offered') {
-    const story = document.querySelector('.story-hud');
-    if (story) {
-      story.querySelector('span').innerHTML = `${icon('book')}${questState==='active'?'当前任务':'委托已完成'}`;
-      story.querySelector('h2').textContent = npcStory(selected, scene).task;
-      story.querySelector('p').textContent = questState==='active'?npcStory(selected, scene).objective:'你已记录目的地的景色，继续探索新的故事吧。';
-    }
-  }
   if (dialog === 'create') clearReferenceDraft();
   if (dialog === 'character') characterDraft = null;
   deletingWorldId = null;
@@ -961,6 +950,7 @@ document.addEventListener('click', e => {
   }
   const action=target.dataset.action;
   if (action === 'start-exploration') { startExploration(); return; }
+  if (action === 'end-exploration') { exploration.finish(); return; }
   if (action === 'world-home') { returnToWorldHome(); return; }
   if (action === 'immersion') toggleImmersion();
   if (action === 'world-voice') worldVoice.toggle(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
@@ -1019,7 +1009,7 @@ document.addEventListener('click', e => {
   }
   if(action==='close-photo') closePhoto();
   if(['create','invite','help'].includes(action)) showDialog(action);
-  if(action==='chat') approachNpc();
+  if(action==='chat') showDialog('chat');
   if(action==='seed-start') seedWorld.start();
   if(action==='seed-stop') seedWorld.stop();
   if(action==='seed-view') seedWorld.toggleView();
@@ -1082,7 +1072,7 @@ document.addEventListener('click', e => {
     travelMedia.capture(captureMeta(), document.querySelector('.game-stage')).finally(() => movement.resume());
   }
   if(action==='copy') {
-    const copy=`来${selected.title}，和我一起做个梦。${selected.line}——来自 Stacey 的 Dream Craft 世界邀请（概念预览）`;
+    const copy=`来${selected.title}，和我一起做个梦。${selected.line}——来自 Stacey 的 Amnis 世界邀请（概念预览）`;
     if(navigator.clipboard) navigator.clipboard.writeText(copy).then(()=>toast('邀请文案已复制')).catch(()=>toast('浏览器不支持复制，可直接选取邀请卡文案。'));
     else toast('浏览器不支持复制，可直接选取邀请卡文案。');
   }
@@ -1276,7 +1266,7 @@ document.addEventListener('keydown',e=>{
   if (!exploration.active) return;
   if(key==='h') { e.preventDefault(); toggleImmersion(); }
   if(document.querySelector('.personal-menu[open]')) return;
-  if(key==='e') approachNpc();
+  if(key==='e') { e.preventDefault(); showDialog('chat'); }
   if(key==='f') document.querySelector('.game-dock [data-action="capture"]')?.click();
   if(key==='r') { e.preventDefault(); document.querySelector('.game-dock [data-action="world-voice"]')?.click(); }
 });
@@ -1295,7 +1285,7 @@ async function finishLogin(session) {
     worlds.push(...stored); render();
   } catch { /* Creation can still proceed in memory when browser storage is unavailable. */ }
 }
-app.innerHTML = '<div class="login-loading" role="status">造梦空间</div>';
+app.innerHTML = '<div class="login-loading" role="status">实时多模态平台</div>';
 authRequest().then(session => {
   if (session.authenticated) finishLogin(session);
   else showLogin(app, finishLogin);

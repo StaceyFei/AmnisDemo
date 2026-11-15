@@ -18,10 +18,13 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   const clamp = value => Math.max(-1, Math.min(1, value));
   const typing = target => target?.closest('input, textarea, select, [contenteditable="true"]');
   function updateProjection() {
+    if (!stage?.clientWidth) return;
+    // Keep player movement projected even when dialogue has no scene character.
+    projection = { x: 0, depth: stage.clientHeight * .18, width: stage.clientWidth };
     const npc = getNpcPosition?.();
     const player = stage?.querySelector('.follow-player');
     const presence = stage?.querySelector('.npc-presence');
-    if (!npc?.z || !player || !presence || !stage.clientWidth) return;
+    if (!npc?.z || !player || !presence) return;
     // Measure the scene projection on mount/resize rather than every animation frame.
     // Both characters reach the same ground anchor at the NPC's world coordinates.
     const playerStyle = getComputedStyle(player), npcStyle = getComputedStyle(presence);

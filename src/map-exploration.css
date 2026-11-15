@@ -1,11 +1,25 @@
 .map-visit-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 6px; color: #fff1d6db; font-size: 11px; line-height: 1.5; }
 .map-visit-status > span:first-child { display: flex; align-items: center; gap: 8px; }
 .map-visit-status small { opacity: .65; font-size: 9px; font-variant-numeric: tabular-nums; }
-.exploration-recorder { position: absolute; top: max(30px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 16px; padding: 11px 18px; border-radius: 100px; color: #fff7e8; background: #172b2b66; backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #ffffff14, 0 3px 16px #101c2414; font-size: 13px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.npc-easter-egg { position: absolute; top: calc(100% + 12px); left: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-height: 44px; max-width: 100%; padding: 3px 0; border: 0; background: transparent; color: #fff0cc; text-align: left; text-shadow: 0 1px 5px #142c27, 0 2px 12px #142c2766; transition: color .18s; }
+.npc-easter-egg > small { font-size: 9px; line-height: 1.4; letter-spacing: 2px; color: #fff0cca6; }
+.npc-easter-egg > span { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.6; letter-spacing: .5px; }
+.npc-easter-egg .icon { width: 16px; height: 16px; flex-shrink: 0; }
+.npc-easter-egg .icon:last-child { width: 13px; height: 13px; opacity: .7; transition: transform .18s; }
+.npc-easter-egg:hover:not(:disabled) { color: #ffdda0; }
+.npc-easter-egg:hover:not(:disabled) .icon:last-child { transform: translateX(3px); }
+.npc-easter-egg:focus-visible { outline: 1px solid #fff0cc; outline-offset: 5px; border-radius: 3px; }
+.npc-easter-egg:disabled { opacity: .5; cursor: default; }
+.exploration-end { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 36px; padding: 6px 11px; border: 0; border-radius: 100px; background: transparent; color: #fff1d6db; font-size: 12px; line-height: 1.5; letter-spacing: .5px; white-space: nowrap; transition: color .18s, background .18s; }
+.exploration-end .icon { width: 13px; height: 13px; flex-shrink: 0; opacity: .75; }
+.exploration-end:hover { color: #ffdda0; background: #fff7e810; }
+.exploration-end:focus-visible { outline: 1px solid #fff0cc; outline-offset: -2px; }
+.exploration-recorder { position: absolute; top: max(30px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 12; display: flex; align-items: center; gap: 12px; min-height: 44px; max-width: calc(100% - 32px); padding: 4px 5px 4px 16px; border-radius: 100px; color: #fff7e8; background: #172b2b99; backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 #ffffff14, 0 3px 16px #101c2414; font-size: 13px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .exploration-rec-label { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: 1.2px; }
 .exploration-rec-label i { width: 5px; height: 5px; border-radius: 50%; background: #ea9387; box-shadow: 0 0 7px #ea938744; }
 .exploration-rec-time { display: flex; align-items: center; gap: 6px; letter-spacing: .6px; }
 .exploration-rec-duration { color: #fff7e899; }
+.exploration-rec-divider { width: 1px; height: 16px; flex-shrink: 0; margin-right: -6px; background: #fff7e82b; }
 .exploration-recorder.is-ending [data-map-time] { color: #ffe0a3; }
 .game-stage[data-exploration-phase=preview] > :is(.npc-presence, .follow-player, .seed-world-controls, .world-command-bubble) { display: none; }
 .game-stage[data-exploration-phase=preview] .game-hud-top { top: 27px; }
@@ -54,7 +68,7 @@
   .world-home-tools > button { font-size: 13px; gap: 8px; }
   .world-exploration-start { min-height: 48px; padding: 10px 18px; gap: 16px; }
   .world-exploration-start > span { font-size: 16px; }
-  .exploration-recorder { top: max(14px, env(safe-area-inset-top)); gap: 13px; padding: 10px 16px; font-size: 12px; }
+  .exploration-recorder { top: max(14px, env(safe-area-inset-top)); gap: 10px; padding-left: 14px; font-size: 12px; }
   .game-hud-top { top: 64px; }
   .story-hud { top: 202px; }
   .map-visit-status { gap: 5px 12px; margin-top: 4px; font-size: 10px; }
@@ -68,7 +82,7 @@
   .world-home-tools > button { font-size: 13px; gap: 7px; }
   .world-exploration-start { min-height: 46px; padding: 9px 18px; gap: 16px; }
   .world-exploration-start > span { font-size: 16px; }
-  .exploration-recorder { top: 12px; padding: 9px 15px; font-size: 12px; }
+  .exploration-recorder { top: 12px; font-size: 12px; }
   .game-hud-top { top: 58px; }
   .story-hud { top: 140px; }
   .map-entry-layer { padding: 16px; }

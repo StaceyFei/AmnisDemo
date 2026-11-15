@@ -25,7 +25,7 @@ for (const file of ['conversation.js', 'editing.js', 'scene-image.js', 'security
 cpSync(resolve(frontend, 'src/config'), resolve(backend, 'src/config'), { recursive: true });
 copyFileSync(resolve(frontend, 'src/dialogue-text.js'), resolve(backend, 'src/dialogue-text.js'));
 writeFileSync(resolve(backend, 'package.json'), JSON.stringify({
-  name: 'dreamcraft-api', private: true, type: 'module', engines: { node: '22.x' },
+  name: 'amnis-api', private: true, type: 'module', engines: { node: '22.x' },
   dependencies: { 'json-bigint': '^1.0.0', ws: '^8.22.1' },
 }, null, 2) + '\n');
 writeFileSync(resolve(backend, 'vercel.json'), JSON.stringify({
@@ -54,7 +54,7 @@ for (const name of ['conversation', 'editing', 'scene-image']) {
 }
 writeFileSync(resolve(backend, 'api/healthz.js'), `export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json({ ok: true, service: 'dreamcraft-api' });
+  res.status(200).json({ ok: true, service: 'amnis-api' });
 }
 `);
 console.log('Prepared isolated frontend and backend packages; local login excluded.');

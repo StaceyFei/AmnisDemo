@@ -12,6 +12,7 @@ const themes = {
   wild: ['生命观察员', '未知探险家', '卡其探险服与苔绿背心，跨越史前、星际与海底的探索者', 'adventure expedition explorer of prehistoric worlds, space and the ocean', 'sand khaki field shirt and moss green lightweight vest with binoculars on a strap', 'dark hair tied into a simple ponytail', 'short dark hair, clean shaven'],
   jurassic: ['恐龙研究员', '岛屿巡护员', '沙色研究服与深绿工作衣，热带岛屿探险家', 'tropical dinosaur island researcher', 'sand colored field shirt and dark green practical ranger vest with a small amber pendant', 'dark hair in a practical ponytail', 'short dark hair, clean shaven'],
   extreme: ['雪峰挑战者', '极限领航员', '冰蓝运动外套与橙色细节，轻盈有力量', 'alpine extreme sports adventurer', 'ice blue technical sports jacket with restrained burnt orange trim, no helmet', 'dark hair in a low sporty ponytail', 'short neat dark hair'],
+  shanhe: ['山河旅人', '山野行者', '卡其旅行装与苔绿背心，轻便的山水旅行者', 'modern Chinese landscape traveler and outdoor explorer', 'sand khaki field shirt and moss green lightweight vest with binoculars on a strap', 'dark hair tied into a simple ponytail', 'short dark hair, clean shaven'],
 };
 
 export const characterThemes = Object.keys(themes);
@@ -31,6 +32,7 @@ const backDesigns = {
   wild: { garment: 'vest', cloth: '#aeb08b', light: '#d9ceb0', dark: '#8b9477', trim: '#4d5b3e', trousers: '#c7bca0', hair: '#2c3028', femaleHair: 'ponytail', maleHair: 'short', detail: 'field' },
   jurassic: { garment: 'vest', cloth: '#b7b193', light: '#d7cbb0', dark: '#8f977a', trim: '#3f5036', trousers: '#a7a489', hair: '#2c2d25', femaleHair: 'ponytail', maleHair: 'short', detail: 'field' },
   extreme: { garment: 'jacket', cloth: '#91b9c7', light: '#c2e0e4', dark: '#527e95', trim: '#ac643d', trousers: '#648d9e', hair: '#242d29', femaleHair: 'ponytail', maleHair: 'short', detail: 'sport' },
+  shanhe: { garment: 'vest', cloth: '#aeb08b', light: '#d9ceb0', dark: '#8b9477', trim: '#4d5b3e', trousers: '#c7bca0', hair: '#2c3028', femaleHair: 'ponytail', maleHair: 'short', detail: 'field' },
 };
 export function characterBackDesign(theme, gender) {
   const design = backDesigns[theme] || backDesigns.qing;

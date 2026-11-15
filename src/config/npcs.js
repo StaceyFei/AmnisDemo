@@ -36,19 +36,19 @@ export const npcConfig = {
   museum: museumNpcs[0],
   space: {
     characterId: 'xingyao', npc: '星遥', role: '火星基地的领航员',
-    greeting: '欢迎来到孤独火星。先确认头盔密封和氧气读数，外面正起沙尘。基地刚收到峡谷另一端的微弱信号，跟我沿车辙前进，用影像记录荒原与探测车，别让我们和基地失去联系。',
+    greeting: '欢迎开启火星孤旅。先确认头盔密封和氧气读数，外面正起沙尘。基地刚收到峡谷另一端的微弱信号，跟我沿车辙前进，用影像记录荒原与探测车，别让我们和基地失去联系。',
     portrait: 'Photorealistic young adult Chinese female Mars expedition navigator Xingyao, short dark blue black bob hair, curious calm natural face clearly visible through a sealed clear EVA helmet, practical ivory and slate blue pressurized spacesuit with copper orange patches and cyan instruments, life support backpack gloves reinforced boots, warm amber Martian sunlight, red rocky plain and small research habitat behind, no painting, no illustration, no anime, no text, no watermark',
     background: '驻守火星前哨基地的领航员，负责荒原路线与通信中继。她每天检查氧气和能源余量，在漫长的沙尘季里寻找失联探测车的信号，也把每一位来访者平安带回基地。',
     traits: '沉着 · 熟悉火星地形 · 重视生命保障',
-    task: '沙尘中的微弱信号', objective: '在孤独火星记录红色荒原、前哨基地与探测车，确认沙尘中微弱信号的来处。', targetScene: 1,
+    task: '沙尘中的微弱信号', objective: '在火星孤旅中记录红色荒原、前哨基地与探测车，确认沙尘中微弱信号的来处。', targetScene: 1,
   },
   apocalypse: {
     characterId: 'luchen', npc: '陆沉', role: '避难所的无线电员',
-    greeting: '先把门关上，外面的灰雨还没停。刚才有人从旧广播塔发来求救信号。你愿意陪我去确认一下吗？我们得在天黑之前回来。',
+    greeting: '先把门关上，外面的灰雨还没停。刚才有人从废弃地铁站发来求救信号。你愿意陪我去确认一下吗？我们得在天黑之前回来。',
     portrait: 'Cinematic hand painted character portrait of a young Chinese male survivor radio operator, short tousled dark hair, calm alert expression, weathered olive field jacket over a charcoal shirt, shoulder radio and canvas equipment straps, facing camera medium shot inside a concrete emergency shelter with warm amber light and old radio equipment, restrained slate blue and olive palette, detailed animated film concept art, no text, no watermark',
     background: '断电之前是城市的无线电工程师，如今守着七号避难所的旧电台。他每天记录尚未中断的信号，相信灰雨之外还有其他幸存者。',
     traits: '冷静 · 可靠 · 熟悉旧城路线',
-    task: '最后的求救频率', objective: '前往旧广播塔，记录塔下的景色，确认求救信号的来源。', targetScene: 2,
+    task: '最后的求救频率', objective: '前往废弃地铁站，记录站内的景象，确认求救信号的来源。', targetScene: 2,
   },
   qing: {
     characterId: 'yunxiu', npc: '云岫', role: '御花园的引路人',
@@ -82,11 +82,11 @@ export const npcConfig = {
   },
   shanhai: {
     characterId: 'baize', npc: '白泽', role: '长安仙门的引道灵君',
-    greeting: '你的灵息已经醒了。先别急着御剑，山海间的风会试探每一个初入仙途的人。随我去灵兽谷，若神鹿愿意靠近，你便能找到自己的本命灵剑。',
+    greeting: '你的灵息已经醒了。先别急着御剑，山海间的风会试探每一个初入仙途的人。随我前往「秘境寻仙」，若神鹿愿意靠近，你便能找到自己的本命灵剑。',
     portrait: 'Cinematic hand painted xianxia fantasy portrait of Bai Ze as a charming youthful Chinese male immortal guide, long ivory white hair, elegant small deer antlers, flowing celadon immortal robes with luminous jade spiritual patterns, sword tassel and jade ornaments, facing camera medium shot on a bright floating cultivation terrace above a cloud sea, delicate warm sunrise and teal spiritual light, high quality no text, no watermark',
     background: '化身白发灵君的山海神兽，指引初入仙途的修行者。他通晓灵兽与剑道，愿陪你寻找能与自身灵息共鸣的本命灵剑。',
     traits: '温和 · 通晓灵兽 · 指引修行',
-    task: '寻找本命灵剑', objective: '前往问剑台，记录云海与剑阵，寻找与你灵息共鸣的本命灵剑。', targetScene: 2,
+    task: '寻找本命灵剑', objective: '前往「御剑凌云」，记录云海与剑阵，寻找与你灵息共鸣的本命灵剑。', targetScene: 2,
   },
   fairytale: {
     characterId: 'lumi', npc: '露米', role: '守护故事之门的仙子',
@@ -106,11 +106,11 @@ export const npcConfig = {
   },
   wild: {
     characterId: 'alan', npc: '阿岚', role: '海洋生态观察员',
-    greeting: '调整好呼吸，跟着我慢慢下潜。看，海龟正沿着珊瑚峡谷游过来。保持中性浮力，别触碰珊瑚，让鱼群从我们身边经过。把光线和鳐鱼的巨影记录下来，海底也有自己的生命地图。',
+    greeting: '调整好呼吸，跟着我慢慢下潜。看，海龟正从深海遗城的石拱门间游过来。保持中性浮力，别触碰遗迹上的珊瑚，让鱼群从我们身边经过。把古城遗迹和鳐鱼的巨影记录下来，这座沉没的城市正在被海洋生命重新占据。',
     portrait: 'Cinematic realistic portrait of the same young female marine ecology observer with warm brown skin and curly dark hair secured for diving, friendly attentive eyes behind a clear scuba mask, charcoal and muted teal wetsuit with compact scuba tank and breathing regulator, floating directly in open ocean water beside a turquoise coral reef, soft underwater caustics, natural facial features visible through the mask, premium ocean expedition photography, no research observatory, no tunnel, no walkway, no text, no watermark',
-    background: '从野外观察转向海洋生态研究的探险向导，熟悉珊瑚礁、海龟与鳐鱼的活动路线。她更喜欢耐心观察，让海洋生命自己讲述故事。',
+    background: '从野外观察转向海洋生态研究的探险向导，熟悉深海遗城的石柱、拱门与珊瑚礁，以及海龟和鳐鱼的活动路线。她更喜欢耐心观察，记录海洋生命如何在古城遗迹间栖居。',
     traits: '耐心 · 尊重自然 · 熟悉海洋生态',
-    task: '珊瑚峡谷的生命地图', objective: '在海底秘境记录珊瑚峡谷与海洋生命，补全这片蓝色秘境的观察笔记。', targetScene: 2,
+    task: '遗城中的生命地图', objective: '在深海遗城记录古城遗迹与海洋生命，补全这座沉没城市的观察笔记。', targetScene: 2,
   },
   fantasy: {
     characterId: 'aerien', npc: '艾瑞恩', role: '守护龙纹的精灵法师',
@@ -136,6 +136,14 @@ export const npcConfig = {
     traits: '专注 · 热爱运动 · 熟悉雪况与赛道',
     task: '记录峡谷的风', objective: '前往峡谷滑翔谷，记录起飞点的景色，留下这段逐风旅程。', targetScene: 2,
   },
+  shanhe: {
+    characterId: 'guxing', npc: '顾行', role: '山河旅行的摄影向导',
+    greeting: '欢迎来到山河行记，我是顾行。漓江的雨刚细下来，远山正从雾里显出来。沿江边的石路慢慢走，找一处竹影与倒影交汇的地方，把这段烟雨记进你的行记。',
+    portrait: 'Photorealistic adult Chinese male travel photographer and mountain journey guide Gu Xing, age 30, warm attentive face, short black hair, clean shaven, sand khaki outdoor jacket over a moss green shirt, charcoal hiking trousers and dark brown hiking boots, compact backpack and small black camera on chest strap, natural relaxed front facing pose, full body with complete head and soles, uniform chroma green background for transparent compositing, no scenery, no text, no logos, no watermark',
+    background: '带着相机与旅行笔记走遍山河的摄影向导，熟悉漓江的烟雨、黄山的松石云海和川藏的雪山公路。他习惯放慢脚步，观察天气、地形与当地生活，把每一次出发写成一段行记。',
+    traits: '温和 · 熟悉山水路线 · 善于发现光影',
+    task: '记下漓江的烟雨', objective: '在漓江烟雨记录远山、竹影或江面倒影，留下山河行记的第一页。', targetScene: 0,
+  },
 };
 
 // Static map and face views share one photographic source per stable character ID.
@@ -151,6 +159,21 @@ for (const character of Object.values(npcConfig)) {
   }
   Object.assign(character, sources, { artStyle: 'realistic', portrait: realisticPrompt(character.portrait) });
 }
+
+// One travel guide accompanies all three destinations, with local dialogue and tasks.
+export const shanheNpcs = [
+  npcConfig.shanhe,
+  {
+    ...npcConfig.shanhe,
+    greeting: '我们到黄山云海了。看那棵松树，枝条像在迎着云走。沿石阶走到观景台，等阳光掠过山峰，拍下松石与云海交汇的一刻。',
+    task: '等一片云海翻涌', objective: '在黄山云海记录奇松、石峰与流动的云层，为行记留下一页山间晨光。', targetScene: 1,
+  },
+  {
+    ...npcConfig.shanhe,
+    greeting: '川藏越野这段路，风景就在下一个弯道后。越野车停在前面的观景点，雪山和河谷都能看清。先沿停车区观察，再把公路、雪峰和我们的车记进这段旅程。',
+    task: '雪山公路上的一站', objective: '在川藏越野记录雪山、公路与越野车，留下这段高原旅程的影像行记。', targetScene: 2,
+  },
+];
 
 export const customNpc = {
   characterId: 'dream-guide', npc: '梦境引路人', role: '世界的向导',

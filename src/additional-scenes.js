@@ -142,16 +142,32 @@ function wasteland(scene) {
     art += repeat(9, i => ellipse(155 + i * 87, 557 + i % 3 * 12, 30, 4, '#a7b8aa44'));
     art += path('M58 93Q113 260 80 428M902 60Q834 263 871 435', 'none', '#56785d', 9);
   } else {
-    art += path('M0 472Q394 339 960 434V600H0Z', '#67776a') + path('M135 600L454 433H521L377 600Z', '#8b9079');
-    art += path('M472 408L550 82 568 82 663 408M506 274H624M487 357H648M532 167H592', 'none', '#6e6953', 9);
-    art += repeat(5, i => path(`M${532 - i * 12} ${163 + i * 49}L${606 + i * 12} ${212 + i * 49}M${591 + i * 14} ${163 + i * 49}L${521 - i * 13} ${212 + i * 49}`, 'none', '#99937b', 3));
-    art += path('M559 86V30M533 65H585M533 45H585M559 117L747 468M559 117L327 469', 'none', '#7b8170', 2);
-    art += `<g transform="translate(613 244) rotate(-28)">${path('M-38-17Q0 49 38-17Z', '#a5b0a0', '#647d71', 3)}${path('M0 14V-35M0-35L-10-46', 'none', '#d0d1b1', 3)}</g>`;
-    art += rect(688, 361, 164, 106, '#899280') + path('M677 362L706 337H841L864 362Z', '#55695f') + rect(752, 394, 36, 72, '#3a504a') + rect(703, 384, 29, 27, '#d5ba7a');
-    art += path('M519 498Q635 439 733 472T910 498', 'none', '#354d46', 4) + ellipse(340, 553, 72, 7, '#b0bfa755');
-    art += repeat(12, i => path(`M${60 + i * 76} ${500 + i % 4 * 21}l-4-24m4 24 10-17`, 'none', '#9ca27c', 3));
+    art = sky('#1b2b32', '#52686b');
+    art += path('M0 0H960L560 230H410Z', '#26383e');
+    art += path('M0 68L413 231V347L0 480ZM960 44L558 231V347L960 477Z', '#52666a');
+    art += repeat(8, i => path(`M0 ${96 + i * 44}L415 ${235 + i * 15}M960 ${89 + i * 44}L558 ${235 + i * 15}`, 'none', '#80938e33', 2));
+    art += path('M412 354V271Q486 197 560 271V354Z', '#12252c');
+    art += path('M414 267Q486 197 558 267', 'none', '#83928a', 8);
+    art += path('M0 420L413 346H555L960 600H0Z', '#63736e');
+    art += path('M548 350L688 600H960L579 345Z', '#1a2d33');
+    art += path('M552 350L694 600M572 350L859 600', 'none', '#949887', 4);
+    art += repeat(8, i => path(`M${558 + i * i * 2} ${365 + i * i * 4}l${29 + i * 13} 0`, 'none', '#5c655b', 5));
+    art += path('M559 335V269Q563 251 584 252L960 149V509Z', '#596452', '#87917d', 3);
+    art += path('M567 272L960 182V266L567 300Z', '#172c32');
+    art += repeat(7, i => path(`M${578 + i * i * 8} ${269 - i * i * 2}v${26 + i * 9}`, 'none', '#8c9686', 5));
+    art += path('M573 309L960 292M586 337L960 440', 'none', '#9b886d', 4);
+    art += repeat(4, i => {
+      const x = 37 + i * 112, top = 32 + i * 54, bottom = 523 - i * 52, width = 60 - i * 12;
+      return rect(x, top, width, bottom - top, '#788477') + rect(x + width - 12, top, 12, bottom - top, '#3e5353')
+        + ellipse(x + width / 2, top + 60, width, 38, '#e1bd7022') + rect(x + 8, top + 49, width - 16, 10, '#e4c184');
+    });
+    art += path('M83 454L234 419V435L83 474ZM94 473V509M215 440V468', '#3b5150', '#748378', 4);
+    art += path('M0 561L419 348M300 600L463 348M0 486L588 479M0 534L621 536', 'none', '#344c4b', 2);
+    art += ellipse(351, 535, 85, 8, '#9fae9f33') + ellipse(167, 579, 67, 6, '#b0b99e33');
+    art += path('M406 562Q446 498 401 475T435 419', 'none', '#253b3c', 3);
+    art += path('M481 301L489 273 497 301Z', '#b4d1cd55');
   }
-  art += repeat(45, i => path(`M${(i * 79) % 960} ${(i * 53) % 600}l-5 20`, 'none', '#c3d2ca18', 1));
+  if (scene === 1) art += repeat(45, i => path(`M${(i * 79) % 960} ${(i * 53) % 600}l-5 20`, 'none', '#c3d2ca18', 1));
   return art;
 }
 
@@ -187,8 +203,8 @@ function cosmos(scene) {
 const painters = { baker: london, palace: tomb, shanhai: immortal, qing: imperial, apocalypse: wasteland, space: cosmos };
 const labels = {
   baker: ['苏格兰场', '泰晤士河码头'], palace: ['机关甬道', '青铜主墓室'],
-  shanhai: ['灵兽谷', '问剑台'], qing: ['红墙宫道', '御花园'],
-  apocalypse: ['废墟商业街', '旧广播塔'], space: ['星海观景甲板', '外星遗迹'],
+  shanhai: ['秘境寻仙', '御剑凌云'], qing: ['红墙宫道', '御花园'],
+  apocalypse: ['废墟商业街', '废弃地铁站'], space: ['星海观景甲板', '外星遗迹'],
 };
 export function additionalScene(theme, scene) {
   if (!painters[theme] || ![1, 2].includes(scene)) throw new Error(`未配置场景插画：${theme}/${scene}`);

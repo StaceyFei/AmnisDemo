@@ -72,7 +72,9 @@ export async function editing(body) {
   if (body.action === 'reference') {
     if (body.theme === 'custom') return { image: validReference(body.referenceImage) };
     if (!['female', 'male'].includes(body.gender)) throw fail('请选择男或女角色');
-    const theme = Object.hasOwn(references, body.theme) ? body.theme : 'qing';
+    // Shanhe shares the approved practical outdoor outfits with the expedition theme.
+    const referenceTheme = body.theme === 'shanhe' ? 'wild' : body.theme;
+    const theme = Object.hasOwn(references, referenceTheme) ? referenceTheme : 'qing';
     const image = references[theme]?.[body.gender]?.image;
     if (!image) throw fail('这个世界的角色形象尚未准备好', 503);
     return { image };

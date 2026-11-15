@@ -1,4 +1,28 @@
 import { apiURL } from './backend.js';
+import { createSceneReplay } from './scene-replay.js';
+
+export function createSeedWorld(options = {}) {
+  const live = createLiveSeedWorld(options), replay = createSceneReplay(options);
+  let active = live;
+  return {
+    mount(stage, settings) {
+      if (!stage) { active.leave(); return; }
+      const next = settings.replaySource ? replay : live;
+      if (next !== active) { active.leave(); active = next; }
+      active.mount(stage, settings);
+    },
+    leave: () => active.leave(),
+    start: () => active.start(),
+    stop: message => active.stop(message),
+    setPaused: paused => active.setPaused(paused),
+    suspendForDialogue: () => active.suspendForDialogue(),
+    toggleView: () => active.toggleView(),
+    sendText: (text, context) => active.sendText(text, context),
+    performMotion: (kind, desired) => active.performMotion(kind, desired),
+    get ownsInput() { return active.ownsInput; },
+    snapshot: () => active.snapshot(),
+  };
+}
 
 const ignoreTarget = target => target instanceof Element &&
   Boolean(target.closest('input, textarea, select, button, a, [contenteditable]'));
@@ -9,7 +33,7 @@ const bounded = (operation, milliseconds, message) => {
   })]).finally(() => clearTimeout(timer));
 };
 
-export function createSeedWorld({ onChange = () => {}, onMessage = () => {} } = {}) {
+function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {}) {
   let current = null;
   let retiring = Promise.resolve();
   const notify = record => { if (current === record) onChange(); };

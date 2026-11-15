@@ -73,7 +73,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const port = Number(process.env.PORT || 3000);
   const server = createAppServer();
-  server.listen(port, '0.0.0.0', () => console.log(`DreamCraft server listening on port ${port}`));
+  server.listen(port, '0.0.0.0', () => console.log(`Amnis server listening on port ${port}`));
   const shutdown = () => { server.close(); server.closeAllConnections(); };
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);

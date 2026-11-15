@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-15",
+  "worldId": "shanhe",
+  "name": "山河行记",
+  "generationService": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "generationTool": "GenerateImage",
+  "assets": [
+    {
+      "name": "漓江烟雨",
+      "source": "realistic-shanhe-map-01.jpg",
+      "asset": "realistic-shanhe-map-01.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 353510,
+      "sha256": "6c80ae5816825fa5de1c85349a583be6dc04b2358222329a0e98700f0313c6e4",
+      "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Photorealistic cinematic travel photography of the Li River near Xingping Guilin China on a softly rainy spring dawn, iconic steep layered limestone karst peaks above calm jade green river, bamboo groves and lush riverside vegetation, low drifting white mist, an empty bamboo raft beside an old stone landing, wide eye level view from a spacious wet pale stone riverside path, delicate diffused silver daylight, muted celadon jade and charcoal palette, main river bend and peaks centered for mobile crop, coherent realistic scale, no people, no modern skyline, no fantasy structures, no text, no logo, no watermark. No painting, no illustration, no cartoon, no anime.",
+      "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=Photorealistic+live+action+cinema%2C+real+materials+and+natural+anatomy%2C+physically+realistic+light.+Photorealistic+cinematic+travel+photography+of+the+Li+River+near+Xingping+Guilin+China+on+a+softly+rainy+spring+dawn%2C+iconic+steep+layered+limestone+karst+peaks+above+calm+jade+green+river%2C+bamboo+groves+and+lush+riverside+vegetation%2C+low+drifting+white+mist%2C+an+empty+bamboo+raft+beside+an+old+stone+landing%2C+wide+eye+level+view+from+a+spacious+wet+pale+stone+riverside+path%2C+delicate+diffused+silver+daylight%2C+muted+celadon+jade+and+charcoal+palette%2C+main+river+bend+and+peaks+centered+for+mobile+crop%2C+coherent+realistic+scale%2C+no+people%2C+no+modern+skyline%2C+no+fantasy+structures%2C+no+text%2C+no+logo%2C+no+watermark.+No+painting%2C+no+illustration%2C+no+cartoon%2C+no+anime.&image_size=landscape_16_9"
+    },
+    {
+      "name": "黄山云海",
+      "source": "realistic-shanhe-map-02.jpg",
+      "asset": "realistic-shanhe-map-02.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 335030,
+      "sha256": "eddb91630c6752aff29436d7386a69397b8f9521ff45fb54650f08b9be7a3e8c",
+      "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Photorealistic cinematic landscape photography of Huangshan Yellow Mountain Anhui China at sunrise, distinctive weathered pale granite spires above a vast luminous white sea of clouds, elegant twisting Huangshan pine on the left ridge, layered distant peaks in warm mist, ancient granite hiking path and modest gray stone balustrade across the lower foreground, broad open scenic lookout, pale gold dawn light on pine and granite, cool blue gray clouds, realistic geology, eye level immersive view, main peaks and clouds centered for mobile crop, no people, no buildings, no floating islands, no text, no logo, no watermark. No painting, no illustration, no cartoon, no anime.",
+      "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=Photorealistic+live+action+cinema%2C+real+materials+and+natural+anatomy%2C+physically+realistic+light.+Photorealistic+cinematic+landscape+photography+of+Huangshan+Yellow+Mountain+Anhui+China+at+sunrise%2C+distinctive+weathered+pale+granite+spires+above+a+vast+luminous+white+sea+of+clouds%2C+elegant+twisting+Huangshan+pine+on+the+left+ridge%2C+layered+distant+peaks+in+warm+mist%2C+ancient+granite+hiking+path+and+modest+gray+stone+balustrade+across+the+lower+foreground%2C+broad+open+scenic+lookout%2C+pale+gold+dawn+light+on+pine+and+granite%2C+cool+blue+gray+clouds%2C+realistic+geology%2C+eye+level+immersive+view%2C+main+peaks+and+clouds+centered+for+mobile+crop%2C+no+people%2C+no+buildings%2C+no+floating+islands%2C+no+text%2C+no+logo%2C+no+watermark.+No+painting%2C+no+illustration%2C+no+cartoon%2C+no+anime.&image_size=landscape_16_9"
+    },
+    {
+      "name": "川藏越野",
+      "source": "realistic-shanhe-map-03.jpg",
+      "asset": "realistic-shanhe-map-03.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 484658,
+      "sha256": "cb26b4f97d37f1161f750e1433180a42b0803829308e5a2b194d295c619c6281",
+      "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Photorealistic cinematic expedition photography on the Sichuan Tibet plateau road in western China, realistic sand beige unbranded four wheel drive expedition SUV with roof luggage and off road tires parked on a broad safe gravel turnout, winding two lane asphalt mountain road toward huge snow capped mountains, tawny alpine meadow and pale rocks, distant Tibetan stone hamlet and blue valley river, clear cobalt sky and white clouds, clean high altitude afternoon sunlight, slate blue ivory ochre palette, wide eye level view from an uncluttered walkable gravel foreground, mountains and SUV readable in central mobile crop, no people, no traffic congestion, no text, no logos, no watermark. No painting, no illustration, no cartoon, no anime.",
+      "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=Photorealistic+live+action+cinema%2C+real+materials+and+natural+anatomy%2C+physically+realistic+light.+Photorealistic+cinematic+expedition+photography+on+the+Sichuan+Tibet+plateau+road+in+western+China%2C+realistic+sand+beige+unbranded+four+wheel+drive+expedition+SUV+with+roof+luggage+and+off+road+tires+parked+on+a+broad+safe+gravel+turnout%2C+winding+two+lane+asphalt+mountain+road+toward+huge+snow+capped+mountains%2C+tawny+alpine+meadow+and+pale+rocks%2C+distant+Tibetan+stone+hamlet+and+blue+valley+river%2C+clear+cobalt+sky+and+white+clouds%2C+clean+high+altitude+afternoon+sunlight%2C+slate+blue+ivory+ochre+palette%2C+wide+eye+level+view+from+an+uncluttered+walkable+gravel+foreground%2C+mountains+and+SUV+readable+in+central+mobile+crop%2C+no+people%2C+no+traffic+congestion%2C+no+text%2C+no+logos%2C+no+watermark.+No+painting%2C+no+illustration%2C+no+cartoon%2C+no+anime.&image_size=landscape_16_9"
+    },
+    {
+      "name": "顾行 · 透明全身",
+      "source": "realistic-npc-guxing.jpg",
+      "asset": "realistic-npc-guxing-map.webp",
+      "width": 496,
+      "height": 1600,
+      "bytes": 106748,
+      "sha256": "3c78ff7ee1fab316d39c8e1d47b07d69a0c3c9bd4a9be4ff679a076fd9dcf0b8",
+      "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Photorealistic adult Chinese male travel photographer and mountain journey guide Gu Xing, age 30, warm attentive face, short black hair, clean shaven, sand khaki outdoor jacket over a moss green shirt, charcoal hiking trousers and dark brown hiking boots, compact backpack and small black camera on chest strap, natural relaxed front facing pose, full body with complete head and soles, uniform chroma green background for transparent compositing, no scenery, no text, no logos, no watermark. No painting, no illustration, no cartoon, no anime.",
+      "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=Photorealistic+live+action+cinema%2C+real+materials+and+natural+anatomy%2C+physically+realistic+light.+Photorealistic+adult+Chinese+male+travel+photographer+and+mountain+journey+guide+Gu+Xing%2C+age+30%2C+warm+attentive+face%2C+short+black+hair%2C+clean+shaven%2C+sand+khaki+outdoor+jacket+over+a+moss+green+shirt%2C+charcoal+hiking+trousers+and+dark+brown+hiking+boots%2C+compact+backpack+and+small+black+camera+on+chest+strap%2C+natural+relaxed+front+facing+pose%2C+full+body+with+complete+head+and+soles%2C+uniform+chroma+green+background+for+transparent+compositing%2C+no+scenery%2C+no+text%2C+no+logos%2C+no+watermark.+No+painting%2C+no+illustration%2C+no+cartoon%2C+no+anime.&image_size=portrait_4_3"
+    },
+    {
+      "name": "顾行 · 半身头像",
+      "source": "realistic-npc-guxing.jpg",
+      "asset": "realistic-npc-guxing-portrait.webp",
+      "width": 584,
+      "height": 900,
+      "bytes": 71868,
+      "sha256": "05f76ac3d5cbdc2de8302d770d52d053f551a534df1429ad900ff6f8c6331cd3",
+      "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Photorealistic adult Chinese male travel photographer and mountain journey guide Gu Xing, age 30, warm attentive face, short black hair, clean shaven, sand khaki outdoor jacket over a moss green shirt, charcoal hiking trousers and dark brown hiking boots, compact backpack and small black camera on chest strap, natural relaxed front facing pose, full body with complete head and soles, uniform chroma green background for transparent compositing, no scenery, no text, no logos, no watermark. No painting, no illustration, no cartoon, no anime.",
+      "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=Photorealistic+live+action+cinema%2C+real+materials+and+natural+anatomy%2C+physically+realistic+light.+Photorealistic+adult+Chinese+male+travel+photographer+and+mountain+journey+guide+Gu+Xing%2C+age+30%2C+warm+attentive+face%2C+short+black+hair%2C+clean+shaven%2C+sand+khaki+outdoor+jacket+over+a+moss+green+shirt%2C+charcoal+hiking+trousers+and+dark+brown+hiking+boots%2C+compact+backpack+and+small+black+camera+on+chest+strap%2C+natural+relaxed+front+facing+pose%2C+full+body+with+complete+head+and+soles%2C+uniform+chroma+green+background+for+transparent+compositing%2C+no+scenery%2C+no+text%2C+no+logos%2C+no+watermark.+No+painting%2C+no+illustration%2C+no+cartoon%2C+no+anime.&image_size=portrait_4_3"
+    }
+  ],
+  "cover": "realistic-shanhe-map-01.webp",
+  "playerReferences": {
+    "female": "server/character-wild-female.jpg",
+    "male": "server/character-wild-male.jpg"
+  },
+  "notes": "Three new generated travel scenes. Cover reuses Lijiang. Map and face views derive from one chroma-key guide source. Player outfits reuse approved outdoor references."
+}

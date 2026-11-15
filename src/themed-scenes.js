@@ -63,7 +63,7 @@ export function themedScene(theme) {
     <g transform="translate(145 293)"><path d="m-84 46 90-87 53 32 56 54-76-9-11 39-37-17-23-26Z" fill="#c2d1d0" stroke="#7f9ba7" stroke-width="2"/><path d="m-16 9 28-35 33 19-29 23Z" fill="#1c435a"/><path d="m37 29 55 13-37 10m-87-1-37-10" stroke="#6d929f" stroke-width="4"/><path d="m0 65 19 5" stroke="#91eef1" stroke-width="4"/></g>
     <path d="M67 562h123m583 0h123" stroke="#8cd9db" stroke-width="4" stroke-opacity=".7"/>
   `);
-  if (theme === 'palace') return wrap(theme, '云顶天宫雪山古墓', `
+  if (theme === 'palace') return wrap(theme, '九重幽陵雪山古墓', `
     <defs><linearGradient id="tomb-depth" x2="0" y2="1"><stop stop-color="#1b2a2c"/><stop offset=".7" stop-color="#263b3b"/><stop offset="1" stop-color="#49483b"/></linearGradient><radialGradient id="tomb-lamp"><stop stop-color="#e2b46b" stop-opacity=".55"/><stop offset="1" stop-color="#e2b46b" stop-opacity="0"/></radialGradient></defs>
     <path d="M0 0h960v600H0Z" fill="url(#tomb-depth)"/>
     <path d="M0 0h230l-17 98 34 39-38 112H0Z" fill="#7895a0"/><path d="m0 108 82-41 54 53 79-54-15 109H0Z" fill="#c9d5d0" opacity=".8"/>
@@ -79,7 +79,7 @@ export function themedScene(theme) {
     <path d="M65 322q154 118 168 236" stroke="#b1a27c" stroke-width="3" stroke-dasharray="3 3"/>
     <path d="M42 510h62l-20 24H35Zm760-16h45l29 26h-51Z" fill="#717061"/>
   `);
-  return wrap('shanhai', '山海长安修仙', `
+  return wrap('shanhai', '云海仙途修仙', `
     <defs><linearGradient id="immortal-sky" x2="0" y2="1"><stop stop-color="#81bdb7"/><stop offset=".6" stop-color="#dfedda"/><stop offset="1" stop-color="#eacfb4"/></linearGradient><linearGradient id="immortal-rock" x2="0" y2="1"><stop stop-color="#5b9b82"/><stop offset="1" stop-color="#306b66"/></linearGradient></defs>
     <path d="M0 0h960v600H0Z" fill="url(#immortal-sky)"/>
     <circle cx="723" cy="92" r="42" fill="#fff3cc" opacity=".8"/>

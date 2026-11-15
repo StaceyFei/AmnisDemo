@@ -29,6 +29,7 @@
 .game-stage[data-player-theme="fantasy"] .follow-player { --player-cloth: #7d9c82; --player-cloth-light: #b6c4a2; --player-cloth-dark: #3c604b; --player-trim: #c9b387; }
 .game-stage[data-player-theme="art"] .follow-player { --player-cloth: #92b7a5; --player-cloth-light: #b8d0be; --player-cloth-dark: #638e86; --player-trim: #d9c3a3; }
 .game-stage[data-player-theme="extreme"] .follow-player { --player-cloth: #bc857b; --player-cloth-light: #d7b0a2; --player-cloth-dark: #557f93; --player-trim: #d9cba8; }
+.game-stage[data-scene-theme="shanhe-huangshan"] .follow-player { bottom: 50px; }
 .game-stage[data-player-theme="wild"] .game-scene-shade { background: linear-gradient(180deg, #374c3b88, transparent 33%), linear-gradient(0deg, #2a493e99, transparent 44%); }
 .game-stage[data-player-theme="wild"][data-scene-theme="mars"] .game-scene-shade { background: linear-gradient(180deg, #51251733, transparent 33%), linear-gradient(0deg, #58261d77, transparent 44%); }
 .game-stage[data-player-theme="wild"][data-scene-theme="mars"] .game-scene-image { object-position: 60% center; }

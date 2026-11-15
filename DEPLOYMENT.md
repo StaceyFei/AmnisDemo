@@ -1,4 +1,6 @@
-# DreamCraft 生产部署
+# Amnis 生产部署
+
+本地 Amnis 分支沿用 DreamCraft 的部署配置与现有服务地址。以下地址和仓库关联描述的是原有服务，尚未创建独立的 Amnis 云端部署。
 
 使用同一 GitHub 仓库部署 Vercel 前端和 Railway Node 后端。服务密钥只配置在 Railway，Vercel 只持有公开的后端地址。
 
