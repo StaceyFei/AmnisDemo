@@ -29,8 +29,7 @@
 .npc-face-header button:focus, .npc-face-header button:focus-visible { outline: none; }
 .npc-face-header button:hover, .npc-face-header button:focus-visible { color: #ffe4ae; }
 .npc-face-header .icon { width: 18px; height: 18px; }
-.npc-face-footer { position: relative; justify-self: center; width: min(900px, 100%); text-align: center; }
-.npc-dialogue-controls { min-width: 0; text-align: center; }
+.npc-face-footer { position: relative; justify-self: center; width: min(900px, 100%); text-align: center; padding-bottom: 56px; }
 .npc-subtitles { display: grid; gap: 11px; margin-bottom: 12px; text-align: left; text-shadow: 0 2px 8px #112824, 0 1px 3px #0008; }
 .npc-subtitle-line { display: grid; grid-template-columns: 100px 1fr; gap: 13px; align-items: baseline; }
 .npc-subtitle-line > span { font-size: 11px; letter-spacing: .5px; color: #edcd98; max-width: 100px; }
@@ -51,7 +50,7 @@
 .npc-media-enable[hidden] { display: none; }
 .npc-media-status { margin: 12px 0 0; font-size: 11px; letter-spacing: .5px; color: #eee9de; text-shadow: 0 2px 12px #152824; }
 .npc-model-note { display: block; margin-top: 8px; font-size: 9px; color: #e6e6d994; }
-.npc-finish-dialogue { display: inline-flex; align-items: center; justify-content: center; gap: 12px; margin-top: 17px; padding: 11px 20px; border-radius: 24px; background: #f5e9cb; color: #2c443a; font-size: 12px; opacity: 0; visibility: hidden; transform: translateY(6px); pointer-events: none; transition: background .2s, opacity .45s ease, transform .45s ease; }
+.npc-finish-dialogue { position: fixed; right: 42px; bottom: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 11px 20px; border-radius: 24px; background: #f5e9cb; color: #2c443a; font-size: 12px; opacity: 0; visibility: hidden; transform: translateY(6px); pointer-events: none; transition: background .2s, opacity .45s ease, transform .45s ease; }
 .npc-has-spoken .npc-finish-dialogue { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
 .npc-finish-dialogue:hover { background: #fff2d7; }
 .npc-finish-dialogue .icon { width: 15px; height: 15px; }
@@ -78,7 +77,6 @@
 .media-active .npc-audio-meter { display: flex; }
 .npc-audio-meter i { display: block; width: 3px; height: calc(3px + var(--voice-level, 0) * 22px); background: #e1cfaa; border-radius: 3px; }
 .npc-audio-meter i:nth-child(2n) { height: calc(3px + var(--voice-level, 0) * 14px); }
-.npc-dialogue-frame { display: grid; min-width: 0; min-height: 0; container-type: size; }
 .npc-dialogue-layout { display: grid; align-self: center; justify-self: center; gap: 16px; width: 100%; min-width: 0; }
 .npc-dialogue-stage { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto max-content max-content max-content; align-self: center; justify-self: center; align-items: stretch; column-gap: 28px; width: min(1120px, 100%, calc(max(120px, 100dvh - 500px) * 2.66667 + 28px)); }
 .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { grid-template-columns: minmax(0, 1fr); width: min(560px, calc(100% - 260px), calc(max(120px, 100dvh - 490px) * 1.33333)); margin-left: clamp(90px, 16vw, 250px); }
@@ -105,8 +103,7 @@
 .npc-player-entry { position: absolute; inset: 0; z-index: 2; display: block; padding: 0; background: none; pointer-events: auto; clip-path: ellipse(46% 48% at 50% 50%); }
 .npc-face-view .npc-player-entry:focus-visible { outline: none; }
 .npc-player-entry:disabled { cursor: wait; opacity: .7; }
-.npc-player-hint { display: inline-flex; align-items: center; justify-content: center; gap: 7px; max-width: 100%; margin-bottom: 6px; padding: 6px 0; border: 0; background: none; color: #f6efdcbd; font-size: 11px; line-height: 1.6; letter-spacing: .3px; text-shadow: 0 2px 8px #102524; transition: color .2s; }
-.npc-player-hint .icon { flex: 0 0 14px; width: 14px; height: 14px; }
+.npc-player-hint { position: absolute; z-index: 3; left: calc(26vw + 20px); bottom: 28%; width: max-content; max-width: 200px; padding: 6px 0; border: 0; background: none; color: #f6efdcbd; font-size: 11px; line-height: 1.6; letter-spacing: .3px; text-align: left; text-shadow: 0 2px 8px #102524; pointer-events: auto; transition: color .2s; }
 .npc-player-hint:hover { color: #fff4d9; }
 .npc-player-hint:disabled { opacity: .45; cursor: wait; }
 .player-view-expanded .npc-player-entry,
@@ -132,16 +129,10 @@
 .npc-eyes { transform-box: fill-box; transform-origin: center; animation: npc-blink 7s infinite; }
 @keyframes npc-blink { 0%, 44%, 47%, 100% { transform: scaleY(1); } 45.5% { transform: scaleY(.08); } }
 @keyframes npc-face-arrive { from { opacity: 0; } to { opacity: 1; } }
-@media (min-width: 800px) and (min-height: 541px) {
-  .npc-face-footer { display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: center; gap: clamp(24px, 4vw, 64px); width: min(1400px, 100%); }
-  .npc-subtitles { margin-bottom: 0; }
-  .npc-subtitle-line { grid-template-columns: 64px minmax(0, 1fr); }
-}
-@media (min-width: 800px) and (min-height: 541px) {
-  .npc-face-view { grid-template-rows: auto minmax(0, 1fr) auto; gap: 24px; }
-  /* The frame excludes the actual footer, including wrapped captions and voiceprint status. */
-  .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto max-content max-content max-content; column-gap: 22px; row-gap: 0; width: min(1400px, 100%, calc(max(0px, 100cqh - 96px) * 2.52381 + 324px)); }
-  .npc-face-view:not(.player-view-expanded) .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); width: min(920px, 100%, calc(max(0px, 100cqh - 64px) * 1.33333 + 302px)); }
+@media (min-width: 1000px) and (min-height: 541px) {
+  .npc-face-view { grid-template-rows: auto minmax(max-content, 1fr) auto; gap: 24px; }
+  .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto max-content max-content max-content; column-gap: 22px; row-gap: 0; width: min(1400px, 100%, calc(max(160px, 100dvh - 380px) * 2.52381 + 324px)); }
+  .npc-face-view:not(.player-view-expanded) .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); width: min(920px, 100%, calc(max(160px, 100dvh - 380px) * 1.33333 + 302px)); }
   .npc-context { grid-column: 1; grid-row: 1; width: 100%; min-height: 0; align-self: stretch; }
   .npc-profile[open] { width: 100%; }
   .npc-profile[open] { display: grid; grid-template-rows: max-content minmax(0, 1fr); height: 100%; }
@@ -155,10 +146,10 @@
   .npc-presence { left: calc(var(--npc-x, 60%) + 15%); width: 103px; height: 265px; bottom: calc(36% + var(--npc-depth, 10%)); }
   .game-stage[data-art-style="realistic"][data-world-id="baker"] .npc-presence { bottom: calc(28% + var(--npc-depth, 10%)); }
   .npc-name { font-size: 13px; }
-  .npc-face-view { padding: 21px 17px max(21px, env(safe-area-inset-bottom)); gap: 14px; grid-template-rows: max-content minmax(0, 1fr) max-content; }
+  .npc-face-view { padding: 21px 17px max(21px, env(safe-area-inset-bottom)); gap: 14px; grid-template-rows: max-content minmax(max-content, 1fr) max-content; }
   .npc-face-header { gap: 15px; }
   .npc-face-header button { font-size: 11px; white-space: nowrap; }
-  .npc-face-footer { width: 100%; }
+  .npc-face-footer { width: 100%; padding-bottom: 0; }
   .npc-context { width: min(310px, 100%); min-height: min-content; }
   .npc-profile { position: relative; width: 160px; }
   .npc-profile[open] { width: 100%; }
@@ -166,8 +157,8 @@
   .npc-dialogue-stage { column-gap: 12px; width: 100%; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { width: min(calc(100% - 48px), calc(max(120px, 100dvh - 490px) * 1.33333)); margin-left: 48px; }
   .npc-face-view:not(.player-view-expanded) .npc-player-preview { width: 72vw; height: 60dvh; left: -36vw; bottom: 22dvh; }
-  .npc-player-hint { font-size: 10px; }
-  .npc-finish-dialogue { font-size: 11px; margin-top: 13px; padding: 10px 16px; }
+  .npc-player-hint { left: calc(36vw + 17px); bottom: 32%; max-width: 140px; font-size: 10px; }
+  .npc-finish-dialogue { position: static; font-size: 11px; margin-top: 13px; padding: 10px 16px; }
   .npc-player-surface, .npc-character-surface { border-radius: 10px; }
   .npc-player-name { font-size: 12px; margin-top: 10px; }
   .npc-player-preview .studio-output-status, .npc-character-role { font-size: 8px; }
@@ -182,43 +173,28 @@
   .npc-profile summary { padding: 12px 14px; font-size: 10px; }
   .npc-profile-body { max-height: min(32dvh, 240px); }
 }
-@media (max-width: 799px) and (min-height: 541px) {
-  .npc-profile-body { max-height: min(32dvh, max(0px, 50cqh - 60px)); }
-  .npc-dialogue-stage { width: min(100%, calc(max(0px, 50cqh - 100px) * 2.66667 + 28px)); }
-  .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { width: min(calc(100% - 48px), calc(max(0px, 50cqh - 64px) * 1.33333)); }
-}
-@media (max-width: 799px) and (min-height: 541px) and (max-height: 760px) {
-  .npc-subtitle-line > p { max-height: 54px; }
-  .player-subtitle > p { max-height: 20px; }
-  .npc-player-hint { margin-bottom: 3px; padding: 3px 0; }
-  .npc-model-note { display: none; }
-  .npc-finish-dialogue { margin-top: 9px; }
-}
 @media (max-height: 540px) and (min-width: 560px) {
-  .npc-face-view { padding: 14px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); grid-template-rows: max-content minmax(0, 1fr) max-content; align-content: start; gap: 16px 24px; }
-  .npc-dialogue-frame { display: contents; container-type: normal; }
+  .npc-face-view { padding: 14px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); grid-template-rows: max-content max-content max-content; align-content: start; gap: 16px 24px; }
   .npc-dialogue-layout { display: contents; }
   .npc-face-header { grid-column: 1 / -1; grid-row: 1; align-items: center; min-height: 40px; }
-  .npc-context { grid-column: 2; grid-row: 2; width: 100%; min-height: 0; align-self: stretch; }
+  .npc-context { grid-column: 2; grid-row: 2; width: 100%; }
   .npc-profile { position: relative; width: 160px; }
-  .npc-profile[open] { width: 100%; height: 100%; display: grid; grid-template-rows: max-content minmax(0, 1fr); }
-  .npc-profile[open]::details-content { display: contents; }
-  .npc-profile-body { max-height: none; min-height: 0; contain: size; }
+  .npc-profile[open] { width: 100%; }
   .npc-dialogue-stage { grid-column: 1; grid-row: 2 / 4; align-self: start; width: min(100%, calc(max(80px, 100dvh - 172px) * 2.66667 + 12px)); column-gap: 12px; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { width: min(calc(100% - 54px), calc(max(80px, 100dvh - 178px) * 1.33333)); margin-left: 54px; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { grid-template-columns: minmax(0, 1fr); }
   .npc-face-view:not(.player-view-expanded) .npc-player-preview { width: 48vw; height: 90dvh; left: -24vw; bottom: 0; }
-  .npc-player-hint { margin-bottom: 3px; padding: 3px 0; font-size: 10px; }
-  .npc-face-footer { grid-column: 2; grid-row: 3; align-self: start; min-width: 0; }
+  .npc-player-hint { left: calc(24vw + 18px); bottom: 28%; max-width: 140px; font-size: 10px; }
+  .npc-face-footer { grid-column: 2; grid-row: 3; align-self: start; min-width: 0; padding-bottom: 0; }
   .npc-player-name { font-size: 11px; margin-top: 8px; }
   .npc-subtitle-line { grid-template-columns: 1fr; gap: 2px; }
-  .npc-subtitle-line > p { font-size: 12px; line-height: 1.6; max-height: 40px; }
-  .player-subtitle > p { max-height: 20px; font-size: 10px; }
+  .npc-subtitle-line > p { font-size: 12px; line-height: 1.6; max-height: 64px; }
+  .player-subtitle > p { max-height: 34px; font-size: 10px; }
   .npc-subtitles { gap: 7px; margin-bottom: 6px; }
   .npc-audio-meter { height: 20px; }
   .npc-media-status { font-size: 10px; margin-top: 5px; }
   .npc-model-note { display: none; }
-  .npc-finish-dialogue { margin-top: 9px; padding: 8px 13px; font-size: 10px; gap: 7px; }
+  .npc-finish-dialogue { position: static; margin-top: 9px; padding: 8px 13px; font-size: 10px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .npc-face-view, .npc-eyes { animation: none; }

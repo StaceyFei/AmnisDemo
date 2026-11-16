@@ -2,6 +2,8 @@ import { jurassicScene } from './jurassic-scene.js';
 import { fairytaleScene } from './fairytale-scene.js';
 import { underwaterScene } from './underwater-scene.js';
 import { racingScene } from './racing-scene.js';
+import { themedScene } from './themed-scenes.js';
+import { additionalScene } from './additional-scenes.js';
 import { raphaelSchoolOfAthensSource } from './config/artwork-sources.js';
 const wrap = (theme, scene, name, art) => `<div class="drawn-world world-${theme} illustrated-theme" data-illustrated-scene="${scene}" aria-label="${name}原创场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${art}</svg></div>`;
 const sky = (id, top, bottom) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><path d="M0 0h960v600H0Z" fill="url(#${id})"/>`;
@@ -14,11 +16,16 @@ export function expansionScene(theme, scene = 0) {
   if (theme === 'fairytale') return fairytaleScene(scene);
   if (theme === 'extreme' && scene === 1) return racingScene();
   if (theme === 'wild') {
-    if (scene === 0) return jurassicScene(1, { theme, index: 0, name: '史前世界' });
-    if (scene === 1) return wrap(theme, scene, '火星孤旅', `${sky('mars-sky', '#d8a385', '#ecd3b1')}<path d="M0 290 100 260 230 295 360 245 520 280 720 235 960 275V600H0Z" fill="#a5654c"/><path d="M0 355 200 320 410 365 630 305 960 350V600H0Z" fill="#bb7654"/><path d="M0 440Q430 330 960 410V600H0Z" fill="#d0956a"/><rect x="563" y="324" width="134" height="94" rx="32" fill="#ddd6c6"/><rect x="578" y="352" width="27" height="53" rx="12" fill="#776251"/><path d="M630 324v-58" stroke="#706554" stroke-width="3"/><path d="M540 366h-58v35h58m166-35h58v35h-58" fill="#4b5154" stroke="#c8b7a1" stroke-width="3"/><path d="M731 423h83l15 30h-111Z" fill="#b7ae9b"/><circle cx="735" cy="460" r="14" fill="#4f433a"/><circle cx="800" cy="460" r="14" fill="#4f433a"/><path d="M790 480Q600 445 475 600m-28 0q141-168 321-109" stroke="#ad6a49" stroke-width="5"/>`);
+    if (scene === 0) return jurassicScene(1, { theme, index: 0, name: '侏罗纪世界' });
+    if (scene === 1) return wrap(theme, scene, '冰河冒险', `${sky('ice-age-sky', '#98bdcb', '#eff1df')}<path d="m0 350 155-237 160 198 230-241 190 231 130-160 95 169v290H0Z" fill="#b7d3dd"/><path d="m88 210 67-97 94 116-90-30Z" fill="#f4f4e8"/><path d="M0 398q235-57 475-15t485-6v223H0Z" fill="#e4eee8"/><path d="M70 444q370-41 820 20l-70 81H124Z" fill="#8fbdc6"/>${[360, 625].map((x, i) => `<g transform="translate(${x} ${392 + i * 34}) scale(${i ? .7 : 1})"><ellipse rx="75" ry="49" fill="#6b584a"/><path d="M-49 26v65m77-69v69" stroke="#6b584a" stroke-width="23"/><ellipse cx="65" cy="-6" rx="33" ry="40" fill="#75604f"/><path d="M82 14q27 63 3 84" stroke="#75604f" stroke-width="19"/><path d="M78 21q62 43 59-11" stroke="#f0e6cb" stroke-width="7"/><ellipse cx="70" cy="-18" rx="22" ry="28" fill="#594b40"/><circle cx="83" cy="-17" r="3" fill="#292e2a"/></g>`).join('')}`);
     return underwaterScene();
   }
-  if (theme === 'fantasy') return wrap(theme, scene, ['白石王城', '精灵森林', '龙眠山谷'][scene], `
+  if (theme === 'space') {
+    if (scene === 0) return additionalScene('space', 2);
+    if (scene === 2) return themedScene('space');
+    return wrap(theme, scene, '火星荒原', `${sky('mars-sky', '#d8a385', '#ecd3b1')}<path d="M0 290 100 260 230 295 360 245 520 280 720 235 960 275V600H0Z" fill="#a5654c"/><path d="M0 355 200 320 410 365 630 305 960 350V600H0Z" fill="#bb7654"/><path d="M0 440Q430 330 960 410V600H0Z" fill="#d0956a"/><rect x="563" y="324" width="134" height="94" rx="32" fill="#ddd6c6"/><rect x="578" y="352" width="27" height="53" rx="12" fill="#776251"/><path d="M630 324v-58" stroke="#706554" stroke-width="3"/><path d="M540 366h-58v35h58m166-35h58v35h-58" fill="#4b5154" stroke="#c8b7a1" stroke-width="3"/><path d="M731 423h83l15 30h-111Z" fill="#b7ae9b"/><circle cx="735" cy="460" r="14" fill="#4f433a"/><circle cx="800" cy="460" r="14" fill="#4f433a"/><path d="M790 480Q600 445 475 600m-28 0q141-168 321-109" stroke="#ad6a49" stroke-width="5"/>`);
+  }
+  if (theme === 'fantasy') return wrap(theme, scene, ['白石王城', '精灵森林', '龙栖谷地'][scene], `
     ${sky('fantasy-sky', scene === 1 ? '#3b7066' : '#a0afa6', scene === 1 ? '#9eb698' : '#e1be94')}
     <path d="m0 330 116-178 170 140 145-174 106 207 168-209 145 179 110-117v422H0Z" fill="#6c8f7d"/>
     <path d="M0 442q143-108 263-46t206-20 242 4 249-10v230H0Z" fill="#608b6c"/>
@@ -65,7 +72,7 @@ export function expansionScene(theme, scene = 0) {
       ${geometric?'':`<g stroke="${lilies?'#d8ceba':'#8faebc'}" stroke-width="3" stroke-opacity=".35" stroke-linecap="round">${Array.from({length:68},(_,i)=>`<path d="m${(i*151+21)%960} ${(i*67+15)%600} 18-5"/>`).join('')}</g>`}
     `);
   }
-  return wrap('extreme', scene, ['雪山滑雪场', '极速赛车场', '峡谷滑翔谷'][scene], `
+  return wrap('extreme', scene, ['雪域速降', '浮空竞速', '海岸追风'][scene], `
     ${sky('sports-sky', '#619bb5', '#d6e7de')}
     <path d="M0 215q161-50 255-10t263-20 250 2 192-7" stroke="#e3eee8" stroke-width="28" stroke-opacity=".7"/>
       <path d="m0 407 144-197 136 143 166-224 169 226 123-152 222 214v183H0Z" fill="#a6bec1"/>

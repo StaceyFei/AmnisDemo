@@ -23,6 +23,9 @@ export async function saveCustomWorld(world, owner) {
 }
 export async function loadCustomWorlds(owner) {
   const values = await transact('readonly', store => store.index('owner').getAll(owner));
+  // Older worlds have no creation timestamp; keep their original creation numbers.
+  values.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0)
+    || (Number(a.number) || 0) - (Number(b.number) || 0));
   return values.map(world => ({ ...world, references: (world.references || []).map(ref => ({ ...ref, url: URL.createObjectURL(ref.file) })) }));
 }
 export async function removeCustomWorld(id) {

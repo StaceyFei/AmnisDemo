@@ -1,12 +1,12 @@
 import { worldConfig } from './worlds.js';
-import { npcConfig, museumNpcs, shanheNpcs, customNpc, storyFor } from './npcs.js';
+import { npcConfig, museumNpcs, shanheNpcs, lostEraNpcs, spaceNpcs, customNpc, storyFor } from './npcs.js';
 import { generatedWorldName } from './world-name.js';
 
 export { npcStory } from './npcs.js';
 export { presetsFor } from './player-presets.js';
 
 export const defaultWorldId = 'qing';
-export const lobbyOrder = ['qing', 'shanhai', 'fantasy', 'palace', 'apocalypse', 'extreme', 'wild', 'shanhe', 'art', 'fairytale', 'baker'];
+export const lobbyOrder = ['shanhai', 'fantasy', 'qing', 'palace', 'apocalypse', 'extreme', 'wild', 'space', 'shanhe', 'art', 'fairytale', 'baker'];
 
 export const imageURL = (prompt, size = 'landscape_16_9') =>
   `https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
@@ -35,8 +35,7 @@ export function npcAtScene(world, scene = 0) {
 // Return a fresh runtime collection: deleting/creating worlds never mutates config.
 export function createWorlds() {
   return worldConfig.map(config => {
-    const sceneNpcs = config.id === 'wild'
-      ? [{ ...npcConfig.jurassic, avatarTheme: 'jurassic' }, { ...npcConfig.space, avatarTheme: 'space' }, { ...npcConfig.wild, avatarTheme: 'diving' }]
+    const sceneNpcs = config.id === 'wild' ? lostEraNpcs : config.id === 'space' ? spaceNpcs
       : config.id === 'museum' ? museumNpcs : config.id === 'shanhe' ? shanheNpcs : undefined;
     const character = sceneNpcs?.[0] || npcConfig[config.id];
     if (!character) throw new Error(`世界 ${config.id} 缺少 NPC 配置`);
@@ -68,7 +67,7 @@ export function createCustomWorld({ name, setting, number, references = [], play
     ...structuredClone(template), preset: false, theme: 'custom', playerCharacter,
     defaultCamera: camera, sceneCameraModes: undefined,
     sceneReplaySources: undefined,
-    id: `custom-${crypto.randomUUID()}`, title, number: String(number).padStart(2, '0'),
+    id: `custom-${crypto.randomUUID()}`, createdAt: Date.now(), title, number: String(number).padStart(2, '0'),
     short: '我的世界', tag: '自创世界', english: 'A WORLD OF YOUR OWN', setting,
     line: escapeHTML(setting.slice(0, 100)), description: escapeHTML(setting),
     vignette: escapeHTML(setting.slice(0, 36)), prompt, references, otherScenePrompts: undefined,

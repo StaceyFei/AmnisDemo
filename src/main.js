@@ -85,7 +85,7 @@ const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" f
 const worlds = createWorlds();
 function drawnScene(w, portrait = false, sceneIndex = 0) {
   if (w.theme === 'museum' && !portrait) return museumScene(Math.max(0, sceneIndex));
-  if (['wild', 'fantasy', 'fairytale', 'jurassic', 'art', 'extreme'].includes(w.theme) && !portrait) return expansionScene(w.theme, sceneIndex);
+  if (['wild', 'space', 'fantasy', 'fairytale', 'jurassic', 'art', 'extreme'].includes(w.theme) && !portrait) return expansionScene(w.theme, sceneIndex);
   if (w.preset && sceneIndex > 0 && !portrait) return additionalScene(w.theme, sceneIndex);
   if (['palace', 'shanhai', 'space'].includes(w.theme) && !portrait) return themedScene(w.theme);
   if (w.theme === 'apocalypse' && !portrait) return apocalypseScene();
@@ -170,7 +170,7 @@ const playerBackView = () => selected.playerCharacter && !selected.playerCharact
 const currentNpc = () => npcAtScene(selected, scene);
 const conversationWorld = () => {
   const story = npcStory(selected, scene), character = currentNpc();
-  return { id: selected.id, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
+  return { id: selected.id, scene, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
     backgroundSource: npcBackgroundSource(sceneImage()),
     context: `${selected.title}；当前位置：${selected.spots[scene]}。${story.background}。${story.traits}。委托：${story.task}。目标：${story.objective}。当前委托状态：${questState}` };
 };
@@ -273,7 +273,7 @@ function updateExplorationUI() {
         <h2 id="map-entry-heading">${state.phase === 'expired' ? '这段梦境，暂告一段落' : state.phase === 'failed' ? '梦境还未准备好' : escapeHTML(selected.spots[scene])}</h2>
         <p id="map-entry-message" role="status">${escapeHTML(state.message)}</p>
         ${state.phase === 'expired' ? `<p id="map-entry-memory-hint" class="map-entry-memory-hint">${icon('fragments', 'dream-fragment-icon')}<span>稍后可以在「梦境碎片」里<br/>查看你的冒险经历。</span></p>` : ''}
-        ${waiting ? '<button class="map-entry-back" data-action="world-home">返回世界首页</button>' : `<div class="map-entry-actions">${state.phase === 'expired' && next ? `<button class="map-entry-primary" data-exploration-next>前往${escapeHTML(selected.spots[scene + 1])}${icon('arrow')}</button>` : `<button class="map-entry-primary" data-exploration-retry>${state.phase === 'failed' ? '重新进入' : '再次探索'}${icon('arrow')}</button>`}${state.phase === 'expired' && next ? '<button class="map-entry-back" data-exploration-retry>再次探索当前地图</button>' : ''}<button class="map-entry-back" data-action="world-home">返回世界首页</button></div>`}
+        ${waiting ? '<button class="map-entry-back" data-action="world-home">返回世界首页</button>' : `<div class="map-entry-actions">${state.phase === 'expired' && next ? `<button class="map-entry-primary" data-exploration-next>前往${escapeHTML(selected.spots[scene + 1])}${icon('arrow')}</button>` : `<button class="map-entry-primary" data-exploration-retry>${state.phase === 'failed' ? '重新进入' : '再次探索'}${icon('arrow')}</button>`}${state.phase === 'expired' && next ? '<button class="map-entry-back" data-exploration-retry>再次探索当前地图</button>' : ''}<button class="map-entry-back" data-page="worlds">返回首页</button></div>`}
         </div></section>` : '';
       const entry = root.querySelector('.map-entry-layer');
       if (entry) entry.dataset.mapKey = state.key;
@@ -346,7 +346,7 @@ function enterWorld(id) {
   immersive = false;
   dialog = null;
   overlayPanel = null;
-  const choice = world.playerCharacter?.gender || playerChoices.get(id) || (id === 'wild' ? playerChoices.get('jurassic') || playerChoices.get('space') : undefined);
+  const choice = world.playerCharacter?.gender || playerChoices.get(id) || (id === 'wild' ? playerChoices.get('jurassic') : undefined);
   if (choice && !playerChoices.get(id)) playerChoices.set(id, choice);
   characterDraft = null;
   activeWorldId = id;
@@ -411,30 +411,38 @@ function navigate(nextPage) {
   window.scrollTo(0, 0);
 }
 
-function worldCard(w) {
+function worldCard(w, cardNumber) {
   const played = !!w.playerCharacter || !!playerChoices.get(w.id);
+  const emblem = { qing: 'sun', shanhai: 'spark', fantasy: 'globe', palace: 'compass', apocalypse: 'pin', extreme: 'sprint', wild: 'globe', space: 'spark', shanhe: 'mountain', art: 'book', fairytale: 'wand', baker: 'compass' }[w.id] || 'spark';
+  const index = `<b>${escapeHTML(cardNumber)}</b>${icon(emblem)}`;
   return `<article class="portal-card ${w.id===defaultWorldId?'default-portal':''}" data-world-card="${w.id}">
     <img class="portal-image" src="${w.coverImage || w.image}" alt="${escapeHTML(w.title)}的世界风景"/>
-    <div class="portal-shade"></div><div class="portal-top"><span>${w.tag}${w.id===defaultWorldId?' / 默认世界':''}</span><div class="portal-tools"><button class="portal-rename" data-rename-world="${w.id}" aria-label="重命名世界：${escapeHTML(w.title)}" title="重命名世界">${icon('edit')}</button><button class="portal-delete" data-delete-world="${w.id}" aria-label="删除世界：${escapeHTML(w.title)}" title="删除世界">${icon('trash')}</button><button class="portal-save ${saved.includes(w.id)?'is-saved':''}" data-save-world="${w.id}" aria-label="${saved.includes(w.id)?'取消收藏':'收藏'}${escapeHTML(w.title)}" aria-pressed="${saved.includes(w.id)}">${icon('heart')}</button></div></div>
-    <div class="portal-copy"><span class="portal-number">${w.number} / ${w.short}</span><h2>${escapeHTML(w.title)}</h2><p>${w.vignette}</p><button class="portal-enter" data-enter-world="${w.id}" aria-label="${played?'继续旅程':'进入世界'}：${escapeHTML(w.title)}"><span>${played?'继续旅程':'进入世界'}</span><span class="portal-enter-arrow">${icon('arrow')}</span></button></div>
+    <div class="portal-shade"></div><span class="portal-index portal-index-top" aria-hidden="true">${index}</span><span class="portal-index portal-index-bottom" aria-hidden="true">${index}</span>
+    <div class="portal-top"><div class="portal-tools"><button class="portal-rename" data-rename-world="${w.id}" aria-label="重命名世界：${escapeHTML(w.title)}" title="重命名世界">${icon('edit')}</button><button class="portal-delete" data-delete-world="${w.id}" aria-label="删除世界：${escapeHTML(w.title)}" title="删除世界">${icon('trash')}</button><button class="portal-save ${saved.includes(w.id)?'is-saved':''}" data-save-world="${w.id}" aria-label="${saved.includes(w.id)?'取消收藏':'收藏'}${escapeHTML(w.title)}" aria-pressed="${saved.includes(w.id)}">${icon('heart')}</button></div></div>
+    <div class="portal-copy"><span class="portal-number">${escapeHTML(w.tag)}</span><h2>${escapeHTML(w.title)}</h2><p>${escapeHTML(w.spots.join(' · '))}</p><button class="portal-enter" data-enter-world="${w.id}" aria-label="${played?'继续旅程':'进入世界'}：${escapeHTML(w.title)}"><span>${played?'继续旅程':'进入世界'}</span><span class="portal-enter-arrow">${icon('arrow')}</span></button></div>
   </article>`;
 }
 
 function worldHome() {
-  const customRank = lobbyOrder.indexOf('art');
   const rank = w => {
     const index = lobbyOrder.indexOf(w.id);
-    return index < 0 ? customRank : index + (index >= customRank ? 1 : 0);
+    return index < 0 ? lobbyOrder.length : index;
   };
   const ordered = [...worlds].sort((a, b) => rank(a) - rank(b));
+  const cardNumbers = new Map(ordered.map((world, index) => [world.id, String(index + 1).padStart(2, '0')]));
   const list = activeTab === 'favorites' ? ordered.filter(w => saved.includes(w.id)) : ordered;
-  return `<main class="world-lobby" ${dialog || overlayPanel?'inert':''}>
-    <div class="lobby-backdrop" aria-hidden="true"></div>
+  return `<main class="world-lobby" aria-label="梦世界收藏册" ${dialog || overlayPanel?'inert':''}>
+    <div class="lobby-backdrop" aria-hidden="true">
+      <svg class="lobby-starlight" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g class="lobby-star-trails"><path d="M-80 660C100 500 130 325 70 180S135-45 350-60"/><path d="M1440-60C1320 80 1550 245 1640 440"/><path d="M1290 1080C1500 955 1420 800 1680 665"/></g>
+        <g class="lobby-star-dust"><circle cx="59" cy="283" r="1.3"/><circle cx="92" cy="341" r="1"/><circle cx="81" cy="410" r="1.7"/><circle cx="49" cy="470" r=".8"/><circle cx="37" cy="552" r="1.4"/><circle cx="120" cy="217" r="1"/><circle cx="179" cy="115" r="1.3"/><circle cx="334" cy="55" r=".9"/><circle cx="640" cy="45" r="1"/><circle cx="905" cy="74" r="1.3"/><circle cx="1190" cy="42" r=".8"/><circle cx="1385" cy="75" r="1.2"/><circle cx="1501" cy="186" r="1.5"/><circle cx="1463" cy="237" r="1"/><circle cx="1541" cy="338" r="1.3"/><circle cx="1521" cy="579" r="1"/><circle cx="1561" cy="711" r="1.6"/><circle cx="1483" cy="806" r="1"/><circle cx="1512" cy="898" r="1.4"/><circle cx="1389" cy="951" r="1.2"/><circle cx="1141" cy="935" r=".8"/><circle cx="405" cy="931" r="1.1"/><circle cx="169" cy="875" r="1"/><circle cx="59" cy="741" r="1.5"/></g>
+        <g class="lobby-stars"><path d="m101 162 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/><path d="m45 615 2 9 9 2-9 2-2 9-2-9-9-2 9-2Z"/><path d="m1490 106 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><path d="m1550 469 1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5Z"/><path d="m1475 870 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><path d="m270 958 1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z"/></g>
+      </svg>
+    </div>
     <header class="lobby-header"><div class="game-brand"><span aria-hidden="true">${brandMark}</span><div>Am<span>nis</span><small>实时多模态平台</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
-    <section class="lobby-content"><div class="lobby-heading"><div><p>WORLD SELECT</p><h1>选择你的世界</h1></div><div class="lobby-filters" role="tablist" aria-label="世界筛选"><button role="tab" aria-selected="${activeTab==='all'}" class="${activeTab==='all'?'active':''}" data-tab="all">全部世界 <span>${worlds.length}</span></button><button role="tab" aria-selected="${activeTab==='favorites'}" class="${activeTab==='favorites'?'active':''}" data-tab="favorites">${icon('heart')}收藏 <span>${saved.length}</span></button></div></div>
-    <div class="portal-track">${list.length?list.map(worldCard).join(''):`<div class="lobby-empty">${icon(activeTab==='favorites'?'heart':'globe')}${activeTab==='favorites'?'还没有收藏的世界。':'还没有世界，创建一个属于你的梦世界吧。'}</div>`}</div>
+    <section class="lobby-content" aria-label="世界浏览"><div class="lobby-heading"><div class="lobby-filters" role="tablist" aria-label="世界筛选"><button role="tab" aria-selected="${activeTab==='all'}" class="${activeTab==='all'?'active':''}" data-tab="all">全部世界 <span>${worlds.length}</span></button><button role="tab" aria-selected="${activeTab==='favorites'}" class="${activeTab==='favorites'?'active':''}" data-tab="favorites">${icon('heart')}收藏 <span>${saved.length}</span></button></div><button class="lobby-create portal-enter" data-action="create">${icon('plus')}<span>创建世界</span><span class="portal-enter-arrow">${icon('arrow')}</span></button></div>
+    <div class="portal-track">${list.length?list.map(world => worldCard(world, cardNumbers.get(world.id))).join(''):`<div class="lobby-empty">${icon(activeTab==='favorites'?'heart':'globe')}${activeTab==='favorites'?'还没有收藏的世界。':'还没有世界，创建一个属于你的梦世界吧。'}</div>`}</div>
     <div class="lobby-bottom"><span>选择一个世界，开启或继续你的旅程</span>${list.length>4?`<div><button class="game-icon-button" data-action="portal-prev" aria-label="查看前面的世界">${icon('back')}</button><button class="game-icon-button" data-action="portal-next" aria-label="查看后面的世界">${icon('arrow')}</button></div>`:'<span>✧</span>'}</div>
-    <section class="lobby-create-section" aria-labelledby="create-world-heading"><div><h2 id="create-world-heading">创建你的世界</h2><p>一句话，开启属于你的新旅程。</p></div><button class="lobby-create portal-enter" data-action="create">${icon('plus')}<span>创建世界</span><span class="portal-enter-arrow">${icon('arrow')}</span></button></section>
     </section>
     <div class="lobby-utility"><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button><span>概念体验 · 世界模型待接入</span></div>
     <footer class="lobby-powered"><span>POWERED BY AMNIS</span><small>世界模型的实时传输与渲染，由 火山引擎 Amnis 实时多模态平台支持</small></footer>
@@ -747,7 +755,6 @@ function showDialog(type) {
       <div class="npc-face-scene"><img src="${escapeHTML(npcBackgroundSource(sceneImage()))}" alt=""/><div class="npc-face-shade"></div></div>
       <div class="npc-avatar-source" aria-hidden="true"></div>
       <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button></header>
-      <div class="npc-dialogue-frame">
       <div class="npc-dialogue-layout">
       <aside class="npc-context">
         <details class="npc-profile" open><summary>${icon('book')}<span>人物与委托</span>${icon('chevron')}</summary><div class="npc-profile-body"><p class="npc-background">${escapeHTML(story.background)}</p><small class="npc-traits">${escapeHTML(story.traits)}</small><div class="npc-quest" aria-live="polite">${npcQuestCard()}</div></div></details>
@@ -768,7 +775,8 @@ function showDialog(type) {
           <div class="studio-editing-video" aria-label="你的实时重绘画面"></div>
           <div class="studio-editing-placeholder">${playerReferenceSource() ? `<img class="character-design-image" src="${playerReferenceSource()}" alt="${escapeHTML(playerCharacter.name)}设计图" loading="lazy" decoding="async"/><span class="character-design-status">加载设计图…</span>` : '<span class="character-design-status">专属形象尚未生成</span>'}</div>
           ${selected.playerCharacter ? '' : `<div class="npc-player-back" aria-hidden="true">${playerHeadBack(selected.theme, gender)}</div>`}
-          <button class="npc-player-entry" data-action="enable-npc-player-media" disabled aria-label="开启我的实时形象，展开双人画面" aria-describedby="npc-player-hint"></button>
+          <button class="npc-player-entry" data-action="enable-npc-player-media" disabled aria-label="开启我的实时形象，展开双人画面" aria-describedby="npc-player-hint" title="点击可实时展示玩家形象"></button>
+          <button id="npc-player-hint" class="npc-player-hint" data-action="enable-npc-player-media" disabled>点击可实时展示玩家形象</button>
           <button class="npc-player-stop" data-action="stop-npc-player-media" aria-label="关闭摄像头与实时形象" title="关闭摄像头">${icon('close')}</button>
         </div>
         <p class="npc-player-name">你 · ${escapeHTML(playerCharacter.name)}</p>
@@ -779,14 +787,10 @@ function showDialog(type) {
       </aside>
       </div>
       </div>
-      </div>
       <footer class="npc-face-footer">
         <div class="npc-subtitles" aria-label="对话字幕"><div class="npc-subtitle-line npc-subtitle"><span>${escapeHTML(character.npc)}</span><p data-caption="npc">${escapeHTML(character.greeting)}</p></div><div class="npc-subtitle-line player-subtitle"><span>你</span><p data-caption="player" aria-live="polite">你的语音将在这里显示</p></div></div>
-        <div class="npc-dialogue-controls">
-        <button id="npc-player-hint" class="npc-player-hint" data-action="enable-npc-player-media" disabled>${icon('camera')}<span>点击可实时展示玩家形象</span></button>
         <div class="npc-audio-meter" aria-label="麦克风音量">${Array.from({length:5},()=>'<i></i>').join('')}</div><button class="npc-media-enable" data-action="enable-npc-media" hidden>重新连入对话</button><p class="npc-media-status" role="status">正在连接麦克风…</p><small class="npc-caption-status" role="status">等待实时对话字幕</small><small class="npc-voiceprint-status" role="status" aria-live="polite" aria-atomic="true" hidden></small><small class="npc-model-note">角色连接后开启实时回应</small>
         <button class="npc-finish-dialogue" data-action="finish-npc-dialogue" disabled>明白，现在去完成任务${icon('arrow')}</button>
-        </div>
       </footer>
     </section>`;
     root.querySelectorAll('img').forEach(img => { if (img.complete) resolveImage(img); });

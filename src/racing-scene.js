@@ -14,7 +14,7 @@ function car(x, y, scale = 1, color = '#c26b47') {
 }
 
 export function racingScene() {
-  return `<div class="drawn-world world-racing illustrated-theme" data-illustrated-scene="1" aria-label="极速赛车场原创竞速场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+  return `<div class="drawn-world world-racing illustrated-theme" data-illustrated-scene="1" aria-label="浮空竞速原创竞速场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="race-sky" x2="0" y2="1"><stop stop-color="#89a8b9"/><stop offset="1" stop-color="#e7d1af"/></linearGradient>
       <linearGradient id="race-asphalt" x2=".3" y2="1"><stop stop-color="#66727b"/><stop offset="1" stop-color="#39454e"/></linearGradient>

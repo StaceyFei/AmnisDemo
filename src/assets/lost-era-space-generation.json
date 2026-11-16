@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-16",
+  "service": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "tool": "GenerateImage",
+  "purpose": "Split the former mixed expedition world into Lost Epochs and Space Odyssey; retain matching existing scenes and replay sources.",
+  "assets": [
+    {
+      "scene": "冰河冒险",
+      "image_size": "landscape_16_9",
+      "original": "realistic-ice-age-map.jpg",
+      "webp": "realistic-ice-age-map.webp",
+      "webp_size": [1920, 1080],
+      "description": "Photorealistic Pleistocene mammoths, turquoise ice lake, blue glacier and golden sunrise."
+    },
+    {
+      "scene": "异星遗迹",
+      "image_size": "landscape_16_9",
+      "original": "realistic-alien-ruins-map.jpg",
+      "webp": "realistic-alien-ruins-map.webp",
+      "webp_size": [1920, 1080],
+      "description": "Photorealistic basalt alien arches, cyan engraved seams, expedition rover and crescent moon."
+    },
+    {
+      "scene": "虫洞穿越",
+      "status": "superseded",
+      "replacementScene": "时间之隙",
+      "replacementRecord": "space-time-rift-generation.json",
+      "image_size": "landscape_16_9",
+      "original": "realistic-wormhole-map.jpg",
+      "webp": "realistic-wormhole-map.webp",
+      "webp_size": [1920, 1080],
+      "description": "Spacecraft observation window, spherical gravitational wormhole, distorted stars and silver exploration ship."
+    },
+    {
+      "world": "失落纪元",
+      "image_size": "portrait_16_9",
+      "original": "realistic-lost-era-cover.jpg",
+      "webp": "realistic-lost-era-cover.webp",
+      "webp_size": [1080, 1920],
+      "description": "Brachiosaurus beside a turquoise lake, submerged ancient stone arch and distant glacier."
+    },
+    {
+      "world": "太空漫步",
+      "image_size": "portrait_16_9",
+      "original": "realistic-space-journey-cover.jpg",
+      "webp": "realistic-space-journey-cover.webp",
+      "webp_size": [1080, 1920],
+      "description": "Alien stone ring on a red desert planet, ivory rover, spacecraft and gravitational wormhole."
+    }
+  ],
+  "webp_quality": 86,
+  "retained_video_maps": ["侏罗纪世界", "深海遗城", "火星荒原"],
+  "added_videos": [
+    {
+      "scene": "冰河冒险",
+      "date": "2026-11-16",
+      "source": "失落纪元-冰河冒险.mp4",
+      "asset": "wild-ice-age-exploration.mp4",
+      "duration_seconds": 60,
+      "resolution": [1280, 720],
+      "video_codec": "h264",
+      "audio_codec": "opus",
+      "processing": "Original file copied unchanged; original audio retained."
+    }
+  ]
+}

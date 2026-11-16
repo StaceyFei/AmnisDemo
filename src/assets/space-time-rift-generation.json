@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-17",
+  "worldId": "space",
+  "scene": "时间之隙",
+  "generationService": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "generationTool": "GenerateImage",
+  "imageSize": "landscape_16_9",
+  "source": "realistic-space-time-rift-map.jpg",
+  "map": "realistic-space-time-rift-map.webp",
+  "supersedes": "realistic-wormhole-map.webp",
+  "width": 1920,
+  "height": 1080,
+  "bytes": 300102,
+  "quality": 86,
+  "camera": "first",
+  "prompt": "Exploration game map artwork for Time Rift, a cinematic photorealistic multidimensional space and time environment inspired by a tesseract and matching an exploration video of floating room fragments in a cosmic void. Immersive first person viewpoint drifting inside an immense midnight blue infinite lattice of thin warm gold rectangular and cubic frames, nested frames extend in different directions and scales with precise clean geometric perspective. Several large suspended rectangular frames in the middle distance contain physically realistic fragments of the same quiet human home at different moments: an ivory sunlit room with wooden bookshelves, a doorway and potted plant on the left, a dim amber evening study above, a warm orange glowing cosmic filament fragment near the center, another frame opening onto a calm deep blue ocean horizon and a small golden sun on the right. Cutaway rooms have real wood plaster glass and believable depth rather than flat paintings. Dark blue starlight mist and faint nebula fill the space between the structures, delicate golden light catches the thin edges and casts soft volumetric shafts. Expansive open foreground for free observation, depth and scale readable in a clean cinematic wide composition, realistic film visual effects, restrained midnight navy antique gold and warm ivory palette, elegant mysterious atmosphere of overlapping memories and different moments existing side by side. No people, no astronaut, no spacecraft, no observation window, no spherical wormhole, no black hole ring, no clock faces, no chaotic distorted geometry, no text, no logo, no watermark.",
+  "video": {
+    "source": "太空漫步-时间之隙.mp4",
+    "asset": "space-time-rift-exploration.mp4",
+    "durationSeconds": 60,
+    "width": 1280,
+    "height": 720,
+    "frameRate": 24,
+    "videoCodec": "h264",
+    "audioCodec": "opus",
+    "bytes": 36583765,
+    "processing": "Original video and audio streams retained without re-encoding; MP4 metadata moved to the beginning with faststart."
+  }
+}

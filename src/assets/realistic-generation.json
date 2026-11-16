@@ -96,7 +96,7 @@
       "width": 1920,
       "height": 1080,
       "bytes": 277610,
-      "name": "雪山滑雪场",
+      "name": "雪域速降",
       "worldId": "extreme",
       "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Cinematic extreme sports alpine landscape, vast pristine ski slopes high in snowy mountains, groomed winding ski trail and ski lift, colorful tiny paraglider canopy gliding over a distant valley, crisp blue sky and brilliant morning sunlight, open foreground snow ridge, immersive athletic adventure atmosphere, detailed scenery, no text, no watermark. No painting, no illustration, no cartoon, no anime.",
       "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=DreamCraft%20immersive%20world%20image%3A%20Photorealistic%20live%20action%20cinema%2C%20real%20materials%20and%20natural%20anatomy%2C%20physically%20realistic%20light.%20Cinematic%20extreme%20sports%20alpine%20landscape%2C%20vast%20pristine%20ski%20slopes%20high%20in%20snowy%20mountains%2C%20groomed%20winding%20ski%20trail%20and%20ski%20lift%2C%20colorful%20tiny%20paraglider%20canopy%20gliding%20over%20a%20distant%20valley%2C%20crisp%20blue%20sky%20and%20brilliant%20morning%20sunlight%2C%20open%20foreground%20snow%20ridge%2C%20immersive%20athletic%20adventure%20atmosphere%2C%20detailed%20scenery%2C%20no%20text%2C%20no%20watermark.%20No%20painting%2C%20no%20illustration%2C%20no%20cartoon%2C%20no%20anime.&image_size=landscape_16_9"
@@ -109,7 +109,7 @@
       "width": 1920,
       "height": 1080,
       "bytes": 377458,
-      "name": "极速赛车场",
+      "name": "浮空竞速",
       "worldId": "extreme",
       "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Cinematic photorealistic motorsport racing circuit, sweeping smooth asphalt S bend with red and ivory painted kerbs, a sleek low burnt orange GT racing sports car with aerodynamic rear wing clearly visible on the near section of the track, smaller silver race car approaching the distant bend, elegant pit garages and grandstand to one side, safety barriers and forested hills beyond, warm late afternoon sunlight glinting on glossy bodywork and rubber tires, eye level trackside composition with open foreground and the main car near the center for mobile cropping, exhilarating premium racing film environment, no beach, no surfboard, no snow, no people, no brand logo, no text, no watermark. No painting, no illustration, no cartoon, no anime.",
       "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=DreamCraft%20immersive%20world%20image%3A%20Photorealistic%20live%20action%20cinema%2C%20real%20materials%20and%20natural%20anatomy%2C%20physically%20realistic%20light.%20Cinematic%20photorealistic%20motorsport%20racing%20circuit%2C%20sweeping%20smooth%20asphalt%20S%20bend%20with%20red%20and%20ivory%20painted%20kerbs%2C%20a%20sleek%20low%20burnt%20orange%20GT%20racing%20sports%20car%20with%20aerodynamic%20rear%20wing%20clearly%20visible%20on%20the%20near%20section%20of%20the%20track%2C%20smaller%20silver%20race%20car%20approaching%20the%20distant%20bend%2C%20elegant%20pit%20garages%20and%20grandstand%20to%20one%20side%2C%20safety%20barriers%20and%20forested%20hills%20beyond%2C%20warm%20late%20afternoon%20sunlight%20glinting%20on%20glossy%20bodywork%20and%20rubber%20tires%2C%20eye%20level%20trackside%20composition%20with%20open%20foreground%20and%20the%20main%20car%20near%20the%20center%20for%20mobile%20cropping%2C%20exhilarating%20premium%20racing%20film%20environment%2C%20no%20beach%2C%20no%20surfboard%2C%20no%20snow%2C%20no%20people%2C%20no%20brand%20logo%2C%20no%20text%2C%20no%20watermark.%20No%20painting%2C%20no%20illustration%2C%20no%20cartoon%2C%20no%20anime.&image_size=landscape_16_9"
@@ -122,7 +122,7 @@
       "width": 1920,
       "height": 1080,
       "bytes": 507322,
-      "name": "峡谷滑翔谷",
+      "name": "海岸追风",
       "worldId": "extreme",
       "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Cinematic paragliding adventure landscape, dramatic lush alpine canyon and a turquoise river far below, sweeping mountain ridge launch platform with a colorful paraglider canopy resting at the edge, tiny distant paragliders above the valley, bright airy sky and sunlight, detailed scenery, no text, no watermark. No painting, no illustration, no cartoon, no anime.",
       "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=DreamCraft%20immersive%20world%20image%3A%20Photorealistic%20live%20action%20cinema%2C%20real%20materials%20and%20natural%20anatomy%2C%20physically%20realistic%20light.%20Cinematic%20paragliding%20adventure%20landscape%2C%20dramatic%20lush%20alpine%20canyon%20and%20a%20turquoise%20river%20far%20below%2C%20sweeping%20mountain%20ridge%20launch%20platform%20with%20a%20colorful%20paraglider%20canopy%20resting%20at%20the%20edge%2C%20tiny%20distant%20paragliders%20above%20the%20valley%2C%20bright%20airy%20sky%20and%20sunlight%2C%20detailed%20scenery%2C%20no%20text%2C%20no%20watermark.%20No%20painting%2C%20no%20illustration%2C%20no%20cartoon%2C%20no%20anime.&image_size=landscape_16_9"
@@ -161,7 +161,7 @@
       "width": 1920,
       "height": 1080,
       "bytes": 373990,
-      "name": "龙眠山谷",
+      "name": "龙栖谷地",
       "worldId": "fantasy",
       "artBrief": "Photorealistic live action cinema, real materials and natural anatomy, physically realistic light. Cinematic western high fantasy dragon valley, majestic emerald dragon resting peacefully beside weathered castle ruins and an ancient carved stone altar, dramatic mountain cliffs and amber mist, open grassy foreground trail, grand magical atmosphere, elegant detailed scenery, no gore, no text, no watermark. No painting, no illustration, no cartoon, no anime.",
       "recreationURL": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image?prompt=DreamCraft%20immersive%20world%20image%3A%20Photorealistic%20live%20action%20cinema%2C%20real%20materials%20and%20natural%20anatomy%2C%20physically%20realistic%20light.%20Cinematic%20western%20high%20fantasy%20dragon%20valley%2C%20majestic%20emerald%20dragon%20resting%20peacefully%20beside%20weathered%20castle%20ruins%20and%20an%20ancient%20carved%20stone%20altar%2C%20dramatic%20mountain%20cliffs%20and%20amber%20mist%2C%20open%20grassy%20foreground%20trail%2C%20grand%20magical%20atmosphere%2C%20elegant%20detailed%20scenery%2C%20no%20gore%2C%20no%20text%2C%20no%20watermark.%20No%20painting%2C%20no%20illustration%2C%20no%20cartoon%2C%20no%20anime.&image_size=landscape_16_9"

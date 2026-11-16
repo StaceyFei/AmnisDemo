@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-17",
+  "generationService": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "generationTool": "GenerateImage",
+  "imageSize": "landscape_16_9",
+  "worldId": "extreme",
+  "notes": "All three map artworks follow the snowboard, hover-skateboard and coastal motorcycle exploration videos. World cover reuses the new snowboard descent map. Earlier map source records are retained in realistic-generation.json as art history.",
+  "assets": [
+    {
+      "name": "雪域速降",
+      "sport": "单板滑雪",
+      "source": "realistic-extreme-snowboard-descent-map.jpg",
+      "map": "realistic-extreme-snowboard-descent-map.webp",
+      "supersedes": "realistic-extreme-map-01.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 426338,
+      "quality": 86,
+      "replay": "extreme-snow-descent-exploration.mp4",
+      "alsoUsedAs": "world cover",
+      "prompt": "Exploration game map artwork and world selection cover for Snowboard Descent, premium cinematic photorealistic alpine winter sport environment matching a downhill snowboarding exploration video: eye level view from the top of a wide beautifully groomed snow slope plunging toward a deep alpine valley, sweeping clear downhill track with small paired colorful blue red orange yellow slalom flags guiding an elegant S curve into the distance, immense jagged dark gray rocky snow covered mountain peaks enclosing both sides of the valley, sparse frost covered evergreen trees and natural granite boulders along the snowy edges, crisp vivid blue sky occupying only the upper quarter, brilliant winter morning sunlight and realistic cool blue shadows, fine corduroy snow texture and a few smooth carved snowboard tracks. A single recognizable matte graphite snowboard with two realistic black bindings rests diagonally on a low snow bank on the right edge in the foreground, with a black sports helmet and red snow goggles beside it, board visible in side three quarter view, clear open central foreground for an overlaid player character. Strong inviting sense of downhill motion and expansive depth, athletic expedition film composition, clean sharp snow detail and believable mountainous geology, restrained ice blue white charcoal with small red blue flag accents, no people, no ski lift, no cable cars, no skis, no hovering boards, no motorcycles, no parachutes, no fantasy buildings, no blurred sparkles, no text, no logo, no watermark."
+    },
+    {
+      "name": "浮空竞速",
+      "sport": "滑板",
+      "source": "realistic-extreme-floating-skateboard-map.jpg",
+      "map": "realistic-extreme-floating-skateboard-map.webp",
+      "supersedes": "realistic-extreme-map-02.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 268956,
+      "quality": 86,
+      "replay": "extreme-floating-race-exploration.mp4",
+      "prompt": "Exploration game map artwork and destination preview for Floating Skateboard Racing, cinematic photorealistic environment matching a futuristic hover-skateboard adventure video: a broad smooth metallic elevated raceway with cyan illuminated edge strips curves through floating rocky islands above white clouds, a monumental weathered ancient stone temple ahead containing a glowing circular blue portal, sheer lush green cliffs and slender waterfalls on the right, distant floating mountains, clear vivid blue sky and clean midday sunlight. A single sleek recognizable wheel-less hovering skateboard floats low above the track at the right edge in the middle foreground, with a gray protective helmet beside it, leaving the center foreground track spacious and clear for a player character overlay. Polished graphite skateboard deck with upturned nose and subtle blue anti-gravity light, small athletic gear not a car or spacecraft. Eye level wide angle perspective, realistic stone vegetation brushed metal and atmospheric depth, exceptionally clear clean cinematic composition, high detail, restrained turquoise gray emerald palette, no people, no cars, no motorcycles, no parachutes, no text, no logos, no watermark."
+    },
+    {
+      "name": "海岸追风",
+      "sport": "摩托",
+      "source": "realistic-extreme-coastal-motorcycle-map.jpg",
+      "map": "realistic-extreme-coastal-motorcycle-map.webp",
+      "supersedes": "realistic-extreme-map-03.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 471924,
+      "quality": 86,
+      "replay": "extreme-coastal-wind-exploration.mp4",
+      "prompt": "Exploration game map artwork and destination preview for Coastal Motorcycle Ride, cinematic photorealistic coastal sport motorcycle adventure environment matching a riding video: a smooth sweeping asphalt highway on a Mediterranean coastal cliff, luminous turquoise ocean on the left, galvanized steel guardrail and alternating red and white kerb following the bend, pale stone Mediterranean houses and green shrubs above weathered rock cliffs on the right, a short cliff road tunnel in the middle distance, elegant distant suspension bridge over the sea, warm golden sunset lighting and soft sea haze. One highly realistic sleek black and yellow sports motorcycle parked on the right shoulder in the middle foreground, recognizable two wheels, muscular fuel tank, aerodynamic fairings, handlebars, realistic mechanical proportions, three-quarter side view pointing toward the curve, no rider, leave the central foreground highway clear for player character overlay. Eye level wide angle scenic composition, beautifully detailed asphalt steel stone and natural water, deep coastal perspective, premium travel adventure film still, azure ocean and warm amber palette, no racing cars, no skateboards, no parachutes, no ski slopes, no people, no text, no logo, no watermark."
+    }
+  ]
+}

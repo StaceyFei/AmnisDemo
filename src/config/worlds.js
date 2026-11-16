@@ -1,14 +1,17 @@
 import { raphaelSchoolOfAthensSource, escherEndlessStaircaseSource } from './artwork-sources.js';
-import { realisticScenes, realisticWildCover, realisticPrompt } from './realistic-assets.js';
+import { realisticScenes, realisticWorldCovers, realisticPrompt } from './realistic-assets.js';
 
 const prehistoric = 'Cinematic realistic prehistoric expedition landscape, majestic anatomically accurate Brachiosaurus with an extremely long upright neck browsing tall trees beside a luminous turquoise lake, smaller dinosaur herd in the distance, lush tree ferns and palms, hazy volcanic peaks and waterfalls, warm golden sunlight, open grassy observation path in foreground, emerald sand and lake blue palette, premium adventure film environment, no modern park gates, no people, no text, no watermark, no gore';
 const mars = 'Photorealistic live action Lonely Mars expedition landscape, vast silent rust red rocky plain and layered ochre canyon cliffs beneath a pale dusty peach sky, small practical ivory research habitat with airlock antenna and solar panels, six wheeled Mars rover with paired wheel tracks, spacious rocky foreground for exploration, believable iron oxide dust basalt and sedimentary geology, long amber low sun shadows, restrained red ochre and ivory palette, isolated frontier atmosphere, eye level cinematic wide shot, no ringed planet, no space station deck, no ocean, no plants, no people, no text, no watermark';
 const underwater = 'Cinematic photorealistic first person scuba diving exploration of an ancient city sunken on the ocean floor, submerged entirely in open deep blue water, monumental weathered limestone arch and broken colonnade framing an ancient temple and stepped terraces in turquoise haze, collapsed stone streets and carved ruins partly buried in pale sand, natural coral and sea fans growing over masonry, a sea turtle and schools of silver fish swimming between the columns, distant manta ray above the ruins, soft shafts of sunlight and realistic underwater caustics, suspended particles and small exhaled bubbles at the edge of the view, immersive eye level diving perspective, expansive clear foreground, coherent ancient Mediterranean architecture, no glass enclosure, no observation tunnel, no dry interior, no modern buildings, no science fiction structures, no people, no text, no watermark';
+const iceAge = 'Exploration game scene background for Ice Age Adventure: cinematic photorealistic Pleistocene wilderness, anatomically realistic woolly mammoths beside a frozen turquoise lake, immense blue glacier cliffs and snow covered peaks, frosted grasses and wind sculpted snow, golden sunrise and cool pale blue ice, open snowy foreground, no people, no buildings, no dinosaurs, no text, no watermark';
+const alienRuins = 'Exploration game scene background for Alien Ruins: photorealistic science fiction film still, monumental weathered basalt arches and carved alien monoliths with faint cyan engraved seams, ochre rocky plateau beneath an indigo twilight sky and huge pale crescent moon, small white expedition rover, immersive eye level view and clear dusty foreground, believable stone textures, no people, no text, no watermark';
+const timeRift = 'Exploration game scene background for Time Rift: cinematic photorealistic multidimensional space, vast midnight blue cosmic void filled with precise nested gold rectangular and cubic lattice frames extending in different directions, suspended cutaway fragments of sunlit ivory rooms with wooden bookshelves, an amber evening study, a doorway and potted plant, orange cosmic filaments and a deep blue ocean horizon existing side by side as different time fragments, realistic wood plaster glass and warm volumetric light, immersive first person view with expansive open foreground, mysterious overlapping memories and deep geometric perspective, no people, no spacecraft, no observation window, no spherical wormhole, no clock faces, no text, no logo, no watermark';
 const castle = 'Cinematic hand painted epic western high fantasy landscape, ancient white stone castle with tall towers above a lush emerald valley, arched stone bridge and medieval village, majestic dragon flying across a copper sunset sky, waterfalls and distant mountains, open foreground meadow trail, enchanted adventurous atmosphere, highly detailed fantasy game concept art, no text, no watermark';
 const escher = 'Immersive original impossible architectural world inspired by M C Escher, monumental endless staircases connecting in contradictory directions, interlocking stone galleries and archways with multiple gravity orientations, intricate black and white lithographic linework and cross hatching, warm ivory charcoal and graphite palette, mysterious elegant geometric perspective illusion, open foreground staircase landing suitable for walking into the artwork, panoramic composition, original arrangement, no colorful night sky, no stars, no gallery frames, no text, no watermark';
 const schoolOfAthens = 'Raphael, The School of Athens, Renaissance fresco, faithful original composition with Plato and Aristotle at the center, groups of ancient Greek philosophers gathered on broad marble steps, monumental classical arches and coffered vaults, balanced linear perspective, warm ivory stone and muted terracotta blue robes, original fresco colors and detail, no added people, no modern objects, no text, no watermark';
 const waterLilies = 'Immersive walkable garden inspired by Claude Monet Water Lilies, serene lily pond with pink white water lilies, curved Japanese green wooden footbridge, willow reflections and dappled sunlight, impressionist painterly oil brushstrokes and soft pastel greens lavender rose colors, open garden path in foreground, no gallery frames, no text, no watermark';
-const snow = 'Cinematic hand painted extreme sports alpine landscape, vast pristine ski slopes high in snowy mountains, groomed winding ski trail and ski lift, colorful tiny paraglider canopy gliding over a distant valley, crisp blue sky and brilliant morning sunlight, open foreground snow ridge, immersive athletic adventure atmosphere, detailed animated film scenery, no text, no watermark';
+const snow = 'Cinematic photorealistic alpine snowboard descent, broad groomed downhill snow slope with colorful red blue orange yellow slalom flags and carved snowboard tracks winding into a deep mountain valley, immense jagged snow covered rocky peaks, sparse frosted evergreen trees and granite boulders along the edges, graphite snowboard with two black bindings and a black helmet with red goggles on a snow bank at the right foreground, clear open central track for exploration, crisp blue sky and bright winter morning light with natural cool shadows, sharp clean snow texture and expansive downhill perspective, no people, no ski lift, no skis, no parachutes, no blurred sparkles, no text, no logo, no watermark';
 
 // All preset worlds share this list; their NPCs live in npcs.js under the same ID.
 export const worldConfig = [
@@ -101,26 +104,40 @@ export const worldConfig = [
     player: { appearance: ['仙境旅人', '故事公主', '森林精灵'], accessory: ['不佩戴', '星光魔法杖', '珍珠蝴蝶结'] },
   },
   {
-    id: 'wild', title: '无界奇境', english: 'BEYOND THE KNOWN WORLD', short: '探索未知', tag: '沉浸探险', number: '07', color: '#42788e', light: '#e1edf1',
-    line: '踏过史前大地，开启火星孤旅，再潜入深海遗城。', description: '在史前湖谷追寻恐龙的足迹，驶过火星红色荒原，寻找沙尘中的基地信号。<br>潜入深海遗城，与海龟和鳐鱼一同穿行覆满珊瑚的古老遗迹。',
-    location: '史前 · 恐龙湖谷', weather: '晨雾 · 27°C', sceneWeathers: ['晨雾 · 27°C', '沙尘 · −55°C', '水下 · 24°C'],
-    spots: ['史前世界', '火星孤旅', '深海遗城'], sceneThemes: ['jurassic', 'mars', 'underwater'],
+    id: 'wild', title: '失落纪元', english: 'ECHOES OF LOST EPOCHS', short: '远古寻踪', tag: '远古探险', number: '07', color: '#507c72', light: '#e2eee7',
+    line: '循着恐龙的足迹，越过冰河，潜入沉没的古城。', description: '在侏罗纪世界追寻恐龙的足迹，于冰河冒险穿过猛犸与冰川守望的荒野。<br>再潜入深海遗城，沿覆满珊瑚的石拱门，寻找失落纪元留下的生命与文明印记。',
+    location: '侏罗纪 · 恐龙湖谷', weather: '晨雾 · 27°C', sceneWeathers: ['晨雾 · 27°C', '冰原晨光 · −22°C', '水下 · 24°C'],
+    spots: ['侏罗纪世界', '冰河冒险', '深海遗城'], sceneThemes: ['jurassic', 'ice-age', 'underwater'],
     sceneReplaySources: [
       new URL('../assets/wild-prehistoric-exploration.mp4', import.meta.url).href,
-      new URL('../assets/wild-mars-exploration.mp4', import.meta.url).href,
+      new URL('../assets/wild-ice-age-exploration.mp4', import.meta.url).href,
       new URL('../assets/wild-underwater-exploration.mp4', import.meta.url).href,
     ],
     sceneCameraModes: ['follow', 'follow', 'first'],
-    outfit: ['探险观察服', '火星舱外服', '水下潜水服'], vignette: '史前世界 · 火星孤旅 · 深海遗城',
-    prompt: prehistoric, otherScenePrompts: [mars, underwater],
-    coverPrompt: 'Photorealistic vertical expedition cover montage of three destinations: prehistoric emerald lake valley with a Brachiosaurus above, rust red Martian canyon with a small research habitat and rover in the middle, ancient submerged stone city with coral covered arches, a sea turtle and manta ray in deep turquoise water below. Cinematic natural light, gently blended transitions, clear central landmarks, darker lower foreground for title, no people, no text, no watermark',
-    player: { appearance: ['未知探索者', '远航探险家', '生命观察员'], accessory: ['不佩戴', '观察望远镜', '探险指南针'] },
+    outfit: ['探险观察服', '冰原防寒服', '水下潜水服'], vignette: '侏罗纪世界 · 冰河冒险 · 深海遗城',
+    prompt: prehistoric, otherScenePrompts: [iceAge, underwater],
+    player: { appearance: ['远古探索者', '冰原探险家', '生命观察员'], accessory: ['不佩戴', '观察望远镜', '探险指南针'] },
+  },
+  {
+    id: 'space', title: '太空漫步', english: 'AN ODYSSEY BEYOND THE STARS', short: '星际远航', tag: '太空探索', number: '12', color: '#546c91', light: '#e5eaf3',
+    line: '踏入异星遗迹，穿行火星荒原，在时间之隙触摸另一刻。', description: '远航星舰收到一段来自异星遗迹的古老信号，火星荒原上的探测车正等待新的坐标。<br>沿着星遥标记的航线进入时间之隙，在重叠的多维空间与悬浮房间之间，寻找那段信号留下的时间回声。',
+    location: '深空 · 异星遗迹', weather: '异星暮光 · −12°C', sceneWeathers: ['异星暮光 · −12°C', '沙尘 · −55°C', '维度交叠 · 时间静谧'],
+    spots: ['异星遗迹', '火星荒原', '时间之隙'], sceneThemes: ['alien-ruins', 'mars', 'space'],
+    sceneReplaySources: [
+      null,
+      new URL('../assets/wild-mars-exploration.mp4', import.meta.url).href,
+      new URL('../assets/space-time-rift-exploration.mp4', import.meta.url).href,
+    ],
+    sceneCameraModes: ['follow', 'follow', 'first'],
+    outfit: ['行星勘探服', '火星舱外服', '星舰航行服'], vignette: '异星遗迹 · 火星荒原 · 时间之隙',
+    prompt: alienRuins, otherScenePrompts: [mars, timeRift],
+    player: { appearance: ['星舰旅人', '行星勘探员', '深空领航员'], accessory: ['不佩戴', '星航徽章', '通讯模块'] },
   },
   {
     id: 'fantasy', title: '中土世界', english: 'WHERE DRAGONS GUARD THE DAWN', short: '龙与魔法', tag: '史诗奇幻', number: '08', color: '#655b81', light: '#e9e5ef',
     line: '穿过城堡的门，听见巨龙的低语。', description: '古老城堡守着群山，精灵的灯火在森林深处闪烁。<br>一枚失落的龙纹符印，将你引向魔法与传说。',
     location: '中土 · 白石王城', weather: '暮晴 · 16°C',
-    spots: ['白石王城', '精灵森林', '龙眠山谷'], outfit: ['王城旅装', '精灵法袍', '龙纹轻甲'], vignette: '城堡上空的龙纹符印',
+    spots: ['白石王城', '精灵森林', '龙栖谷地'], outfit: ['王城旅装', '精灵法袍', '龙纹轻甲'], vignette: '城堡上空的龙纹符印',
     sceneReplaySources: [
       new URL('../assets/fantasy-castle-exploration.mp4', import.meta.url).href,
       new URL('../assets/fantasy-forest-exploration.mp4', import.meta.url).href,
@@ -151,39 +168,39 @@ export const worldConfig = [
     player: { appearance: ['画中旅人', '印象派画家', '逐光收藏家'], accessory: ['不佩戴', '调色盘胸饰', '画笔挂饰'] },
   },
   {
-    id: 'extreme', title: '极限征途', english: 'CHASE THE WIND, FEEL THE SPEED', short: '疾速逐风', tag: '极限运动', number: '10', color: '#397f9a', light: '#e0edf2',
-    line: '滑过雪线，驰骋赛道，飞越峡谷。', description: '从雪山的急速滑降，到引擎轰鸣的赛车赛道，再沿峡谷乘风滑翔。<br>把每一次出发，变成值得回望的瞬间。',
-    location: '阿尔卑斯 · 雪山基地', weather: '晴雪 · −8°C', sceneWeathers: ['晴雪 · −8°C', '赛道晴暖 · 23°C', '谷风晴朗 · 17°C'],
-    spots: ['雪山滑雪场', '极速赛车场', '峡谷滑翔谷'], sceneThemes: ['extreme', 'racing', 'extreme'],
+    id: 'extreme', title: '极限逐风', english: 'CHASE THE WIND, FEEL THE SPEED', short: '疾速逐风', tag: '极限运动', number: '10', color: '#397f9a', light: '#e0edf2',
+    line: '滑过雪岭，竞逐浮空，沿海岸追风。', description: '在雪域速降挑战急速滑降，踏上滑板穿越浮空竞速的悬空赛道，再骑上摩托沿海岸追风。<br>把每一次出发，变成值得回望的瞬间。',
+    location: '阿尔卑斯 · 雪岭基地', weather: '晴雪 · −8°C', sceneWeathers: ['晴雪 · −8°C', '赛道晴暖 · 23°C', '海风晴朗 · 17°C'],
+    spots: ['雪域速降', '浮空竞速', '海岸追风'], sceneThemes: ['extreme', 'extreme', 'extreme'],
     sceneReplaySources: [
-      new URL('../assets/extreme-snow-exploration.mp4', import.meta.url).href,
-      new URL('../assets/extreme-racing-exploration.mp4', import.meta.url).href,
-      new URL('../assets/extreme-gliding-exploration.mp4', import.meta.url).href,
+      new URL('../assets/extreme-snow-descent-exploration.mp4', import.meta.url).href,
+      new URL('../assets/extreme-floating-race-exploration.mp4', import.meta.url).href,
+      new URL('../assets/extreme-coastal-wind-exploration.mp4', import.meta.url).href,
     ],
-    outfit: ['雪山滑雪服', '赛车驾驶服', '轻翼滑翔服'], vignette: '雪山滑雪 · 赛道竞速 · 峡谷滑翔',
+    outfit: ['雪山滑雪服', '浮空滑板护具', '摩托骑行服'], vignette: '雪域速降 · 浮空竞速 · 海岸追风',
     prompt: snow, otherScenePrompts: [
-      'Cinematic photorealistic motorsport racing circuit, sweeping smooth asphalt S bend with red and ivory painted kerbs, a sleek low burnt orange GT racing sports car with aerodynamic rear wing clearly visible on the near section of the track, smaller silver race car approaching the distant bend, elegant pit garages and grandstand to one side, safety barriers and forested hills beyond, warm late afternoon sunlight glinting on glossy bodywork and rubber tires, eye level trackside composition with open foreground and the main car near the center for mobile cropping, exhilarating premium racing film environment, no beach, no surfboard, no snow, no people, no brand logo, no text, no watermark',
-      'Cinematic hand painted paragliding adventure landscape, dramatic lush alpine canyon and a turquoise river far below, sweeping mountain ridge launch platform with a colorful paraglider canopy resting at the edge, tiny distant paragliders above the valley, bright airy sky and sunlight, detailed animated sports film scenery, no text, no watermark',
+      'Cinematic photorealistic futuristic hover skateboard raceway, broad elevated metallic track with cyan illuminated edges winding through floating rocky islands above clouds, ancient stone temple with a luminous blue circular portal ahead, lush cliffside waterfalls, clear sunny blue sky, recognizable wheel-less hovering skateboard and gray protective helmet at the right edge of the foreground, spacious clear central track for exploration, realistic brushed metal stone and vegetation, no cars, no motorcycles, no parachutes, no people, no text, no watermark',
+      'Cinematic photorealistic coastal motorcycle adventure, sweeping asphalt highway along Mediterranean sea cliffs, turquoise ocean on the left, steel guardrails and red white kerbs, pale stone houses and rock tunnel on the right, distant suspension bridge, black and yellow sports motorcycle on the right shoulder, warm golden sunset and natural sea haze, spacious open central foreground, realistic road and motorcycle proportions, no cars, no skateboards, no parachutes, no people, no text, no watermark',
     ],
-    player: { appearance: ['雪线滑手', '赛道车手', '峡谷滑翔者'], accessory: ['不佩戴', '运动计时器', '安全锁扣'] },
+    player: { appearance: ['雪线滑手', '浮空滑板手', '海岸骑手'], accessory: ['不佩戴', '运动计时器', '安全锁扣'] },
   },
   {
-    id: 'shanhe', title: '山河行记', english: 'A JOURNEY THROUGH MOUNTAINS AND RIVERS', short: '山水漫游', tag: '山河旅行', number: '11', color: '#527e72', light: '#e6eee7',
-    line: '听漓江雨声，看黄山云起，向川藏雪山出发。',
-    description: '沿漓江的烟雨与竹影漫步，在黄山松石间等待云海翻涌。<br>再驶向川藏的雪山公路，把一路山河写进自己的行记。',
-    location: '桂林 · 漓江', weather: '烟雨 · 19°C', sceneWeathers: ['烟雨 · 19°C', '云海初晴 · 10°C', '高原晴朗 · 8°C'],
-    spots: ['漓江烟雨', '黄山云海', '川藏越野'],
+    id: 'shanhe', title: '山河纵横', english: 'ACROSS MOUNTAINS AND RIVERS', short: '纵横山河', tag: '山河旅行', number: '11', color: '#527e72', light: '#e6eee7',
+    line: '漫步天山牧野，越川藏雪山，在张家界峰林间寻路。',
+    description: '从天山雪峰下的草原与牧场出发，驶向川藏的雪山公路与高原河谷。<br>再走入张家界云雾环绕的峰林，在一段段未知山路中，留下纵横山河的旅行印记。',
+    location: '新疆 · 天山', weather: '草原晴风 · 16°C', sceneWeathers: ['草原晴风 · 16°C', '高原晴朗 · 8°C', '峰林薄雾 · 16°C'],
+    spots: ['天山牧野', '川藏越野', '迷失张家界'],
     sceneReplaySources: [
-      null,
-      null,
+      new URL('../assets/shanhe-tianshan-exploration.mp4', import.meta.url).href,
       new URL('../assets/shanhe-overland-exploration.mp4', import.meta.url).href,
+      new URL('../assets/shanhe-zhangjiajie-exploration.mp4', import.meta.url).href,
     ],
-    sceneThemes: ['shanhe', 'shanhe-huangshan', 'shanhe-overland'],
-    outfit: ['轻便旅行装', '山间徒步装', '高原越野装'], vignette: '漓江烟雨 · 黄山云海 · 川藏越野',
-    prompt: 'Photorealistic cinematic travel photography of the Li River near Xingping Guilin China on a softly rainy spring dawn, iconic steep layered limestone karst peaks above calm jade green river, bamboo groves and lush riverside vegetation, low drifting white mist, an empty bamboo raft beside an old stone landing, wide eye level view from a spacious wet pale stone riverside path, delicate diffused silver daylight, muted celadon jade and charcoal palette, main river bend and peaks centered for mobile crop, coherent realistic scale, no people, no modern skyline, no fantasy structures, no text, no logo, no watermark',
+    sceneThemes: ['shanhe-tianshan', 'shanhe-overland', 'shanhe-zhangjiajie'],
+    outfit: ['轻便旅行装', '高原越野装', '峰林徒步装'], vignette: '天山牧野 · 川藏越野 · 迷失张家界',
+    prompt: 'Exploration game scene background for Tianshan Pastoral Journey: photorealistic cinematic alpine pasture in the Tian Shan mountains of Xinjiang China, fresh green rolling meadow with tiny wildflowers, continuous rugged snow capped mountain range, dark spruce forest on a distant hillside, grazing horses and a small sheep flock in the middle distance, a small off-white felt yurt far away, gently curving earth footpath in spacious open grassy foreground, immersive eye level view, crisp early summer morning and pale gold sunlight, soft clouds and blue sky, believable real geology and animal scale, no people, no river gorge, no boat, no wooden deck, no city, no fantasy mountains, no text, no logos, no watermark',
     otherScenePrompts: [
-      'Photorealistic cinematic landscape photography of Huangshan Yellow Mountain Anhui China at sunrise, distinctive weathered pale granite spires above a vast luminous white sea of clouds, elegant twisting Huangshan pine on the left ridge, layered distant peaks in warm mist, ancient granite hiking path and modest gray stone balustrade across the lower foreground, broad open scenic lookout, pale gold dawn light on pine and granite, cool blue gray clouds, realistic geology, eye level immersive view, main peaks and clouds centered for mobile crop, no people, no buildings, no floating islands, no text, no logo, no watermark',
       'Photorealistic cinematic expedition photography on the Sichuan Tibet plateau road in western China, realistic sand beige unbranded four wheel drive expedition SUV with roof luggage and off road tires parked on a broad safe gravel turnout, winding two lane asphalt mountain road toward huge snow capped mountains, tawny alpine meadow and pale rocks, distant Tibetan stone hamlet and blue valley river, clear cobalt sky and white clouds, clean high altitude afternoon sunlight, slate blue ivory ochre palette, wide eye level view from an uncluttered walkable gravel foreground, mountains and SUV readable in central mobile crop, no people, no traffic congestion, no text, no logos, no watermark',
+      'Exploration game scene background for Lost in Zhangjiajie: photorealistic cinematic Wulingyuan National Forest Park China, immense slender quartz sandstone pillars above a deep forested gorge, pines on rock summits and white drifting mist, winding damp stone hiking trail and modest weathered stone guardrail in spacious foreground, immersive eye level overlook, mysterious diffuse morning light and pale golden rays, natural moss rock and leaf textures, emerald green sandstone gray and ivory palette, no floating rocks, no fantasy planet, no people, no buildings, no text, no logo, no watermark',
     ],
     player: { appearance: ['山河旅人', '山野行者', '风景记录者'], accessory: ['不佩戴', '旅行相机', '登山指南针'] },
   },
@@ -197,6 +214,6 @@ export const worldConfig = [
     otherScenePrompts: world.otherScenePrompts.map(realisticPrompt),
     sceneSource: sources[0],
     otherSceneSources: sources.slice(1),
-    ...(world.id === 'wild' ? { coverSource: realisticWildCover } : {}),
+    ...(realisticWorldCovers[world.id] ? { coverSource: realisticWorldCovers[world.id] } : {}),
   };
 });

@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { signRtcRequest } from './volc-sign.js';
 import JSONbig from 'json-bigint';
 import { avatarPersona, conversationPrompt } from '../src/config/npc-dialogue.js';
-import { museumNpcs, npcConfig, fallbackNpcAvatar } from '../src/config/npcs.js';
+import { museumNpcs, lostEraNpcs, spaceNpcs, shanheNpcs, npcConfig, fallbackNpcAvatar } from '../src/config/npcs.js';
 import { ignoredBracketTypes, splitDialogueText } from '../src/dialogue-text.js';
 import { authenticated } from './auth.js';
 import { socketTicket } from './live-relay.js';
@@ -87,11 +87,19 @@ export async function conversation(body) {
   if (missing.length) throw fail(`对话服务尚未配置：${missing.join('、')}`, 503);
   if (body.action === 'prepare') {
     const worldId = limitedText(body.world?.id, 80);
-    const character = worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId)
-      : worldId === 'wild' ? [npcConfig.jurassic, npcConfig.space, npcConfig.wild].find(npc => npc.characterId === body.world?.characterId)
+    const sceneCharacters = worldId === 'wild' ? lostEraNpcs : worldId === 'space' ? spaceNpcs
+      : worldId === 'shanhe' ? shanheNpcs : null;
+    if (sceneCharacters && body.world?.scene !== undefined &&
+      (!Number.isInteger(body.world.scene) || body.world.scene < 0 || body.world.scene >= sceneCharacters.length)) {
+      throw fail('当前地图不存在，请重新选择地点');
+    }
+    const character = sceneCharacters
+      ? body.world?.scene !== undefined ? sceneCharacters[body.world.scene]
+        : sceneCharacters.find(npc => npc.characterId === body.world?.characterId)
+      : worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId)
       : npcConfig[worldId];
     if (worldId === 'museum' && !character) throw fail('博物馆角色不存在，请重新选择地点');
-    if (worldId === 'wild' && !character) throw fail('当前地图角色不存在，请重新选择地点');
+    if (sceneCharacters && !character) throw fail('当前地图角色不存在，请重新选择地点');
     if (character && body.world?.characterId && body.world.characterId !== character.characterId) throw fail('NPC 与当前世界不匹配，请重新进入场景');
     if (body.sceneReferenceDigest !== undefined && (typeof body.sceneReferenceDigest !== 'string'
       || !/^[a-f0-9]{64}$/.test(body.sceneReferenceDigest))) throw fail('角色参考画面凭据无效');

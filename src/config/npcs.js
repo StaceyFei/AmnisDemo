@@ -36,11 +36,11 @@ export const npcConfig = {
   museum: museumNpcs[0],
   space: {
     characterId: 'xingyao', npc: '星遥', role: '火星基地的领航员',
-    greeting: '欢迎开启火星孤旅。先确认头盔密封和氧气读数，外面正起沙尘。基地刚收到峡谷另一端的微弱信号，跟我沿车辙前进，用影像记录荒原与探测车，别让我们和基地失去联系。',
+    greeting: '欢迎来到火星荒原。先确认头盔密封和氧气读数，外面正起沙尘。基地刚收到峡谷另一端的微弱信号，跟我沿车辙前进，用影像记录荒原与探测车，别让我们和基地失去联系。',
     portrait: 'Photorealistic young adult Chinese female Mars expedition navigator Xingyao, short dark blue black bob hair, curious calm natural face clearly visible through a sealed clear EVA helmet, practical ivory and slate blue pressurized spacesuit with copper orange patches and cyan instruments, life support backpack gloves reinforced boots, warm amber Martian sunlight, red rocky plain and small research habitat behind, no painting, no illustration, no anime, no text, no watermark',
     background: '驻守火星前哨基地的领航员，负责荒原路线与通信中继。她每天检查氧气和能源余量，在漫长的沙尘季里寻找失联探测车的信号，也把每一位来访者平安带回基地。',
     traits: '沉着 · 熟悉火星地形 · 重视生命保障',
-    task: '沙尘中的微弱信号', objective: '在火星孤旅中记录红色荒原、前哨基地与探测车，确认沙尘中微弱信号的来处。', targetScene: 1,
+    task: '沙尘中的微弱信号', objective: '在火星荒原中记录红色荒原、前哨基地与探测车，确认沙尘中微弱信号的来处。', targetScene: 1,
   },
   apocalypse: {
     characterId: 'luchen', npc: '陆沉', role: '避难所的无线电员',
@@ -101,11 +101,11 @@ export const npcConfig = {
   },
   jurassic: {
     characterId: 'gusen', npc: '顾森', role: '恐龙行为研究员',
-    greeting: '欢迎来到史前世界。听见湖谷里那阵低鸣了吗？腕龙正在树梢间觅食。跟我沿湖畔观察路线走，保持距离，用影像记录这些史前生命的活动踪迹。',
+    greeting: '欢迎来到侏罗纪世界。听见湖谷里那阵低鸣了吗？腕龙正在树梢间觅食。跟我沿湖畔观察路线走，保持距离，用影像记录这些史前生命的活动踪迹。',
     portrait: 'Cinematic hand painted portrait of an original young Chinese male dinosaur behavior researcher, short dark hair, calm observant expression, tan field shirt with rolled sleeves and olive utility vest, shoulder radio and a small field notebook, uncovered face facing camera medium shot, lush tropical dinosaur island research outpost behind, sophisticated animated adventure film character, no text, no logo, no watermark',
     background: '负责史前湖谷的恐龙行为观察，熟悉腕龙的迁徙路线与林间的古老足迹。他坚持在安全距离外记录，让每一次探索都成为理解史前生命的线索。',
     traits: '沉着 · 熟悉恐龙习性 · 善辨足迹',
-    task: '史前生命观察日志', objective: '在史前世界记录恐龙与湖谷，补全今天的史前生命观察日志。', targetScene: 0,
+    task: '史前生命观察日志', objective: '在侏罗纪世界记录恐龙与湖谷，补全今天的史前生命观察日志。', targetScene: 0,
   },
   wild: {
     characterId: 'alan', npc: '阿岚', role: '海洋生态观察员',
@@ -121,7 +121,7 @@ export const npcConfig = {
     portrait: 'Cinematic hand painted original fantasy character portrait of a graceful male elf mage with long auburn hair and subtle pointed ears, wearing forest green medieval cloak with bronze clasps, holding an elegant staff with luminous turquoise crystal, uncovered friendly face looking toward camera, ancient white stone castle background, no text, no watermark',
     background: '在王城与精灵森林之间守护古老符印的法师，能读懂巨龙留下的魔法痕迹。他相信那次飞越城堡的身影，并非战争的预兆。',
     traits: '沉稳 · 通晓魔法 · 尊重巨龙',
-    task: '寻回龙纹符印', objective: '前往龙眠山谷，记录龙巢旁的景色，寻找符印的来历。', targetScene: 2,
+    task: '寻回龙纹符印', objective: '前往龙栖谷地，记录龙巢旁的景色，寻找符印的来历。', targetScene: 2,
   },
   art: {
     characterId: 'yanxi', npc: '颜溪', role: '穿行画境的引路人',
@@ -135,20 +135,20 @@ export const npcConfig = {
     task: '收集画中的一束光', objective: '前往睡莲花园，记录水面上的柔光与倒影，留下你的画中旅行印记。', targetScene: 1,
   },
   extreme: {
-    characterId: 'lingfeng', npc: '凌风', role: '滑雪、赛车与滑翔教练',
-    greeting: '今天的雪质和能见度都不错。先随我看一看雪道，再去极速赛车场感受弯道与引擎的节奏，最后到峡谷滑翔谷乘风出发。找到最让你心动的风景，我们把这一刻记录下来。',
+    characterId: 'lingfeng', npc: '凌风', role: '滑雪、滑板与摩托教练',
+    greeting: '今天的雪质和能见度都不错。先随我到雪域速降看一看雪道，再踏上滑板穿过浮空竞速的悬空弯道，最后骑上摩托沿海岸追风出发。找到最让你心动的风景，我们把这一刻记录下来。',
     portrait: 'Cinematic hand painted portrait of an original young Chinese male mountain sports instructor, short dark hair and friendly focused expression, bright coral and slate blue technical jacket with shoulder harness, sports helmet and goggles raised above the uncovered face, looking toward camera medium shot, snowy alpine peaks behind, detailed animated sports film character, no text, no watermark',
-    background: '往返于雪山基地、赛车赛道与峡谷起飞点的运动教练，习惯先读懂雪况、弯道与风向，再带旅人选择适合自己的出发方式。他也喜欢用影像保存每一段旅程。',
+    background: '往返于雪岭基地、悬空滑板赛道与滨海摩托公路的运动教练，习惯先读懂雪况、弯道与风向，再带旅人选择适合自己的出发方式。他也喜欢用影像保存每一段旅程。',
     traits: '专注 · 热爱运动 · 熟悉雪况与赛道',
-    task: '记录峡谷的风', objective: '前往峡谷滑翔谷，记录起飞点的景色，留下这段逐风旅程。', targetScene: 2,
+    task: '记录海岸的风', objective: '前往海岸追风，记录滨海公路、摩托与海湾的景色，留下这段逐风旅程。', targetScene: 2,
   },
   shanhe: {
     characterId: 'guxing', npc: '顾行', role: '山河旅行的摄影向导',
-    greeting: '欢迎来到山河行记，我是顾行。漓江的雨刚细下来，远山正从雾里显出来。沿江边的石路慢慢走，找一处竹影与倒影交汇的地方，把这段烟雨记进你的行记。',
+    greeting: '欢迎来到山河纵横，我是顾行。我们从天山牧野开始，雪峰下的草原正被晨光照亮，远处的马群在悠闲吃草。沿草地上的小路慢慢走，找一处能望见雪山与牧场的位置，记下这段旅程的第一缕晨光。',
     portrait: 'Photorealistic adult Chinese male travel photographer and mountain journey guide Gu Xing, age 30, warm attentive face, short black hair, clean shaven, sand khaki outdoor jacket over a moss green shirt, charcoal hiking trousers and dark brown hiking boots, compact backpack and small black camera on chest strap, natural relaxed front facing pose, full body with complete head and soles, uniform chroma green background for transparent compositing, no scenery, no text, no logos, no watermark',
-    background: '带着相机与旅行笔记走遍山河的摄影向导，熟悉漓江的烟雨、黄山的松石云海和川藏的雪山公路。他习惯放慢脚步，观察天气、地形与当地生活，把每一次出发写成一段行记。',
+    background: '带着相机与旅行笔记纵横山河的摄影向导，熟悉天山的草原牧场、川藏的雪山公路与张家界的峰林山道。他习惯放慢脚步，观察天气、地形与当地生活，把每一次出发写成一段旅行故事。',
     traits: '温和 · 熟悉山水路线 · 善于发现光影',
-    task: '记下漓江的烟雨', objective: '在漓江烟雨记录远山、竹影或江面倒影，留下山河行记的第一页。', targetScene: 0,
+    task: '雪峰下的牧野晨光', objective: '在天山牧野记录雪峰、草原与牧场，留下山河纵横旅程的第一页。', targetScene: 0,
   },
 };
 
@@ -166,18 +166,47 @@ for (const character of Object.values(npcConfig)) {
   Object.assign(character, sources, { artStyle: 'realistic', portrait: realisticPrompt(character.portrait) });
 }
 
+// Scene-specific identities share the existing approved character artwork.
+export const lostEraNpcs = [
+  { ...npcConfig.jurassic, avatarTheme: 'jurassic' },
+  {
+    ...npcConfig.jurassic, avatarTheme: 'jurassic', role: '冰河荒野的生命观察员',
+    greeting: '欢迎来到冰河冒险，我是顾森。前面那群猛犸正在沿冰湖迁徙，冰川脚下还留着新鲜足迹。沿岸边的坚实雪地走，保持距离，记录猛犸、冰川与雪原里的生命线索。',
+    background: '与旅人一同穿行失落纪元的生命观察员，除了恐龙湖谷，也熟悉冰河荒野的猛犸迁徙与冰川地形。他用观察笔记串起不同时代的生命故事。',
+    traits: '谨慎 · 善辨雪地足迹 · 尊重野生动物',
+    task: '冰原上的迁徙足迹', objective: '在冰河冒险记录猛犸、冰湖与冰川，补全冰原生命的迁徙笔记。', targetScene: 1,
+  },
+  { ...npcConfig.wild, avatarTheme: 'diving' },
+];
+export const spaceNpcs = [
+  {
+    ...npcConfig.space, avatarTheme: 'space', role: '异星探索的领航员',
+    greeting: '欢迎来到异星遗迹，我是星遥。石拱门上的纹路还在闪光，探测车刚收到一段重复的信号。先检查氧气和通信，沿石环外侧观察，用影像记录遗迹与发光刻纹，寻找这段星际讯息的起点。',
+    background: '太空漫步星舰的领航员，熟悉异星勘探、火星荒原与深空航线。她正在追踪一段古老信号，从行星遗迹寻找它通向时间之隙的坐标。',
+    task: '石环里的星际讯息', objective: '在异星遗迹记录石拱门、发光刻纹与探测车，寻找古老信号的线索。', targetScene: 0,
+  },
+  { ...npcConfig.space, avatarTheme: 'space' },
+  {
+    ...npcConfig.space, avatarTheme: 'space', role: '时间之隙的领航员',
+    greeting: '我们进入时间之隙了。你看，金色框架里的房间、书架与海面，正以不同的时间片段同时展开。先别急着寻找出口，跟我观察这些重叠的空间，记录悬浮房间与光线的变化，寻找古老信号留下的时间回声。',
+    background: '太空漫步星舰的领航员，负责时间之隙中的空间观察与通信。她把来自异星遗迹和火星基地的线索汇成航图，陪旅人穿行重叠的多维空间，寻找不同时间片段之间的联系。',
+    traits: '冷静 · 善于观察空间 · 珍惜每段记忆',
+    task: '重叠时刻的回声', objective: '在时间之隙记录金色空间框架、悬浮房间与不同的时间片段，寻找古老信号留下的回声。', targetScene: 2,
+  },
+];
+
 // One travel guide accompanies all three destinations, with local dialogue and tasks.
 export const shanheNpcs = [
   npcConfig.shanhe,
   {
     ...npcConfig.shanhe,
-    greeting: '我们到黄山云海了。看那棵松树，枝条像在迎着云走。沿石阶走到观景台，等阳光掠过山峰，拍下松石与云海交汇的一刻。',
-    task: '等一片云海翻涌', objective: '在黄山云海记录奇松、石峰与流动的云层，为行记留下一页山间晨光。', targetScene: 1,
+    greeting: '川藏越野这段路，风景就在下一个弯道后。越野车停在前面的观景点，雪山和河谷都能看清。先沿停车区观察，再把公路、雪峰和我们的车记进这段旅程。',
+    task: '雪山公路上的一站', objective: '在川藏越野记录雪山、公路与越野车，留下这段高原旅程的影像行记。', targetScene: 1,
   },
   {
     ...npcConfig.shanhe,
-    greeting: '川藏越野这段路，风景就在下一个弯道后。越野车停在前面的观景点，雪山和河谷都能看清。先沿停车区观察，再把公路、雪峰和我们的车记进这段旅程。',
-    task: '雪山公路上的一站', objective: '在川藏越野记录雪山、公路与越野车，留下这段高原旅程的影像行记。', targetScene: 2,
+    greeting: '我们来到迷失张家界了。峰林在雾里忽隐忽现，每个转弯都像通向新的山谷。跟着石阶和路边的护栏走，到前面的观景点记录石柱、松林与流动的云雾，一起把这条山路找出来。',
+    task: '峰林迷雾中的山路', objective: '在迷失张家界记录石柱峰林、山间步道与云雾，留下这一站的寻路影像。', targetScene: 2,
   },
 ];
 
