@@ -4,7 +4,7 @@ import { underwaterScene } from './underwater-scene.js';
 import { racingScene } from './racing-scene.js';
 import { themedScene } from './themed-scenes.js';
 import { additionalScene } from './additional-scenes.js';
-import { raphaelSchoolOfAthensSource } from './config/artwork-sources.js';
+import { raphaelSchoolOfAthensSource, monetPoppyFieldSource } from './config/artwork-sources.js';
 const wrap = (theme, scene, name, art) => `<div class="drawn-world world-${theme} illustrated-theme" data-illustrated-scene="${scene}" aria-label="${name}原创场景插画"><svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${art}</svg></div>`;
 const sky = (id, top, bottom) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><path d="M0 0h960v600H0Z" fill="url(#${id})"/>`;
 const dragon = (x, y, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})" fill="#365a52" stroke="#29443f" stroke-width="2"><path d="M-18 4q-20-33-77-48l15 34 29 6-13 21 41-7Zm15 0q28-39 86-53l-17 34-30 5 15 19-42-1Z"/><path d="M-23 10q-13 24-1 36l14 3 20-26 18-4 17-12-8-10-20 3L1 14-9 3Z"/><path d="M-22 37q-31 49-76 9 46 59 79-1Z"/><path d="m26-1 6-12 6 10m-8 20 6 9m-49 13 8 18m-12-18-11 17" stroke="#ccb688" stroke-width="3"/><circle cx="34" cy="6" r="2" fill="#dac48e"/></g>`;
@@ -43,13 +43,14 @@ export function expansionScene(theme, scene = 0) {
     `}
   `);
   if (theme === 'art') {
-    if (scene === 0) return wrap(theme, scene, '拉斐尔《雅典学院》原作', `
+    if (scene === 0) return wrap(theme, scene, '莫奈《罂粟田》启发的印象花田', `
+      <image href="${monetPoppyFieldSource}" width="960" height="600" preserveAspectRatio="xMidYMid slice"/>
+    `);
+    if (scene === 2) return wrap(theme, scene, '拉斐尔《雅典学院》原作', `
       <image href="${raphaelSchoolOfAthensSource}" width="960" height="600" preserveAspectRatio="xMidYMid slice"/>
     `);
-    const geometric = scene === 2, lilies = scene === 1;
-    return wrap(theme, scene, ['雅典学院', '睡莲花园', '无尽阶梯'][scene], `
-      ${sky('paint-sky', geometric ? '#949b95' : lilies ? '#a7c2b1' : '#142657', geometric ? '#ddddd0' : lilies ? '#d6d7b4' : '#39658b')}
-      ${geometric ? `
+    return wrap(theme, scene, ['印象花田', '无尽阶梯', '雅典学院'][scene], `
+      ${sky('paint-sky', '#949b95', '#ddddd0')}
         <path d="M0 0h165v600H0Zm705 0h255v600H705Z" fill="#b6bbb0"/><path d="M0 0h960v57L165 112 0 62Z" fill="#707a73"/>
         <path d="M166 109 704 56v393l-538 45Z" fill="#c7c9bc" stroke="#6b756e" stroke-width="2"/>
         <g fill="#707a73" stroke="#58645e" stroke-width="3">${[208,389,570].map(x=>`<path d="M${x} 272V184q42-85 83-5v82Z"/><path d="M${x+9} 421V339q34-61 66-5v81Z"/>`).join('')}</g>
@@ -63,13 +64,6 @@ export function expansionScene(theme, scene = 0) {
         <path d="M150 66h25v201h-25Zm542-12h26v191h-26Z" fill="#d5d7c9"/>
         <g fill="#505d56"><g transform="translate(382 304)"><circle cy="-18" r="5"/><path d="m-4-11 9 1 3 15-5 10 4 8m-8-18-5 12m-1-22-6 7" stroke="#505d56" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(647 224) rotate(90)"><circle cy="-18" r="5"/><path d="m-4-11 9 1 3 15-5 10 4 8m-8-18-5 12m-1-22-6 7" stroke="#505d56" stroke-width="4" stroke-linecap="round"/></g></g>
         <g stroke="#717b72" stroke-width="1" opacity=".25">${Array.from({length:30},(_,i)=>`<path d="m${i*33} 0-69 110m${i*33} 600 46-90"/>`).join('')}</g>
-      ` : lilies ? `
-        <path d="M0 288q126-34 243 6t200-3 288-2 229-5v314H0Z" fill="#719f96"/><path d="M0 365q217-38 450 4t510-15M0 476q279 32 459-9t501 21" stroke="#b0c2b0" stroke-width="20" stroke-opacity=".6"/>
-        <path d="M83 278q419-182 795 0" stroke="#5c987d" stroke-width="17"/><path d="M83 306q419-182 795 0" stroke="#74aa8a" stroke-width="14"/><path d="M114 266v59m123-95v56m125-78v51m122-62v51m123-33v51m124-5v53m125 9v53" stroke="#6b9d82" stroke-width="8"/>
-        <g fill="#68957e">${Array.from({length:16},(_,i)=>`<ellipse cx="${(i*149+40)%960}" cy="${380+i%5*36}" rx="24" ry="9"/><path d="m${(i*149+40)%960} ${373+i%5*36}-8-12 10 5 8-7 5 15Z" fill="${i%2?'#d2a5ad':'#e6d0bd'}"/>`).join('')}</g>
-        <path d="M37 0q18 86-20 267m51-267q31 114 2 245m766-245q-49 150-12 257m45-257q-37 82-20 239" stroke="#94ac75" stroke-width="13" stroke-linecap="round"/>
-      ` : ''}
-      ${geometric?'':`<g stroke="${lilies?'#d8ceba':'#8faebc'}" stroke-width="3" stroke-opacity=".35" stroke-linecap="round">${Array.from({length:68},(_,i)=>`<path d="m${(i*151+21)%960} ${(i*67+15)%600} 18-5"/>`).join('')}</g>`}
     `);
   }
   return wrap('extreme', scene, ['雪域速降', '浮空竞速', '海岸追风'][scene], `

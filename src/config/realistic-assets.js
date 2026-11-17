@@ -6,10 +6,10 @@ export const realisticScenes = Object.fromEntries(
   ['qing', 'baker', 'palace', 'shanhai', 'fantasy', 'apocalypse', 'wild', 'extreme', 'shanhe']
     .map(id => [id, [1, 2, 3].map(index => asset(`realistic-${id}-map-0${index}`))]),
 );
-realisticScenes.apocalypse[2] = asset('realistic-apocalypse-subway-map');
-realisticScenes.extreme[0] = asset('realistic-extreme-snowboard-descent-map');
-realisticScenes.extreme[1] = asset('realistic-extreme-floating-skateboard-map');
-realisticScenes.extreme[2] = asset('realistic-extreme-coastal-motorcycle-map');
+realisticScenes.apocalypse = [asset('realistic-apocalypse-map-02'), asset('realistic-apocalypse-map-01'), asset('realistic-apocalypse-subway-map')];
+realisticScenes.extreme[0] = asset('realistic-extreme-coastal-motorcycle-map');
+realisticScenes.extreme[1] = asset('realistic-extreme-snowboard-descent-map');
+realisticScenes.extreme[2] = asset('realistic-extreme-floating-skateboard-map');
 realisticScenes.wild[1] = asset('realistic-ice-age-map');
 realisticScenes.wild[2] = asset('realistic-deep-sea-city-map');
 realisticScenes.space = [asset('realistic-alien-ruins-map'), asset('realistic-mars-map'), asset('realistic-space-time-rift-map')];

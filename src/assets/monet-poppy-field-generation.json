@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-17",
+  "purpose": "名画漫游大厅封面与首张地图「印象花田」共用配图",
+  "artworkReference": "Claude Monet, Poppy Field at Argenteuil（莫奈《罂粟田》）",
+  "provenance": "原创生成的印象派场景，并非原作复制图",
+  "provider": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "imageSize": "landscape_16_9",
+  "prompt": "Exploration game scene background and world selection cover for an immersive journey into classic painting: An original oil landscape closely inspired by Claude Monet's Poppy Field at Argenteuil, authentic French Impressionism with lively visible short broken brushstrokes and tactile impasto. A sunlit rolling golden green meadow covered in vivid scarlet red wild poppies, red blooms particularly abundant in the left foreground and center, an inviting pale ochre footpath curving from the open foreground toward a distant cream and terracotta French village, small golden hay bales in the middle distance, elegant dark cypress trees and soft blue hills behind. Pale powder blue sky with thick ivory summer clouds, radiant warm late afternoon sunlight, lyrical painterly atmosphere, beautiful refined fine art color harmonies. Balanced panoramic 16:9 composition also suitable for a centered portrait crop, keep poppies and clear depth in central portion, horizon in upper third, immersive eye level perspective. No pond, no water lilies, no bridge, no people, no traveler, no picture frame, no text, no watermark, no photographic rendering, no flat vector graphics.",
+  "original": "monet-poppy-field-original.jpg",
+  "originalDimensions": [2560, 1440],
+  "displayImage": "monet-poppy-field.webp",
+  "displayDimensions": [1920, 1080],
+  "processing": "Pillow LANCZOS resize, WebP quality 86, method 6; viewport-dependent object-fit cover",
+  "videos": [
+    {
+      "map": "印象花田",
+      "source": "名画漫游-印象花田.mp4",
+      "asset": "art-poppy-field-exploration.mp4"
+    },
+    {
+      "map": "无尽阶梯",
+      "source": "名画漫游-无尽阶梯new.mp4",
+      "asset": "art-stairs-exploration-v2.mp4"
+    },
+    {
+      "map": "雅典学院",
+      "source": "名画漫游-雅典学院new.mp4",
+      "asset": "art-athens-exploration-v2.mp4"
+    }
+  ],
+  "videoImport": {
+    "sourceFolder": "用户提供的世界模型录屏目录",
+    "dimensions": [1280, 720],
+    "durationSeconds": 60,
+    "framesPerSecond": 24,
+    "videoCodec": "h264",
+    "audioCodec": "opus",
+    "processing": "ffmpeg -map 0:v:0 -map 0:a:0 -c copy -movflags +faststart；保留原音轨，用户原文件不变"
+  }
+}

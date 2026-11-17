@@ -54,6 +54,7 @@ const paths = {
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   back: '<path d="m12 5-7 7 7 7M5 12h15"/>',
+  logout: '<path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 7l5 5-5 5M9 12h12"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
   settings: '<path d="m9 3-.6 2.4-2.3 1L4 5.8 2 9l1.8 1.8v2.5L2 15l2 3.2 2.1-.6 2.3 1L9 21h6l.6-2.4 2.3-1 2.1.6 2-3.2-1.8-1.7v-2.5L22 9l-2-3.2-2.1.6-2.3-1L15 3H9Z"/><circle cx="12" cy="12" r="3"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .3c0 1.8-2.5 2-2.5 3.7M12 16h.01"/>',
@@ -553,7 +554,19 @@ function studioPage() {
 
 const durationLabel = ms => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 function personalMenu() {
-  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span><span class="account-username">${escapeHTML(currentUsername)}</span>${icon('chevron')}</summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作">${page === 'explore' ? `<button data-action="invite">${icon('people')}<span>邀请好友</span></button>` : ''}<button data-action="logout">${icon('back')}<span>退出登录</span></button></nav></div></details>`;
+  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar" aria-hidden="true">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作"><button data-action="invite">${icon('people')}<span>邀请好友</span></button><button data-action="logout">${icon('logout')}<span>退出登录</span></button></nav></div></details>`;
+}
+function invitationDetails() {
+  const inWorld = page === 'explore' && !!activeWorldId;
+  const title = inWorld ? selected.title : 'Amnis';
+  const headline = `来${inWorld ? '' : ' '}${title}，`;
+  const promise = inWorld ? '和我一起探索。' : '开启你的世界。';
+  return {
+    title, headline, promise,
+    image: inWorld ? selected.image : new URL('./assets/amnis-world-threshold.webp', import.meta.url).href,
+    description: inWorld ? `邀请的世界：${title}。当前为邀请卡预览，多人会话待接入。` : '分享 Amnis 给好友，登录后选择或创建自己的世界。',
+    copy: `${headline}${promise}\n来自 ${currentUsername} 的 Amnis 邀请\n${new URL(import.meta.env.BASE_URL, window.location.origin).href}`,
+  };
 }
 function closePersonalMenu() { document.querySelector('.personal-menu')?.removeAttribute('open'); }
 document.addEventListener('toggle', event => {
@@ -731,17 +744,17 @@ function clearReferenceDraft() {
 function showDialog(type) {
   if (activeWorldId && page === 'explore' && exploration.blocking) return;
   if (type === 'chat' && !exploration.active) return;
-  if (!['create','help','rename','delete','delete-photo','character'].includes(type) && !activeWorldId) return;
+  if (!['create','invite','help','rename','delete','delete-photo','character'].includes(type) && !activeWorldId) return;
   if (type === 'create' && dialog !== 'create') clearReferenceDraft();
   worldVoice.cancel();
   dialog = type;
   if (type === 'chat') exploration.pauseForDialogue();
+  priorFocus = document.activeElement.closest('.personal-menu')?.querySelector('summary') || document.activeElement;
   closePersonalMenu();
   studioMedia.stop();
   movement.stop();
   seedWorld.setPaused(true);
   if (type === 'chat') void seedWorld.suspendForDialogue();
-  priorFocus = document.activeElement;
   const surface = document.querySelector('.game-stage,.world-lobby,.memory-page');
   if (surface) surface.inert = true;
   const panel = document.querySelector('.game-panel');
@@ -822,7 +835,10 @@ function showDialog(type) {
     if (!photo) { closeDialog(); return; }
     body = `<div class="dialog-copy"><h2>删除这张照片？</h2><p>${escapeHTML(photo.worldTitle)} · ${escapeHTML(photo.spot)}<br>删除后无法恢复，你可以先下载保存。</p><div class="delete-actions"><button class="secondary" data-action="close">保留照片</button><button class="primary danger-button" data-action="confirm-delete-photo">${icon('trash')}删除照片</button></div></div>`;
   }
-  if(type === 'invite') body = `<div class="invite-image"><img src="${selected.image}" alt="${escapeHTML(selected.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>来${escapeHTML(selected.title)}，<br>和我一起探索。</h2><span>来自 Stacey 的世界邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>邀请的世界：${escapeHTML(selected.title)}。当前为邀请卡预览，多人会话待接入。</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
+  if(type === 'invite') {
+    const invitation = invitationDetails();
+    body = `<div class="invite-image"><img src="${invitation.image}" alt="${escapeHTML(invitation.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>${escapeHTML(invitation.headline)}<br>${escapeHTML(invitation.promise)}</h2><span>来自 ${escapeHTML(currentUsername)} 的邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>${escapeHTML(invitation.description)}</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
+  }
   if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在世界首页查看本世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页整理形象与碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
   if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='rename'?'rename-dialog':''} ${type==='character'?'character-picker-dialog':''}" role="dialog" aria-modal="true" ${type==='character'?'aria-labelledby="character-picker-heading" aria-describedby="character-picker-description"':`aria-label="${({create:'创建世界',rename:'重命名世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"`}><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
@@ -1080,7 +1096,7 @@ document.addEventListener('click', e => {
     travelMedia.capture(captureMeta(), document.querySelector('.game-stage')).finally(() => movement.resume());
   }
   if(action==='copy') {
-    const copy=`来${selected.title}，和我一起做个梦。${selected.line}——来自 Stacey 的 Amnis 世界邀请（概念预览）`;
+    const copy = invitationDetails().copy;
     if(navigator.clipboard) navigator.clipboard.writeText(copy).then(()=>toast('邀请文案已复制')).catch(()=>toast('浏览器不支持复制，可直接选取邀请卡文案。'));
     else toast('浏览器不支持复制，可直接选取邀请卡文案。');
   }

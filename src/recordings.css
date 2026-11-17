@@ -8,29 +8,27 @@
   .memory-entry .dream-fragment-spark { transition: opacity .12s ease; }
 }
 .memories-game-panel .game-panel-scroll { padding: 0; }
-.personal-menu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; color: #fff2d5; }
+.personal-menu > summary { cursor: pointer; list-style: none; display: grid; place-items: center; width: 44px; min-height: 44px; border-radius: 50%; color: #fff2d5; }
 .personal-menu > summary::-webkit-details-marker { display: none; }
-.personal-menu > summary .game-player-avatar { width: 36px; height: 36px; }
-.account-username { max-width: 88px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; letter-spacing: .2px; text-shadow: 0 1px 5px #14302380; }
-.personal-menu > summary > .icon { width: 10px; height: 10px; transform: rotate(90deg); opacity: .7; transition: transform .18s; }
-.personal-menu[open] > summary > .icon { transform: rotate(-90deg); }
-.personal-menu > summary:focus-visible { outline: 1px solid #f4e3b9; outline-offset: 4px; border-radius: 5px; }
-.personal-dropdown { position: absolute; right: 0; top: calc(100% + 10px); width: 180px; padding: 10px; color: #f8f1df; background: #20392ed9; border: 1px solid #f7ebce24; border-radius: 10px; box-shadow: 0 8px 24px #071f2930; backdrop-filter: blur(24px); }
-.personal-identity { padding: 6px 9px 12px; border-bottom: 1px solid #fff5d51c; margin-bottom: 5px; overflow-wrap: anywhere; }
-.personal-identity strong { font-size: 13px; font-weight: 500; }
-.personal-dropdown nav > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 9px; border-radius: 5px; font-size: 13px; color: inherit; text-align: left; }
-.personal-dropdown nav > button .icon { width: 17px; height: 17px; opacity: .8; }
-.personal-dropdown nav > button:hover { background: #fff5d50d; }
+.personal-menu > summary .game-player-avatar { width: 36px; height: 36px; border-width: 1px; transition: background .18s, box-shadow .18s; }
+.personal-menu > summary:hover .game-player-avatar { background: #efe5cb; }
+.personal-menu[open] > summary .game-player-avatar { box-shadow: 0 0 0 3px #e7cf9d18; }
+.personal-menu > summary:focus-visible { outline: 1px solid #f4e3b9; outline-offset: 2px; }
+.personal-dropdown { position: absolute; right: 0; top: calc(100% + 9px); width: 196px; max-width: calc(100dvw - 32px); padding: 8px; color: #f8f1df; background: #13282838; border: 1px solid #e7cf9d15; border-radius: 12px; box-shadow: 0 6px 18px #06171414; backdrop-filter: blur(24px) saturate(80%); -webkit-backdrop-filter: blur(24px) saturate(80%); }
+.personal-identity { padding: 8px 10px 12px; border-bottom: 1px solid #e7cf9d1c; margin-bottom: 6px; overflow-wrap: anywhere; color: #f8f1dfb3; }
+.personal-identity strong { font-size: 12px; line-height: 1.7; font-weight: 400; letter-spacing: .3px; }
+.personal-dropdown nav > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: 400; line-height: 1.5; color: inherit; text-align: left; transition: background .16s, color .16s; }
+.personal-dropdown nav > button .icon { width: 16px; height: 16px; stroke-width: 1.4; color: #e7cf9dcc; }
+.personal-dropdown nav > button:hover { background: #e7cf9d0d; color: #fff8e8; }
 .personal-dropdown nav > button:focus-visible { outline: 1px solid #f4e3b9; outline-offset: -1px; }
 .personal-dropdown nav > button:disabled { opacity: .4; cursor: wait; }
-@media (max-width: 850px) {
-  .hud-actions .account-username { display: none; }
-}
 @media (max-width: 600px) {
-  .personal-menu > summary { min-height: 40px; gap: 6px; }
   .personal-menu > summary .game-player-avatar { display: grid; width: 32px; height: 32px; font-size: 16px; }
-  .lobby-actions .account-username { display: none; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .personal-menu[open] .personal-dropdown { animation: personal-menu-arrive .14s ease-out; }
+}
+@keyframes personal-menu-arrive { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .memories-game-panel { max-width: 1080px; }
 .travel-archive { padding: 26px 32px 40px; }
 .memory-page { min-height: 100dvh; background: #f5f5ed; color: var(--ink); }

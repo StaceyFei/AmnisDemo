@@ -1,4 +1,4 @@
-import { raphaelSchoolOfAthensSource, escherEndlessStaircaseSource } from './artwork-sources.js';
+import { raphaelSchoolOfAthensSource, escherEndlessStaircaseSource, monetPoppyFieldSource } from './artwork-sources.js';
 import { realisticScenes, realisticWorldCovers, realisticPrompt } from './realistic-assets.js';
 
 const prehistoric = 'Cinematic realistic prehistoric expedition landscape, majestic anatomically accurate Brachiosaurus with an extremely long upright neck browsing tall trees beside a luminous turquoise lake, smaller dinosaur herd in the distance, lush tree ferns and palms, hazy volcanic peaks and waterfalls, warm golden sunlight, open grassy observation path in foreground, emerald sand and lake blue palette, premium adventure film environment, no modern park gates, no people, no text, no watermark, no gore';
@@ -10,7 +10,7 @@ const timeRift = 'Exploration game scene background for Time Rift: cinematic pho
 const castle = 'Cinematic hand painted epic western high fantasy landscape, ancient white stone castle with tall towers above a lush emerald valley, arched stone bridge and medieval village, majestic dragon flying across a copper sunset sky, waterfalls and distant mountains, open foreground meadow trail, enchanted adventurous atmosphere, highly detailed fantasy game concept art, no text, no watermark';
 const escher = 'Immersive original impossible architectural world inspired by M C Escher, monumental endless staircases connecting in contradictory directions, interlocking stone galleries and archways with multiple gravity orientations, intricate black and white lithographic linework and cross hatching, warm ivory charcoal and graphite palette, mysterious elegant geometric perspective illusion, open foreground staircase landing suitable for walking into the artwork, panoramic composition, original arrangement, no colorful night sky, no stars, no gallery frames, no text, no watermark';
 const schoolOfAthens = 'Raphael, The School of Athens, Renaissance fresco, faithful original composition with Plato and Aristotle at the center, groups of ancient Greek philosophers gathered on broad marble steps, monumental classical arches and coffered vaults, balanced linear perspective, warm ivory stone and muted terracotta blue robes, original fresco colors and detail, no added people, no modern objects, no text, no watermark';
-const waterLilies = 'Immersive walkable garden inspired by Claude Monet Water Lilies, serene lily pond with pink white water lilies, curved Japanese green wooden footbridge, willow reflections and dappled sunlight, impressionist painterly oil brushstrokes and soft pastel greens lavender rose colors, open garden path in foreground, no gallery frames, no text, no watermark';
+const poppyField = 'Immersive original landscape inspired by Claude Monet Poppy Field at Argenteuil, sunlit rolling golden green meadow filled with vivid scarlet red wild poppies, pale ochre footpath winding toward a distant cream and terracotta French village, small golden hay bales, dark cypress trees and soft blue hills, powder blue sky with ivory summer clouds, authentic impressionist oil brushstrokes and tactile impasto, open foreground, no pond, no water lilies, no people, no gallery frames, no text, no watermark';
 const snow = 'Cinematic photorealistic alpine snowboard descent, broad groomed downhill snow slope with colorful red blue orange yellow slalom flags and carved snowboard tracks winding into a deep mountain valley, immense jagged snow covered rocky peaks, sparse frosted evergreen trees and granite boulders along the edges, graphite snowboard with two black bindings and a black helmet with red goggles on a snow bank at the right foreground, clear open central track for exploration, crisp blue sky and bright winter morning light with natural cool shadows, sharp clean snow texture and expansive downhill perspective, no people, no ski lift, no skis, no parachutes, no blurred sparkles, no text, no logo, no watermark';
 
 // All preset worlds share this list; their NPCs live in npcs.js under the same ID.
@@ -77,29 +77,40 @@ export const worldConfig = [
   {
     id: 'apocalypse', title: '末世求生', english: 'WHEN THE WORLD FALLS SILENT', short: '废土余生', tag: '末世求生', color: '#756044', light: '#eae4d8', number: '05',
     line: '世界安静之后，仍有人等你归来。', description: '停电后的城市被灰雨笼罩，废墟里响起一段求救广播。<br>循着微弱的信号，寻找最后一处亮着灯的避难所。',
-    location: '旧城 · 避难所入口', weather: '灰雨 · 9°C',
-    spots: ['七号避难所', '废墟商业街', '废弃地铁站'], outfit: ['旧城工装', '废土风衣', '救援战术服'], vignette: '雨中的最后一段广播',
+    location: '旧城 · 废墟商业街', weather: '灰雨 · 9°C',
+    spots: ['废墟商业街', '七号避难所', '废弃地铁站'], outfit: ['废土风衣', '旧城工装', '救援战术服'], vignette: '雨中的最后一段广播',
     sceneReplaySources: [
-      new URL('../assets/apocalypse-shelter-exploration.mp4', import.meta.url).href,
       new URL('../assets/apocalypse-street-exploration.mp4', import.meta.url).href,
+      new URL('../assets/apocalypse-shelter-exploration.mp4', import.meta.url).href,
       new URL('../assets/apocalypse-subway-exploration.mp4', import.meta.url).href,
     ],
     otherScenePrompts: [
-      'Cinematic hand painted deserted post apocalyptic shopping street, abandoned shop fronts with broken glass and sagging metal awnings, rusted bus and cracked asphalt puddles, vines over weathered concrete buildings, slate blue rain and low fog with one small hopeful amber window, open foreground for exploration, no people, no gore, no text, no watermark',
+      'Cinematic hand painted post apocalyptic city environment for an immersive exploration game, deserted modern city after a blackout, weathered concrete towers with broken windows, overgrown abandoned avenue, cracked asphalt and a rusted abandoned bus, fortified underground shelter entrance on the left with one warm amber lamp, distant radio tower rising through blue gray rain and low fog, scattered weeds and wet reflections, restrained slate blue charcoal and olive palette with subtle warm amber light, melancholic yet hopeful atmosphere, beautiful detailed animated film concept art, wide eye level composition with open foreground for walking, no people, no gore, no text, no watermark',
       'Cinematic post apocalyptic abandoned underground subway station, spacious walkable platform, weathered concrete pillars and flaking pale gray tiled walls receding into a dark arched tunnel, derelict olive gray metro train with broken windows along the right side tracks, rusted rails and cracked platform tiles with shallow puddles, abandoned benches and scattered cables, cold slate blue daylight from a distant stairwell and small warm amber emergency lamps, restrained slate blue charcoal and muted olive palette, melancholic yet hopeful survival atmosphere, eye level wide composition with clear open foreground, no people, no gore, no signs, no readable text, no logos, no watermark',
     ],
-    prompt: 'Cinematic hand painted post apocalyptic city environment for an immersive exploration game, deserted modern city after a blackout, weathered concrete towers with broken windows, overgrown abandoned avenue, cracked asphalt and a rusted abandoned bus, fortified underground shelter entrance on the left with one warm amber lamp, distant radio tower rising through blue gray rain and low fog, scattered weeds and wet reflections, restrained slate blue charcoal and olive palette with subtle warm amber light, melancholic yet hopeful atmosphere, beautiful detailed animated film concept art, wide eye level composition with open foreground for walking, no people, no gore, no text, no watermark',
+    prompt: 'Cinematic hand painted deserted post apocalyptic shopping street, abandoned shop fronts with broken glass and sagging metal awnings, rusted bus and cracked asphalt puddles, vines over weathered concrete buildings, slate blue rain and low fog with one small hopeful amber window, open foreground for exploration, no people, no gore, no text, no watermark',
   },
   {
-    id: 'fairytale', title: '童话秘境', english: 'ONCE UPON A WONDER', short: '迪士尼童话', tag: '梦幻童话', number: '12', color: '#7396bb', light: '#f2e7f0',
-    line: '翻过故事的第一页，走进你的从前。', description: '跟随白兔走入爱丽丝的仙境，拜访白雪公主的森林小屋。<br>午夜钟声响起前，去参加灰姑娘的星光舞会。',
-    location: '故事之森 · 爱丽丝仙境', weather: '午后微光 · 23°C', sceneWeathers: ['午后微光 · 23°C', '林间晴光 · 20°C', '星夜 · 18°C'],
-    spots: ['爱丽丝仙境', '白雪公主森林', '灰姑娘舞会'], outfit: ['仙境漫游裙', '森林童话斗篷', '星光舞会礼服'], vignette: '白兔的怀表与午夜请柬',
-    coverPrompt: 'Disney animated fairy tale style cinematic castle key art, beautiful towering pink and ivory princess castle with many slender sapphire blue conical turrets and golden finials, sweeping white marble bridge over a sparkling turquoise moat, lush emerald gardens and pink flowering trees, luminous peach pink clouds in a brilliant sky blue sunset, elegant golden shooting star arc over the castle and delicate sparkling pixie dust, joyful magical romantic atmosphere, rich jewel colors refined hand painted animation background with soft dimensional lighting, central tall castle filling upper two thirds of narrow vertical portrait composition, darker garden foreground for title, no text, no logo, no watermark',
-    prompt: 'Disney classic animated Alice in Wonderland style cinematic environment, enormous vibrant rose pink and lavender mushrooms framing a winding cream garden path, whimsical afternoon tea table with elegant porcelain teapot and colorful mismatched cups, charming white rabbit with a golden pocket watch beside the path, floating playing cards and ornate clock in curling branches, bright emerald and mint green gardens peach sunlight and golden pixie dust, joyful expressive animation shapes refined hand painted textures soft dimensional lighting and luminous saturated colors, central composition readable in a narrow cover crop, no text, no logo, no watermark',
+    id: 'fairytale', title: '指尖童话', english: 'FINGERTIP FAIRY TALES', short: '手作奇境', tag: '手作童话', number: '12', color: '#739b7a', light: '#eef1e3', artStyle: 'fairytale',
+    line: '一缕羊毛、一团黏土、一张纸，织出小小世界。', description: '在这里，羊毛织成起伏的牧场，黏土捏出温暖的小镇，一张纸折起连绵山河。<br>跟随露米穿过三个手作世界，寻找藏在纹理、指痕与折痕里的童话。',
+    location: '手作世界 · 黏土小镇', weather: '午后晴光 · 24°C', sceneWeathers: ['午后晴光 · 24°C', '暖阳 · 22°C', '山间微风 · 20°C'],
+    spots: ['黏土小镇', '毛毡牧场', '纸雕山河'], outfit: ['手作漫游装', '牧场针织披肩', '纸艺旅行斗篷'], vignette: '藏在指尖的三种童话',
+    coverSource: new URL('../assets/craft-fairytale-cover.webp', import.meta.url).href,
+    sceneSource: new URL('../assets/craft-fairytale-clay.webp', import.meta.url).href,
+    otherSceneSources: [
+      new URL('../assets/craft-fairytale-felt.webp', import.meta.url).href,
+      new URL('../assets/craft-fairytale-paper.webp', import.meta.url).href,
+    ],
+    sceneReplaySources: [
+      new URL('../assets/fairytale-clay-exploration.mp4', import.meta.url).href,
+      new URL('../assets/fairytale-felt-exploration.mp4', import.meta.url).href,
+      new URL('../assets/fairytale-paper-exploration.mp4', import.meta.url).href,
+    ],
+    coverPrompt: 'World selection cover for Fingertip Fairy Tales, tactile handcrafted miniature landscape linking a green wool felt sheep pasture and cream crochet windmill, a pastel modeling clay town with terracotta roofs, and layered teal folded paper mountains and curled clouds, a single winding ivory path, warm daylight, vertical macro diorama photography, visible wool fibers clay modeling marks and crisp paper folds, no people, no text, no watermark',
+    prompt: 'Exploration game map background for Clay Town, handmade stop motion miniature village sculpted from modeling clay, pastel cream coral mint blue houses and terracotta roofs, rounded doors circular windows and plump clay trees, blue toy car, sandy lane through open foreground, subtle thumb impressions matte clay texture, warm afternoon sun, eye level macro diorama photography, no people, no text, no watermark',
     otherScenePrompts: [
-      'Disney classic animated Snow White style enchanted forest landscape, charming curving half timbered cottage with moss covered red terracotta roof and seven small wooden stools outside, golden glowing arched windows, friendly woodland deer songbirds and a bright red apple in a wicker basket, rich emerald trees with pink flowering branches and beautiful sunbeams, open winding garden path, warm welcoming fairytale atmosphere, refined hand painted animation texture expressive rounded forms rich luminous colors and soft dimensional lighting, no text, no logo, no watermark',
-      'Disney animated Cinderella style magical midnight ballroom landscape, magnificent pink ivory and sapphire blue princess castle with graceful slender turrets tall glowing arched windows and sweeping marble staircase, luminous crystal slipper on a velvet cushion in foreground, elegant golden pumpkin carriage beside pink roses, clock tower approaching midnight, rich royal blue and lavender night sky sparkling stars and a golden shooting star trail, champagne chandeliers visible through ballroom doors, romantic cinematic animation composition with refined painterly detail soft luminous lighting and jewel colors, open terrace for walking into the story, no text, no logo, no watermark',
+      'Exploration game map background for Felt Pasture, handcrafted stop motion miniature rolling green needle felt and knitted wool hills, cream crochet windmill with dark blades, fluffy white wool sheep by wooden fences, blue felt sky and stitched clouds, winding clear foreground path, warm daylight, visible wool fibers and embroidery, eye level macro diorama photography, no people, no text, no watermark',
+      'Exploration game map background for Paper Mountains and Rivers, layered teal jade folded paper mountains, turquoise cut paper river and ivory angular zigzag paper bridge leading from open foreground into a valley, curled white paper clouds and yellow origami birds, visible paper grain crisp folds and layered warm shadows, eye level paper sculpture photography, no people, no text, no watermark',
     ],
     player: { appearance: ['仙境旅人', '故事公主', '森林精灵'], accessory: ['不佩戴', '星光魔法杖', '珍珠蝴蝶结'] },
   },
@@ -151,38 +162,39 @@ export const worldConfig = [
   },
   {
     id: 'art', title: '名画漫游', english: 'STEP INSIDE THE BRUSHSTROKES', short: '画中奇旅', tag: '艺术漫游', number: '09', color: '#638e86', light: '#e4eee1',
-    line: '越过画框，走入思想与光影交汇的长廊。', description: '从拉斐尔《雅典学院》的长廊出发，走近莫奈的睡莲倒影。<br>最后进入艾舍尔的无尽阶梯，漫游三位画家的世界。',
-    location: '画境 · 雅典学院', weather: '画境 · 静谧',
-    spots: ['雅典学院', '睡莲花园', '无尽阶梯'], outfit: ['古典画境衣', '睡莲漫游装', '黑白几何衣'], vignette: '拉斐尔《雅典学院》',
+    line: '越过画框，走入色彩与光影交汇的世界。', description: '从莫奈《罂粟田》启发的印象花田出发，穿过艾舍尔的无尽阶梯。<br>最后抵达拉斐尔《雅典学院》，漫游三位画家的世界。',
+    location: '画境 · 印象花田', weather: '画境 · 静谧',
+    spots: ['印象花田', '无尽阶梯', '雅典学院'], outfit: ['印象漫游装', '黑白几何衣', '古典画境衣'], vignette: '印象花田中的一束光',
     sceneReplaySources: [
-      new URL('../assets/art-athens-exploration.mp4', import.meta.url).href,
-      new URL('../assets/art-lilies-exploration.mp4', import.meta.url).href,
-      new URL('../assets/art-stairs-exploration.mp4', import.meta.url).href,
+      new URL('../assets/art-poppy-field-exploration.mp4', import.meta.url).href,
+      new URL('../assets/art-stairs-exploration-v2.mp4', import.meta.url).href,
+      new URL('../assets/art-athens-exploration-v2.mp4', import.meta.url).href,
     ],
-    prompt: schoolOfAthens, sceneSource: raphaelSchoolOfAthensSource,
-    coverPrompt: schoolOfAthens, coverSource: raphaelSchoolOfAthensSource,
-    otherSceneSources: [null, escherEndlessStaircaseSource], otherScenePrompts: [
-      waterLilies,
+    prompt: poppyField, sceneSource: monetPoppyFieldSource,
+    coverPrompt: poppyField, coverSource: monetPoppyFieldSource,
+    otherSceneSources: [escherEndlessStaircaseSource, raphaelSchoolOfAthensSource], otherScenePrompts: [
       escher,
+      schoolOfAthens,
     ],
     player: { appearance: ['画中旅人', '印象派画家', '逐光收藏家'], accessory: ['不佩戴', '调色盘胸饰', '画笔挂饰'] },
   },
   {
     id: 'extreme', title: '极限逐风', english: 'CHASE THE WIND, FEEL THE SPEED', short: '疾速逐风', tag: '极限运动', number: '10', color: '#397f9a', light: '#e0edf2',
-    line: '滑过雪岭，竞逐浮空，沿海岸追风。', description: '在雪域速降挑战急速滑降，踏上滑板穿越浮空竞速的悬空赛道，再骑上摩托沿海岸追风。<br>把每一次出发，变成值得回望的瞬间。',
-    location: '阿尔卑斯 · 雪岭基地', weather: '晴雪 · −8°C', sceneWeathers: ['晴雪 · −8°C', '赛道晴暖 · 23°C', '海风晴朗 · 17°C'],
-    spots: ['雪域速降', '浮空竞速', '海岸追风'], sceneThemes: ['extreme', 'extreme', 'extreme'],
+    line: '沿海岸追风，滑过雪岭，竞逐浮空。', description: '骑上摩托沿海岸追风，在雪域速降挑战急速滑降，再踏上滑板穿越浮空竞速的悬空赛道。<br>把每一次出发，变成值得回望的瞬间。',
+    location: '地中海 · 滨海公路', weather: '海风晴朗 · 17°C', sceneWeathers: ['海风晴朗 · 17°C', '晴雪 · −8°C', '赛道晴暖 · 23°C'],
+    spots: ['海岸追风', '雪域速降', '浮空竞速'], sceneThemes: ['extreme', 'extreme', 'extreme'],
     sceneReplaySources: [
+      new URL('../assets/extreme-coastal-wind-exploration.mp4', import.meta.url).href,
       new URL('../assets/extreme-snow-descent-exploration.mp4', import.meta.url).href,
       new URL('../assets/extreme-floating-race-exploration.mp4', import.meta.url).href,
-      new URL('../assets/extreme-coastal-wind-exploration.mp4', import.meta.url).href,
     ],
-    outfit: ['雪山滑雪服', '浮空滑板护具', '摩托骑行服'], vignette: '雪域速降 · 浮空竞速 · 海岸追风',
-    prompt: snow, otherScenePrompts: [
+    outfit: ['摩托骑行服', '雪山滑雪服', '浮空滑板护具'], vignette: '海岸追风 · 雪域速降 · 浮空竞速',
+    prompt: 'Cinematic photorealistic coastal motorcycle adventure, sweeping asphalt highway along Mediterranean sea cliffs, turquoise ocean on the left, steel guardrails and red white kerbs, pale stone houses and rock tunnel on the right, distant suspension bridge, black and yellow sports motorcycle on the right shoulder, warm golden sunset and natural sea haze, spacious open central foreground, realistic road and motorcycle proportions, no cars, no skateboards, no parachutes, no people, no text, no watermark',
+    otherScenePrompts: [
+      snow,
       'Cinematic photorealistic futuristic hover skateboard raceway, broad elevated metallic track with cyan illuminated edges winding through floating rocky islands above clouds, ancient stone temple with a luminous blue circular portal ahead, lush cliffside waterfalls, clear sunny blue sky, recognizable wheel-less hovering skateboard and gray protective helmet at the right edge of the foreground, spacious clear central track for exploration, realistic brushed metal stone and vegetation, no cars, no motorcycles, no parachutes, no people, no text, no watermark',
-      'Cinematic photorealistic coastal motorcycle adventure, sweeping asphalt highway along Mediterranean sea cliffs, turquoise ocean on the left, steel guardrails and red white kerbs, pale stone houses and rock tunnel on the right, distant suspension bridge, black and yellow sports motorcycle on the right shoulder, warm golden sunset and natural sea haze, spacious open central foreground, realistic road and motorcycle proportions, no cars, no skateboards, no parachutes, no people, no text, no watermark',
     ],
-    player: { appearance: ['雪线滑手', '浮空滑板手', '海岸骑手'], accessory: ['不佩戴', '运动计时器', '安全锁扣'] },
+    player: { appearance: ['海岸骑手', '雪线滑手', '浮空滑板手'], accessory: ['不佩戴', '运动计时器', '安全锁扣'] },
   },
   {
     id: 'shanhe', title: '山河纵横', english: 'ACROSS MOUNTAINS AND RIVERS', short: '纵横山河', tag: '山河旅行', number: '11', color: '#527e72', light: '#e6eee7',

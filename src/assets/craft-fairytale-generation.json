@@ -1,0 +1,100 @@
+{
+  "worldId": "fairytale",
+  "title": "指尖童话",
+  "currentSceneOrder": ["黏土小镇", "毛毡牧场", "纸雕山河"],
+  "updatedAt": "2026-11-17",
+  "imageService": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "imagePurpose": "Match the tactile handmade style of the supplied exploration videos.",
+  "images": [
+    {
+      "name": "指尖童话",
+      "original": "src/assets/craft-fairytale-cover-original.jpg",
+      "output": "src/assets/craft-fairytale-cover.webp",
+      "image_size": "portrait_16_9",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "runtimePrompt": "World selection cover for Fingertip Fairy Tales, tactile handcrafted miniature landscape linking a green wool felt sheep pasture and cream crochet windmill, a pastel modeling clay town with terracotta roofs, and layered teal folded paper mountains and curled clouds, a single winding ivory path, warm daylight, vertical macro diorama photography, visible wool fibers clay modeling marks and crisp paper folds, no people, no text, no watermark"
+    },
+    {
+      "name": "毛毡牧场",
+      "original": "src/assets/craft-fairytale-felt-original.jpg",
+      "output": "src/assets/craft-fairytale-felt.webp",
+      "image_size": "landscape_16_9",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "runtimePrompt": "Exploration game map background for Felt Pasture, handcrafted stop motion miniature rolling green needle felt and knitted wool hills, cream crochet windmill with dark blades, fluffy white wool sheep by wooden fences, blue felt sky and stitched clouds, winding clear foreground path, warm daylight, visible wool fibers and embroidery, eye level macro diorama photography, no people, no text, no watermark"
+    },
+    {
+      "name": "黏土小镇",
+      "original": "src/assets/craft-fairytale-clay-original.jpg",
+      "output": "src/assets/craft-fairytale-clay.webp",
+      "image_size": "landscape_16_9",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "runtimePrompt": "Exploration game map background for Clay Town, handmade stop motion miniature village sculpted from modeling clay, pastel cream coral mint blue houses and terracotta roofs, rounded doors circular windows and plump clay trees, blue toy car, sandy lane through open foreground, subtle thumb impressions matte clay texture, warm afternoon sun, eye level macro diorama photography, no people, no text, no watermark"
+    },
+    {
+      "name": "纸雕山河",
+      "original": "src/assets/craft-fairytale-paper-original.jpg",
+      "output": "src/assets/craft-fairytale-paper.webp",
+      "image_size": "landscape_16_9",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "runtimePrompt": "Exploration game map background for Paper Mountains and Rivers, layered teal jade folded paper mountains, turquoise cut paper river and ivory angular zigzag paper bridge leading from open foreground into a valley, curled white paper clouds and yellow origami birds, visible paper grain crisp folds and layered warm shadows, eye level paper sculpture photography, no people, no text, no watermark"
+    }
+  ],
+  "videos": [
+    {
+      "scene": "毛毡牧场",
+      "source": "/Users/bytedance/Desktop/世界模型录屏/指尖童话-毛毡牧场.mp4",
+      "output": "src/assets/fairytale-felt-exploration.mp4",
+      "durationSeconds": 60,
+      "videoCodec": "h264",
+      "audioCodec": "opus",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "frameRate": 24,
+      "processing": "Stream copy with MP4 faststart; original audio preserved."
+    },
+    {
+      "scene": "黏土小镇",
+      "source": "/Users/bytedance/Desktop/世界模型录屏/指尖童话-粘土小镇.mp4",
+      "output": "src/assets/fairytale-clay-exploration.mp4",
+      "durationSeconds": 60,
+      "videoCodec": "h264",
+      "audioCodec": "opus",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "frameRate": 24,
+      "processing": "Stream copy with MP4 faststart; original audio preserved."
+    },
+    {
+      "scene": "纸雕山河",
+      "source": "/Users/bytedance/Desktop/世界模型录屏/指尖童话-纸雕山河.mp4",
+      "output": "src/assets/fairytale-paper-exploration.mp4",
+      "durationSeconds": 60,
+      "videoCodec": "h264",
+      "audioCodec": "opus",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "frameRate": 24,
+      "processing": "Stream copy with MP4 faststart; original audio preserved."
+    }
+  ],
+  "characterPolicy": "Existing Lumi portrait, map image and both player identities retained.",
+  "spelling": "The source video uses 粘土; all displayed scene names use 黏土."
+}

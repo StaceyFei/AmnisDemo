@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-11-17",
+  "purpose": "Logged-out Amnis page hero, visually consistent with the forest green and warm gold world lobby.",
+  "service": "https://copilot-cn.bytedance.net/api/ide/v1/text_to_image",
+  "image_size": "landscape_16_9",
+  "original": "src/assets/amnis-world-threshold-original.jpg",
+  "webAsset": "src/assets/amnis-world-threshold.webp",
+  "webDimensions": [1920, 1080],
+  "webBytes": 346546,
+  "artDirection": "One freestanding gold and weathered stone arched doorway in a misty forest lake, opening onto floating emerald islands, fine waterfalls and an ivory temple above a cloud sea. Deep forest green, teal, ivory and warm gold, physically realistic materials, dark negative space for separately rendered login controls.",
+  "motion": "CSS entrance sequence, gentle image depth movement and submit-arrow hover; disabled under prefers-reduced-motion."
+}
