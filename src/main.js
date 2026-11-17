@@ -446,7 +446,7 @@ function worldHome() {
     <div class="lobby-bottom"><span>选择一个世界，开启或继续你的旅程</span>${list.length>4?`<div><button class="game-icon-button" data-action="portal-prev" aria-label="查看前面的世界">${icon('back')}</button><button class="game-icon-button" data-action="portal-next" aria-label="查看后面的世界">${icon('arrow')}</button></div>`:'<span>✧</span>'}</div>
     </section>
     <div class="lobby-utility"><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button><span>概念体验 · 世界模型待接入</span></div>
-    <footer class="lobby-powered"><span>POWERED BY AMNIS</span><small>世界模型的实时传输与渲染，由 火山引擎 Amnis 实时多模态平台支持</small></footer>
+    <footer class="lobby-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
   </main>`;
 }
 

@@ -49,7 +49,7 @@ export function showLogin(app, onLogin) {
         <p class="login-welcome-note"><span aria-hidden="true"></span>你的下一段旅程，正在等待。</p>
       </section>
     </div>
-    <footer class="login-powered"><span>POWERED BY AMNIS</span><small>世界模型的实时传输与渲染</small></footer>
+    <footer class="login-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
   </main>`;
   const form = app.querySelector('form'), button = app.querySelector('.login-submit'), error = app.querySelector('.login-error');
   const password = app.querySelector('#login-password'), toggle = app.querySelector('.login-toggle');
