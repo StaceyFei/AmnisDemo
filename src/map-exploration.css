@@ -25,10 +25,10 @@
 .game-stage[data-exploration-phase=preview] .game-hud-top { top: 27px; }
 .game-stage[data-exploration-phase=preview] .story-hud { top: 130px; }
 .game-stage[data-exploration-phase=preview] .hud-actions { grid-column: 2; grid-row: 1; }
-.world-exploration-entry { position: absolute; left: 50%; bottom: max(164px, 19dvh); transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(320px, calc(100% - 48px)); color: #fff1d9; }
+.world-exploration-entry { position: absolute; left: 50%; bottom: calc(max(164px, 19dvh) - 16px); transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 28px; width: min(320px, calc(100% - 48px)); color: #fff1d9; }
 .world-home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
-.world-home-tools > button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-family: var(--serif); font-size: 14px; font-weight: 400; letter-spacing: .5px; color: inherit; text-shadow: 0 1px 5px #10271d, 0 0 12px #10271d66; white-space: nowrap; transition: background .2s, color .2s; }
-.world-home-tools > button:hover { background: #17352a21; color: #fff5e3; }
+.world-home-tools > button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-family: var(--serif); font-size: 14px; font-weight: 400; letter-spacing: .5px; color: inherit; text-shadow: 0 1px 5px #10271d, 0 0 12px #10271d66; white-space: nowrap; transition: color .2s; }
+.world-home-tools > button:hover { background: transparent; color: #ffe0a0; text-shadow: 0 1px 5px #10271d, 0 0 14px #ffdf9d66; }
 .world-home-tools .icon { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.4; }
 .world-exploration-start { display: flex; align-items: center; justify-content: center; gap: 18px; width: min(260px, 100%); min-height: 52px; padding: 12px 20px; border: 1px solid #f1dfb569; border-radius: 6px; background: #17352a33; color: #fff1d9; backdrop-filter: blur(8px); text-shadow: 0 1px 5px #10271d; transition: background .2s, border-color .2s; }
 .world-exploration-start > .icon { width: 19px; height: 19px; flex-shrink: 0; stroke-width: 1.4; }
@@ -64,7 +64,7 @@
 @media (max-width: 600px) {
   .game-stage[data-exploration-phase=preview] .game-hud-top { top: 20px; }
   .game-stage[data-exploration-phase=preview] .story-hud { top: 116px; }
-  .world-exploration-entry { bottom: max(158px, 22dvh); width: min(320px, calc(100% - 44px)); gap: 10px; }
+  .world-exploration-entry { bottom: calc(max(158px, 22dvh) - 14px); width: min(320px, calc(100% - 44px)); gap: 24px; }
   .world-home-tools > button { font-size: 13px; gap: 8px; }
   .world-exploration-start { min-height: 48px; padding: 10px 18px; gap: 16px; }
   .world-exploration-start > span { font-size: 16px; }
@@ -78,7 +78,7 @@
 @media (max-height: 500px) {
   .game-stage[data-exploration-phase=preview] .game-hud-top { top: 16px; }
   .game-stage[data-exploration-phase=preview] .story-hud { top: 100px; }
-  .world-exploration-entry { left: auto; right: 28px; bottom: 142px; transform: none; width: min(320px, calc(100% - 310px)); gap: 10px; }
+  .world-exploration-entry { left: auto; right: 28px; bottom: 130px; transform: none; width: min(320px, calc(100% - 310px)); gap: 22px; }
   .world-home-tools > button { font-size: 13px; gap: 7px; }
   .world-exploration-start { min-height: 46px; padding: 9px 18px; gap: 16px; }
   .world-exploration-start > span { font-size: 16px; }
