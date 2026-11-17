@@ -135,7 +135,7 @@ export const worldConfig = [
     location: '深空 · 异星遗迹', weather: '异星暮光 · −12°C', sceneWeathers: ['异星暮光 · −12°C', '沙尘 · −55°C', '维度交叠 · 时间静谧'],
     spots: ['异星遗迹', '火星荒原', '时间之隙'], sceneThemes: ['alien-ruins', 'mars', 'space'],
     sceneReplaySources: [
-      null,
+      new URL('../assets/space-alien-ruins-exploration.mp4', import.meta.url).href,
       new URL('../assets/wild-mars-exploration.mp4', import.meta.url).href,
       new URL('../assets/space-time-rift-exploration.mp4', import.meta.url).href,
     ],

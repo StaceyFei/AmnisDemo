@@ -52,6 +52,18 @@
   "retained_video_maps": ["侏罗纪世界", "深海遗城", "火星荒原"],
   "added_videos": [
     {
+      "scene": "异星遗迹",
+      "date": "2026-11-17",
+      "source": "太空漫步-异星遗迹.mp4",
+      "asset": "space-alien-ruins-exploration.mp4",
+      "duration_seconds": 60,
+      "resolution": [1280, 720],
+      "frame_rate": 24,
+      "video_codec": "h264",
+      "audio_codec": "opus",
+      "processing": "MP4 faststart with stream copy; original video and audio retained without re-encoding."
+    },
+    {
       "scene": "冰河冒险",
       "date": "2026-11-16",
       "source": "失落纪元-冰河冒险.mp4",

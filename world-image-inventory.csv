@@ -64,7 +64,7 @@
 失落纪元,wild,玩家形象（女）,生命观察员,server/character-wild-female.jpg,沿用已确认的户外参考图,卡其探险服与苔绿背心；海底使用潜水变体,2026-11-16：名称与主题一致
 失落纪元,wild,玩家形象（男）,远古探险家,server/character-wild-male.jpg,沿用已确认的户外参考图,卡其探险服与苔绿背心；海底使用潜水变体,2026-11-16：名称与主题一致
 太空漫步,space,封面,太空漫步,src/assets/realistic-space-journey-cover.webp,独立星际封面；1080 × 1920,异星石环、红色荒原与深空航行,2026-11-17：保留既有封面
-太空漫步,space,地图 1,异星遗迹,src/assets/realistic-alien-ruins-map.webp,本地新图；1920 × 1080,写实科幻石拱门、刻纹与探测车,2026-11-16：新场景
+太空漫步,space,地图 1,异星遗迹,src/assets/realistic-alien-ruins-map.webp,本地新图；1920 × 1080；原声视频：src/assets/space-alien-ruins-exploration.mp4；60 秒；1280 × 720,写实科幻石拱门、刻纹与探测车,2026-11-17：补齐对应原声探索视频
 太空漫步,space,地图 2,火星荒原,src/assets/realistic-mars-map.webp,沿用原地图与原声探索视频,写实赭红荒原、基地与探测车,2026-11-16：名称与主题已同步
 太空漫步,space,地图 3,时间之隙,src/assets/realistic-space-time-rift-map.webp,本地 WebP；1920 × 1080；默认第一视角；原声视频：src/assets/space-time-rift-exploration.mp4,多维空间、金色框架、悬浮房间与交叠时间片段,2026-11-17：更名并按附件视频调整配图与任务
 太空漫步,space,NPC,星遥,src/assets/realistic-npc-xingyao-mars-portrait.webp,角色 ID：xingyao；三站领航员；透明全身图：src/assets/realistic-npc-xingyao-mars-map.webp,同源舱外服参考；每站独立开场白与任务,2026-11-16：角色与任务已同步
