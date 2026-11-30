@@ -26,7 +26,7 @@
 .game-stage[data-exploration-phase=preview] .story-hud { top: 130px; }
 .game-stage[data-exploration-phase=preview] .hud-actions { grid-column: 2; grid-row: 1; }
 .world-exploration-entry { position: absolute; left: 50%; bottom: calc(max(164px, 19dvh) - 16px); transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 28px; width: min(320px, calc(100% - 48px)); color: #fff1d9; }
-.world-home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.world-home-tools { display: flex; justify-content: center; gap: 12px; width: 100%; }
 .world-home-tools > button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-family: var(--serif); font-size: 14px; font-weight: 400; letter-spacing: .5px; color: inherit; text-shadow: 0 1px 5px #10271d, 0 0 12px #10271d66; white-space: nowrap; transition: color .2s; }
 .world-home-tools > button:hover { background: transparent; color: #ffe0a0; text-shadow: 0 1px 5px #10271d, 0 0 14px #ffdf9d66; }
 .world-home-tools .icon { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.4; }
