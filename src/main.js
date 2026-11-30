@@ -136,6 +136,7 @@ let deletingWorldId = null;
 let renamingWorldId = null;
 let deletingPhotoId = null;
 let page = 'worlds';
+let memoryReturnPage = 'worlds';
 let activeTab = 'all';
 let dialog = null;
 let scene = 0;
@@ -398,8 +399,12 @@ function changeScene(index, restart = false, explore = false) {
 }
 
 function navigate(nextPage) {
-  if (nextPage !== 'worlds' && !activeWorldId) return;
+  if (!['worlds', 'memories'].includes(nextPage) && !activeWorldId) return;
   if (nextPage === 'studio') { openPanel(nextPage); return; }
+  if (nextPage === 'memories' && page !== 'memories') {
+    memoryReturnPage = activeWorldId && page === 'explore' ? 'explore' : 'worlds';
+  }
+  closePersonalMenu();
   worldVoice.cancel();
   persistSession();
   dialog = null;
@@ -481,7 +486,7 @@ function explorePage() {
     <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p><small data-command-status></small><button data-action="retry-world-command" hidden>重试发送</button></div>
     ${!exploring ? `<section class="world-exploration-entry" aria-label="探索准备">
       <button class="world-exploration-start" data-action="start-exploration">${icon('compass')}<span>开始探索</span>${icon('arrow')}</button>
-      <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button><button data-panel="memories" aria-label="当前世界的梦境碎片">${icon('fragments', 'dream-fragment-icon')}<span>梦境碎片</span></button></div>
+      <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button></div>
     </section>` : ''}
     <div class="exploration-controls">${exploring ? `<div class="navigation-controls">
     <div class="movement-column"><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住方向按钮移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="${label}" aria-keyshortcuts="${key}" title="${label} · ${key.toUpperCase()}"><span class="dock-icon">${icon('arrow')}</span><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
@@ -496,17 +501,16 @@ function explorePage() {
 
 function gamePanel() {
   if (!overlayPanel) return '';
-  const title = { studio:'我的形象', memories:'梦境碎片', map:'地图列表' }[overlayPanel];
+  const title = { studio:'我的形象', map:'地图列表' }[overlayPanel];
   const map = overlayPanel === 'map' ? worldMap(selected, scene, questState === 'active' ? npcStory(selected, scene).targetScene : undefined) : '';
-  const content = overlayPanel==='studio'?studioPage():overlayPanel==='memories'?memoriesPage():map;
+  const content = overlayPanel==='studio'?studioPage():map;
   return `<div class="game-panel-layer"><button class="game-panel-backdrop" data-action="close-panel" aria-label="关闭面板，返回探索" tabindex="-1"></button><section class="game-panel ${overlayPanel}-game-panel ${overlayPanel!==lastPanel?'panel-arrive':''}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1"><header class="game-panel-header"><span>${icon(overlayPanel==='studio'?'wand':overlayPanel==='map'?'compass':'film')}${title}</span><button class="game-panel-close" data-action="close-panel" aria-label="关闭面板，返回探索">${icon('close')}<kbd>${overlayPanel === 'map' ? 'M / ESC' : 'ESC'}</kbd></button></header><div class="game-panel-scroll">${content}</div>${overlayPanel === 'studio' ? `<footer class="studio-dialog-footer"><p>保存形象后结束预览<br/>返回世界首页</p><button type="button" class="studio-save-button" data-action="save-player-appearance">${icon('check')}<span>保存形象</span></button></footer>` : ''}</section></div>`;
 }
 
 function openPanel(type) {
   if (exploration.blocking && activeWorldId) return;
-  if (exploration.started && ['studio', 'memories'].includes(type)) return;
-  if (type === 'memories') { navigate('memories'); return; }
-  if (!activeWorldId && type !== 'memories') return;
+  if (exploration.started && type === 'studio') return;
+  if (!activeWorldId) return;
   closePersonalMenu();
   persistSession();
   overlayPanel = type;
@@ -557,7 +561,7 @@ function studioPage() {
 
 const durationLabel = ms => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 function personalMenu() {
-  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar" aria-hidden="true">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作"><button data-action="invite">${icon('people')}<span>邀请好友</span></button><button data-action="logout">${icon('logout')}<span>退出登录</span></button></nav></div></details>`;
+  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar" aria-hidden="true">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作"><button class="memory-entry" data-page="memories">${icon('fragments', 'dream-fragment-icon')}<span>梦境碎片</span></button><button data-action="invite">${icon('people')}<span>邀请好友</span></button><button data-action="logout">${icon('logout')}<span>退出登录</span></button></nav></div></details>`;
 }
 function invitationDetails() {
   const inWorld = page === 'explore' && !!activeWorldId;
@@ -583,10 +587,10 @@ document.addEventListener('focusin', event => {
   if (!event.target.closest('.personal-menu')) closePersonalMenu();
 });
 function captureMeta() { return { worldId: activeWorldId, worldTitle: selected.title, spot: selected.spots[scene], scene }; }
-const worldMemories = () => travelMedia.records.filter(item => item.worldId === activeWorldId);
+const dreamMemories = () => travelMedia.records;
 function updateTravelUI() {
   seedWorld.setPaused(seedWorldPaused());
-  document.querySelectorAll('[data-memory-count]').forEach(el => { el.textContent = worldMemories().length; });
+  document.querySelectorAll('[data-memory-count]').forEach(el => { el.textContent = dreamMemories().length; });
   document.querySelectorAll('[data-action="capture"]').forEach(el => { el.disabled = travelMedia.pending; });
   // A successful photo can satisfy a scene quest; video recordings never do.
   if (activeWorldId) {
@@ -599,14 +603,14 @@ function updateTravelUI() {
   }
   if (page === 'memories') {
     const container = document.querySelector('.memory-page-content');
-    const signature = worldMemories().map(item => item.id).join(',');
+    const signature = dreamMemories().map(item => item.id).join(',');
     if (container && container.dataset.mediaSignature !== signature) {
       container.innerHTML = memoriesPage(); container.dataset.mediaSignature = signature;
     }
   }
 }
 function memoriesPage() {
-  const list = worldMemories().sort((a,b) => b.createdAt - a.createdAt);
+  const list = dreamMemories().sort((a,b) => b.createdAt - a.createdAt);
   const groups = new Map();
   list.forEach(item => {
     const date = new Date(item.createdAt);
@@ -626,12 +630,12 @@ function memoriesPage() {
     const newDay = index === 0 || stops[index - 1].day !== stop.day;
     return `${newDay ? `<div class="archive-timeline-date"><span>${dateLabel(stop.date)}</span><small>${stop.date.getFullYear()}</small></div>` : ''}<a class="archive-timeline-stop" href="#${stop.id}" data-memory-stop="${stop.id}" ${index === 0 ? 'aria-current="location"' : ''}><span class="archive-timeline-dot"></span><span><small>${escapeHTML(item.worldTitle)}</small><strong>${escapeHTML(item.spot)}</strong><em>${stop.items.length} 枚碎片</em></span></a>`;
   }).join('');
-  const mediaItem = item => `<article class="archive-item">${item.kind === 'photo' ? `<button class="memory-photo-thumbnail" data-photo-id="${item.id}" aria-label="放大照片：${escapeHTML(item.spot)}" aria-haspopup="dialog"><img src="${item.url}" alt="${escapeHTML(item.spot)}的梦境照片" loading="lazy"/></button>` : `<video src="${item.url}" controls playsinline preload="metadata" aria-label="${escapeHTML(item.spot)}的录屏"></video>`}<footer><div><strong>${item.kind === 'photo' ? '照片' : '探索录屏'}</strong><small>${new Date(item.createdAt).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' })}${item.kind === 'video' ? ` · ${durationLabel(item.duration)}` : ''}</small></div><div class="archive-item-actions"><a href="${item.url}" download="${escapeHTML(item.worldTitle)}-${item.createdAt}.${item.kind === 'photo' ? 'png' : item.blob.type.includes('mp4') ? 'mp4' : 'webm'}" aria-label="下载${escapeHTML(item.spot)}的${item.kind === 'photo' ? '照片' : '录屏'}">下载 ${icon('arrow')}</a>${item.kind === 'photo' ? `<button class="memory-photo-delete" data-delete-photo="${item.id}" aria-label="删除照片：${escapeHTML(item.spot)}" title="删除照片">${icon('trash')}</button>` : ''}</div></footer></article>`;
-  return `<main class="travel-archive" data-memory-world="${escapeHTML(activeWorldId)}"><div class="archive-intro"><div><span class="archive-eyebrow">${escapeHTML(selected.title)} · DREAM FRAGMENTS</span><h1>梦境碎片</h1><p>把这个梦里的片刻，留在这里。</p></div><span class="archive-total">${list.length} 枚碎片${list.length ? `<small>${stops.length} 处足迹 · ${new Set(stops.map(stop => stop.day)).size} 天探索</small>` : ''}</span></div>${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期与地点浏览梦境碎片">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].worldTitle)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div><div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">沿着时间，重拾每一枚亲历的梦境碎片。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>这个世界还没有梦境碎片</h2><p>返回世界首页，点击「开始探索」，再用「记录瞬间」或 F 留住画面。<br>这个世界的照片与探索录屏都会保存在这里。</p></div>`}</main>`;
+  const mediaItem = item => `<article class="archive-item">${item.kind === 'photo' ? `<button class="memory-photo-thumbnail" data-photo-id="${item.id}" aria-label="放大照片：${escapeHTML(item.spot)}" aria-haspopup="dialog"><img src="${item.url}" alt="${escapeHTML(item.spot)}的梦境照片" loading="lazy"/></button>` : `<video src="${item.url}" controls playsinline preload="metadata" aria-label="${escapeHTML(item.spot)}的录屏"></video>`}<footer><div><strong>${item.kind === 'photo' ? '照片' : '探索录屏'}</strong><small>${new Date(item.createdAt).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' })}${item.kind === 'video' ? ` · ${durationLabel(item.duration)}` : ''}</small></div><div class="archive-item-actions"><a href="${item.url}" download="${escapeHTML(item.worldTitle)}-${item.createdAt}.${item.kind === 'photo' ? 'png' : item.blob.type.includes('mp4') ? 'mp4' : 'webm'}" aria-label="下载${escapeHTML(item.spot)}的${item.kind === 'photo' ? '照片' : '录屏'}" title="下载${item.kind === 'photo' ? '照片' : '录屏'}">${icon('arrow')}</a>${item.kind === 'photo' ? `<button class="memory-photo-delete" data-delete-photo="${item.id}" aria-label="删除照片：${escapeHTML(item.spot)}" title="删除照片">${icon('trash')}</button>` : ''}</div></footer></article>`;
+  return `<main class="travel-archive" data-memory-scope="all"><div class="archive-intro"><div><span class="archive-eyebrow">ALL WORLDS · DREAM FRAGMENTS</span><h1>梦境碎片</h1><p>把每个世界里的片刻，留在这里。</p></div><span class="archive-total">${list.length} 枚碎片${list.length ? `<small>${new Set(list.map(item => item.worldId)).size} 个世界 · ${stops.length} 处足迹 · ${new Set(stops.map(stop => stop.day)).size} 天探索</small>` : ''}</span></div>${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期、世界与地点浏览梦境碎片">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].worldTitle)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div><div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">沿着时间，重拾每一枚亲历的梦境碎片。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>还没有梦境碎片</h2><p>进入任意世界，点击「开始探索」，再用「记录瞬间」或 F 留住画面。<br>各世界的照片与探索录屏都会汇总在这里。</p></div>`}</main>`;
 }
 
 function memorySurface() {
-  return `<div class="memory-page"><header class="memory-page-header"><button class="memory-return" data-page="explore">${icon('back')}<span>返回世界首页</span></button><span>${escapeHTML(selected.title)} · 梦境碎片</span></header><div class="memory-page-content">${memoriesPage()}</div></div><div id="photo-root"></div>`;
+  return `<div class="memory-page"><header class="memory-page-header"><button class="memory-return" data-page="${memoryReturnPage}">${icon('back')}<span>${memoryReturnPage === 'explore' ? '返回世界首页' : '返回世界大厅'}</span></button><span>所有世界 · 梦境碎片</span></header><div class="memory-page-content">${memoriesPage()}</div></div><div id="photo-root"></div>`;
 }
 
 let memoryScrollFrame = 0;
@@ -650,7 +654,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 function showPhoto(id) {
-  const item = worldMemories().find(record => record.id === id && record.kind === 'photo');
+  const item = dreamMemories().find(record => record.id === id && record.kind === 'photo');
   if (!item || page !== 'memories' || dialog) return;
   closePhoto();
   expandedPhotoId = id;
@@ -842,7 +846,7 @@ function showDialog(type) {
     const invitation = invitationDetails();
     body = `<div class="invite-image"><img src="${invitation.image}" alt="${escapeHTML(invitation.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>${escapeHTML(invitation.headline)}<br>${escapeHTML(invitation.promise)}</h2><span>来自 ${escapeHTML(currentUsername)} 的邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>${escapeHTML(invitation.description)}</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
   }
-  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在世界首页查看本世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页整理形象与碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
+  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在用户名下的账户菜单中查看所有世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页调整形象，也可从账户菜单查看梦境碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
   if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='rename'?'rename-dialog':''} ${type==='character'?'character-picker-dialog':''}" role="dialog" aria-modal="true" ${type==='character'?'aria-labelledby="character-picker-heading" aria-describedby="character-picker-description"':`aria-label="${({create:'创建世界',rename:'重命名世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"`}><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
   root.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
@@ -1273,7 +1277,7 @@ document.addEventListener('keydown',e=>{
     else if(document.querySelector('.personal-menu[open]')) { closePersonalMenu(); document.querySelector('.personal-menu summary')?.focus(); }
     else if(dialog) closeDialog();
     else if(overlayPanel) closePanel();
-    else if(page === 'memories') navigate(activeWorldId ? 'explore' : 'worlds');
+    else if(page === 'memories') navigate(memoryReturnPage);
     else if(activeWorldId) showDialog('pause');
     return;
   }

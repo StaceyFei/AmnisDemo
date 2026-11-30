@@ -1,0 +1,260 @@
+{
+  "document_url": "https://bytedance.larkoffice.com/wiki/GeNfw6usaiskeqkmhjlc1fDcnIh",
+  "document_id": "XzHAdM8xVoRhbQxwKeVckApRnCd",
+  "document_revision": 1679,
+  "scenes": {
+    "qing": [
+      {
+        "name": "太和殿前",
+        "file_token": "CF3yb6zmgoTGg5xHj45c1gaLnzg",
+        "file": "lark-qing-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "红墙宫道",
+        "file_token": "ExGabBHmPoZFgfxqcjycUwCYnNe",
+        "file": "lark-qing-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "御花园",
+        "file_token": "RSc1b44zXoRIYyxwvEDcgidcnSe",
+        "file": "lark-qing-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "shanhai": [
+      {
+        "name": "仙踪问道",
+        "file_token": "X6z1bR3RdogyWJxJzEPc9U4Fnlc",
+        "file": "lark-shanhai-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "秘境寻仙",
+        "file_token": "BckgbKLtOo6SMnxOdLschMq2n4d",
+        "file": "lark-shanhai-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "御剑凌云",
+        "file_token": "LlL3bSVQ5oVtomx6qtAcIAsQn5b",
+        "file": "lark-shanhai-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "fantasy": [
+      {
+        "name": "白石王城",
+        "file_token": "E4icbjzKOoViiHxhocPcRUB7njd",
+        "file": "lark-fantasy-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "精灵森林",
+        "file_token": "Grn7b1Varo9ywpx6YDncBk3gnnb",
+        "file": "lark-fantasy-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "龙栖谷地",
+        "file_token": "W4TubnTjWowWjyxCG0ocjNVjnoc",
+        "file": "lark-fantasy-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "palace": [
+      {
+        "name": "冰封墓门",
+        "file_token": "MTW3bX5CuoqJWoxzosicILu4nfg",
+        "file": "lark-palace-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "机关甬道",
+        "file_token": "WrDFbVF9Goi2vlxmnnTc3KQhntU",
+        "file": "lark-palace-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "青铜主墓室",
+        "file_token": "PdFobB8dQoNs7Nx2h0pc1CHrnJe",
+        "file": "lark-palace-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "apocalypse": [
+      {
+        "name": "废墟商业街",
+        "file_token": "LookbRGARoGBpTxQJflc2Q2Gnie",
+        "file": "lark-apocalypse-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "七号避难所",
+        "file_token": "DPXYbZ2YDotBRox3p6KcuuRFnNb",
+        "file": "lark-apocalypse-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "废弃地铁站",
+        "file_token": "T3fbb0rzIoQBUJxnXWVcxLUJnUh",
+        "file": "lark-apocalypse-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "extreme": [
+      {
+        "name": "海岸追风",
+        "file_token": "XEawbofv8ok3AMx5AB3cZKsznWe",
+        "file": "lark-extreme-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "雪域速降",
+        "file_token": "ULjibnOEAo1SBIxPeUmcgVZNnN3",
+        "file": "lark-extreme-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "浮空竞速",
+        "file_token": "AYAobPITyowSFyx7OyGcZr21nef",
+        "file": "lark-extreme-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "wild": [
+      {
+        "name": "侏罗纪世界",
+        "file_token": "AY2wbLwpaoiwzwxnu8QcvUjYng0",
+        "file": "lark-wild-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "冰河冒险",
+        "file_token": "SLPEbkSZIoV1pSxEa5Mcb5Wznpb",
+        "file": "lark-wild-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "深海遗城",
+        "file_token": "Uc8ibU551obT55xQIeycfyPrnif",
+        "file": "lark-wild-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "space": [
+      {
+        "name": "异星遗迹",
+        "file_token": "QfjAbbvgzoehGCxqUmCckryrnYd",
+        "file": "lark-space-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "火星荒原",
+        "file_token": "E0IWbIE5too6PDxHENncezOdn7f",
+        "file": "lark-space-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "时间之隙",
+        "file_token": "U2UvbKT1PoZs5GxvWpHcVOdznyc",
+        "file": "lark-space-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "shanhe": [
+      {
+        "name": "天山牧野",
+        "file_token": "IKIdbFHtOogEjXxbMmzcwlP8ncc",
+        "file": "lark-shanhe-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "川藏越野",
+        "file_token": "Tbhcb3PknoDvDDxhRn7cDm3Bnxg",
+        "file": "lark-shanhe-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "迷失张家界",
+        "file_token": "JPe3beYwyoWfmVxNgaMchfZgn0c",
+        "file": "lark-shanhe-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "art": [
+      {
+        "name": "印象花田",
+        "file_token": "SSoCbHoT8oGVnMxFGtvcn796noh",
+        "file": "lark-art-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "无尽阶梯",
+        "file_token": "GPqzba6W3oaCxCxJDLtcgnAonEg",
+        "file": "lark-art-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "雅典学院",
+        "file_token": "WjIobhyCCotRw2xCbQncqJCmn8c",
+        "file": "lark-art-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ],
+    "fairytale": [
+      {
+        "name": "黏土小镇",
+        "file_token": "RVikb4BBQoKr6jxWNVAcJSTensh",
+        "file": "lark-fairytale-map-01.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "毛毡牧场",
+        "file_token": "YIpdbAYtcoOSmpxfZxwcQy8Engf",
+        "file": "lark-fairytale-map-02.webp",
+        "width": 2048,
+        "height": 1152
+      },
+      {
+        "name": "纸雕山河",
+        "file_token": "LFiRbFjtUoUZ9RxFZcHc8VjPn1g",
+        "file": "lark-fairytale-map-03.webp",
+        "width": 2048,
+        "height": 1152
+      }
+    ]
+  }
+}
