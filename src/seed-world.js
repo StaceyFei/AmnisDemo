@@ -16,7 +16,6 @@ export function createSeedWorld(options = {}) {
     stop: message => active.stop(message),
     setPaused: paused => active.setPaused(paused),
     suspendForDialogue: () => active.suspendForDialogue(),
-    toggleView: () => active.toggleView(),
     sendText: (text, context) => active.sendText(text, context),
     performMotion: (kind, desired) => active.performMotion(kind, desired),
     get ownsInput() { return active.ownsInput; },
@@ -53,6 +52,9 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
   };
   async function release(record, close = true) {
     if (!record) return;
+    record.viewKeys.clear();
+    clearViewPointers(record);
+    record.viewDirection = '';
     record.input?.dispose(); record.input = null;
     record.off.splice(0).forEach(off => off());
     clearTimeout(record.deadline);
@@ -111,10 +113,10 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
       leave();
       current = { key, worldId, scene, stage, paused, bound: false, available: false, status: 'checking',
         message: '', host: document.createElement('div'), probe: new AbortController(),
-        off: [], videoOff: [], session: null, input: null, retired: false, hasFrame: false, motions: {}, held: new Set() };
+        off: [], videoOff: [], session: null, input: null, retired: false, hasFrame: false, motions: {}, held: new Set(), viewKeys: new Set(), viewPointers: new Map() };
       current.host.className = 'seed-world-view';
       current.host.tabIndex = 0;
-      current.host.setAttribute('aria-label', '实时世界画面，使用键鼠探索');
+      current.host.setAttribute('aria-label', '实时世界画面，WASD 移动，方向键转动视角');
       availability(current);
     }
     const record = current;
@@ -127,6 +129,7 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
     if (!current) return;
     const record = current, changed = record.paused !== paused;
     record.paused = paused;
+    if (changed && paused) releaseView(record);
     if (changed && paused && record.status === 'connected' && (record.motions.crouch || record.motions.sprint || record.held?.size)) {
       // Release held actions before suppressing input, including when a panel opens.
       record.held.clear();
@@ -212,8 +215,8 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
       ];
       await bounded(session.connect(), 20000, '实时世界连接超时，请重试');
       if (!valid(record) || record.status !== 'connecting') { await release(record); return; }
-      session.setViewEnabled(true);
-      record.status = 'connected'; record.message = 'WASD 移动 · 鼠标控制视线';
+      session.setViewEnabled(false);
+      record.status = 'connected'; record.message = 'WASD 移动 · ↑ ↓ ← → 转动视角';
       record.frameTimeout = setTimeout(() => {
         if (valid(record) && !record.hasFrame) void fail(record, '世界画面渲染超时，请重新进入');
       }, 20000);
@@ -254,10 +257,36 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
       }
     }
   }
-  function toggleView() {
-    if (current?.status !== 'connected') return;
-    current.session.setViewEnabled(!current.session.viewEnabled);
-    current.input?.focus(); notify(current);
+  const viewDirections = { arrowup: [0, 1], arrowdown: [0, -1], arrowleft: [-1, 0], arrowright: [1, 0] };
+  function updateView(record) {
+    const session = record.session;
+    let x = 0, y = 0;
+    const pressed = new Set([...record.viewKeys, ...[...record.viewPointers.values()].map(input => input.key)]);
+    record.stage.querySelectorAll('[data-look]').forEach(button => button.classList.toggle('is-looking', pressed.has(button.dataset.look)));
+    for (const key of pressed) { x += viewDirections[key][0]; y += viewDirections[key][1]; }
+    const direction = [x < 0 ? '左' : x > 0 ? '右' : '', y > 0 ? '上' : y < 0 ? '下' : ''].join('');
+    if (record.viewDirection === direction) return;
+    record.viewDirection = direction;
+    // Use the same supported text command channel as exploration actions.
+    // Serialize start/release commands; key repeat must never flood the model.
+    const operation = async () => {
+      if (!valid(record) || record.session !== session || record.status !== 'connected' || record.paused && direction) return;
+      try {
+        await bounded(session.sendContent({ content: [{ type: 'text',
+          text: direction ? `持续向${direction}转动视角，保持人物位置不变` : '停止转动视角，保持当前观察方向' }] }), 8000, '视角指令发送超时');
+      } catch { if (valid(record)) onMessage('视角指令未能发送，请重试'); }
+    };
+    record.viewQueue = (record.viewQueue || Promise.resolve()).then(operation, operation);
+  }
+  function clearViewPointers(record) {
+    const captured = [...record.viewPointers.entries()]; record.viewPointers.clear();
+    for (const [id, input] of captured) { if (input.button.hasPointerCapture(id)) input.button.releasePointerCapture(id); }
+  }
+  function releaseView(record) {
+    if (!record || !record.viewKeys.size && !record.viewPointers.size) return;
+    record.viewKeys.clear();
+    clearViewPointers(record);
+    updateView(record);
   }
   async function sendText(text, context) {
     const record = current;
@@ -300,12 +329,18 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
     record.motionQueue = (record.motionQueue || Promise.resolve()).then(operation, operation);
     return record.motionQueue;
   }
-  // Own these three action keys; the SDK continues to handle WASD and the mouse.
+  // Own action and view keys; the SDK continues to handle WASD.
   // Capture prevents the SDK's key bindings from issuing the same action twice.
   document.addEventListener('keydown', event => {
     const record = current;
     if (record?.status !== 'connected' || record.paused || event.metaKey || event.altKey ||
       ignoreTarget(event.target) || !record.stage.contains(event.target)) return;
+    const key = event.key.toLowerCase();
+    if (viewDirections[key]) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (record.viewKeys.has(key)) return;
+      record.viewKeys.add(key); updateView(record); return;
+    }
     const kind = { Space: 'jump', ControlLeft: 'crouch', ControlRight: 'crouch', ShiftLeft: 'sprint', ShiftRight: 'sprint' }[event.code];
     if (!kind) return;
     event.preventDefault(); event.stopImmediatePropagation();
@@ -315,19 +350,45 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
   }, true);
   document.addEventListener('keyup', event => {
     const record = current;
+    if (record?.viewKeys.delete(event.key.toLowerCase())) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      updateView(record); return;
+    }
     if (!record?.held?.delete(event.code)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const kind = { ControlLeft: 'crouch', ControlRight: 'crouch', ShiftLeft: 'sprint', ShiftRight: 'sprint' }[event.code];
     if (kind && ![...record.held].some(code => code.startsWith(kind === 'crouch' ? 'Control' : 'Shift'))) void performMotion(kind, false);
   }, true);
+  document.addEventListener('pointerdown', event => {
+    const record = current, button = event.target.closest('[data-look]');
+    if (!button || record?.status !== 'connected' || record.paused || event.button !== 0 ||
+      !record.stage.contains(button) || !viewDirections[button.dataset.look]) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    record.viewPointers.set(event.pointerId, { key: button.dataset.look, button });
+    button.setPointerCapture(event.pointerId); record.host.focus({ preventScroll: true }); updateView(record);
+  }, true);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) document.addEventListener(type, event => {
+    const record = current, input = record?.viewPointers.get(event.pointerId);
+    if (!input) return;
+    record.viewPointers.delete(event.pointerId);
+    if (input.button.hasPointerCapture(event.pointerId)) input.button.releasePointerCapture(event.pointerId);
+    updateView(record);
+  }, true);
+  document.addEventListener('click', event => {
+    const record = current, button = event.target.closest('[data-look]');
+    if (event.detail !== 0 || !button || record?.status !== 'connected' || record.paused || !record.stage.contains(button)) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    void sendText(`${button.getAttribute('aria-label')}，保持人物位置不变`);
+  }, true);
+  document.addEventListener('focusin', event => { if (ignoreTarget(event.target)) releaseView(current); });
   window.addEventListener('pagehide', () => { leave(); });
   window.addEventListener('blur', () => setPaused(true));
   return {
-    mount, leave, start, stop, suspendForDialogue, setPaused, toggleView, sendText, performMotion,
+    mount, leave, start, stop, suspendForDialogue, setPaused, sendText, performMotion,
     get ownsInput() { return ['connecting', 'connected'].includes(current?.status); },
     snapshot: () => current ? { bound: current.bound, available: current.available, status: current.status,
       busy: !!current.busy || !!current.cleaning, message: current.message, hasFrame: current.hasFrame,
       expiresAt: current.expiresAt || null,
-      viewEnabled: !!current.session?.viewEnabled, motionPending: !!current.motionPending, motions: { ...current.motions } } : null,
+      motionPending: !!current.motionPending, motions: { ...current.motions } } : null,
   };
 }

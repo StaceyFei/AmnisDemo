@@ -111,14 +111,13 @@ export function createSceneReplay({ onChange = () => {} } = {}) {
   return {
     mount, leave, start, stop, setPaused,
     suspendForDialogue: () => setPaused(true),
-    toggleView: () => {},
     sendText: async () => false,
     performMotion: async () => false,
     get ownsInput() { return false; },
     snapshot: () => current ? {
       source: 'video', bound: true, available: true, status: current.status,
       busy: current.status === 'connecting', message: current.message,
-      hasFrame: current.hasFrame, expiresAt: null, viewEnabled: false,
+      hasFrame: current.hasFrame, expiresAt: null,
       motionPending: false, motions: {},
     } : null,
   };

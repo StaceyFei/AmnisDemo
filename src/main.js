@@ -15,7 +15,7 @@ import { loadWorldNames, saveWorldName } from './world-name-store.js';
 import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
 import { npcBackgroundSource } from './npc-reference.js';
-import { createWorlds, createCustomWorld, customScenePrompt, imageURL, defaultWorldId, lobbyOrder, npcStory, npcAtScene } from './config/index.js';
+import { createWorlds, createCustomWorld, customScenePrompt, imageURL, defaultWorldId, lobbyOrder, npcStory, npcAtScene, mapSynopsis } from './config/index.js';
 import { charactersFor } from './config/player-characters.js';
 import { createStudioMedia } from './studio-media.js';
 import './studio.css';
@@ -224,10 +224,6 @@ function updateSeedWorldUI() {
   start.hidden = state?.status === 'connected';
   start.disabled = !state?.available || state?.busy || state?.status === 'connecting';
   start.textContent = state?.status === 'connecting' ? '正在连接…' : ['failed', 'ended'].includes(state?.status) ? '重新进入' : '进入实时世界';
-  const view = controls.querySelector('[data-action="seed-view"]');
-  view.hidden = state?.status !== 'connected';
-  view.textContent = state?.viewEnabled ? '鼠标视线：开' : '鼠标视线：关';
-  view.setAttribute('aria-pressed', String(!!state?.viewEnabled));
   const stop = controls.querySelector('[data-action="seed-stop"]');
   stop.hidden = state?.status !== 'connected';
   stop.disabled = !!state?.busy;
@@ -310,15 +306,12 @@ function updateWorldVoiceUI() {
   button.disabled = ['recognizing', 'sending'].includes(state.status);
   button.dataset.status = state.status;
   button.querySelector('[data-voice-label]').textContent = state.status === 'listening' ? '点击发送' : state.status === 'recognizing' ? '识别中' : state.status === 'sending' ? '发送中' : '语音指令';
-  bubble.hidden = state.status === 'idle';
+  const transcript = (state.text || '').trim();
+  bubble.hidden = !['listening', 'recognizing'].includes(state.status) || !transcript;
   bubble.dataset.status = state.status;
   const text = bubble.querySelector('[data-command-text]');
-  text.textContent = state.text;
-  text.hidden = !state.text;
-  bubble.querySelector('[data-command-status]').textContent = state.message;
-  const retry = bubble.querySelector('[data-action="retry-world-command"]');
-  retry.hidden = state.status !== 'unsent';
-  retry.disabled = seedWorld.snapshot()?.status !== 'connected';
+  text.textContent = transcript;
+  text.hidden = !transcript;
 }
 document.addEventListener('visibilitychange', () => seedWorld.setPaused(seedWorldPaused()));
 window.addEventListener('focus', () => seedWorld.setPaused(seedWorldPaused()));
@@ -470,31 +463,38 @@ function characterPicker() {
 
 function explorePage() {
   const exploring = exploration.started;
-  const viewSwitch = `<div class="view-switch" role="group" aria-label="视角模式"><div class="view-options">${[[generatedCamera(),'默认视角','保持生成时的视角'],['free','自由视角','保持生成视角，移动鼠标控制观察方向']].map(([mode,label,description])=>`<button data-camera="${mode}" aria-pressed="false" title="${description}"><span>${label}</span></button>`).join('')}</div><span class="free-view-hint">移动鼠标 · 观察</span></div>`;
+  const synopsis = exploring ? mapSynopsis(selected, scene) : null;
   return `<main class="game-stage" data-exploration-phase="${exploration.snapshot()?.phase || 'preview'}" data-world-id="${selected.id}" data-art-style="${selected.artStyle || ''}" data-player-theme="${selected.theme}" data-scene-theme="${selected.sceneThemes?.[scene] || selected.theme}" data-player-gender="${gender}" aria-label="${escapeHTML(selected.title)}${exploring ? '探索场景' : '世界首页'}" tabindex="0" ${overlayPanel||dialog?'inert':''}>
     <div class="game-scene-view"><img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/></div><div class="game-scene-shade"></div>
     <div class="seed-world-slot" data-seed-world-slot></div>
     <aside class="seed-world-controls" hidden aria-label="实时世界">
-      <div class="seed-world-actions"><button data-action="seed-start">进入实时世界</button><button data-action="seed-view" hidden aria-pressed="true">鼠标视线：开</button><button data-action="seed-stop" hidden>结束体验</button></div>
+      <div class="seed-world-actions"><button data-action="seed-start">进入实时世界</button><button data-action="seed-stop" hidden>结束体验</button></div>
       <span class="seed-world-status" role="status"></span>
       <form class="seed-world-prompt" hidden><input name="instruction" aria-label="世界指令" placeholder="例如：推开青铜门" maxlength="2000" autocomplete="off"/><button type="submit">发送</button></form>
     </aside>
     ${exploring ? `<div class="exploration-recorder" role="group" aria-label="探索计时与结束" title="每张地图可探索 1 分钟"><span class="exploration-rec-label"><i aria-hidden="true"></i>REC</span><span class="exploration-rec-time"><span data-map-time role="timer" aria-live="off">01:00</span><span class="exploration-rec-duration" aria-label="总时长 1 分钟">/ 01:00</span></span><span class="exploration-rec-divider" aria-hidden="true"></span><button class="exploration-end" data-action="end-exploration" title="结束当前探索">${icon('close')}<span>结束探索</span></button></div>` : ''}
-    <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" ${exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div><div class="map-visit-status"><span>${escapeHTML(selected.spots[scene])} <small>${scene + 1}/${selected.spots.length}</small></span></div></div></div>${exploring ? `<button class="npc-easter-egg" data-action="chat" aria-label="彩蛋：找到${escapeHTML(currentNpc().npc)}和他聊聊" aria-haspopup="dialog" aria-keyshortcuts="e" ${exploration.active ? '' : 'disabled'}><small>彩蛋</small><span>${icon('chat')}<span>找到${escapeHTML(currentNpc().npc)}和他聊聊</span>${icon('chevron')}</span></button>` : `<div class="hud-actions">${personalMenu()}</div>`}</header>
-    ${!exploring ? `<section class="story-hud"><span>${icon('book')}故事梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
+    <header class="game-hud-top">
+      <div class="hud-world-column">
+        <div class="hud-world"><button class="game-icon-button" ${exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div><div class="hud-minimap">${miniMap(selected, scene)}</div></div></div>
+        ${exploring ? `<section class="story-hud map-story-hud" aria-label="${escapeHTML(selected.spots[scene])}的地图梗概">
+          <span>${icon('book')}地图梗概</span><h2>${escapeHTML(synopsis.title)}</h2><p>${escapeHTML(synopsis.description)}</p>
+        </section><button class="npc-easter-egg" data-action="chat" aria-label="彩蛋：找到${escapeHTML(currentNpc().npc)}和他聊聊" aria-haspopup="dialog" aria-keyshortcuts="e" ${exploration.active ? '' : 'disabled'}><small>彩蛋</small><span>${icon('chat')}<span>找到${escapeHTML(currentNpc().npc)}和他聊聊</span>${icon('chevron')}</span></button>` : ''}
+      </div>
+      ${!exploring ? `<div class="hud-actions">${personalMenu()}</div>` : ''}
+    </header>
+    ${!exploring ? `<section class="story-hud"><span>${icon('book')}主题梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
     ${selected.sceneThemes?.[scene] === 'underwater' ? divingPlayerBack(gender) : playerBackView()}
-    <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p><small data-command-status></small><button data-action="retry-world-command" hidden>重试发送</button></div>
+    <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p></div>
     ${!exploring ? `<section class="world-exploration-entry" aria-label="探索准备">
       <button class="world-exploration-start" data-action="start-exploration">${icon('compass')}<span>开始探索</span>${icon('arrow')}</button>
       <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button></div>
     </section>` : ''}
     <div class="exploration-controls">${exploring ? `<div class="navigation-controls">
-    <div class="movement-column"><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住方向按钮移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="${label}" aria-keyshortcuts="${key}" title="${label} · ${key.toUpperCase()}"><span class="dock-icon">${icon('arrow')}</span><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
+    <div class="movement-column"><span class="movement-caption" aria-hidden="true">移动</span><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住 WASD 移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="移动：${label}" aria-keyshortcuts="${key}" title="移动 · ${label} · ${key.toUpperCase()}"><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
+    <div class="view-controls"><span class="movement-caption" aria-hidden="true">转动视角</span><div class="movement-keys look-keys" role="group" aria-label="按住方向键转动视角">${[['arrowup','↑','向上看','ArrowUp'],['arrowleft','←','向左看','ArrowLeft'],['arrowdown','↓','向下看','ArrowDown'],['arrowright','→','向右看','ArrowRight']].map(([key,glyph,label,shortcut])=>`<button data-look="${key}" aria-label="${label}" aria-keyshortcuts="${shortcut}" title="转动视角 · ${glyph}"><kbd aria-hidden="true">${glyph}</kbd></button>`).join('')}</div></div>
     <div class="game-dock command-dock" role="group" aria-label="动作与记录"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button data-action="capture" aria-keyshortcuts="f" title="记录瞬间 · F"><span class="dock-icon">${icon('camera')}</span><span>记录瞬间</span><kbd aria-hidden="true">F</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
     ` : ''}
-    ${miniMap(selected, scene)}
     </div>
-    ${exploring ? viewSwitch : ''}
     <div class="game-bottom-meta"><span>Amnis</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
   </main>`;
 }
@@ -517,6 +517,23 @@ function openPanel(type) {
   render();
 }
 
+function updateMapPanelPosition() {
+  const panel = document.querySelector('.map-game-panel');
+  const anchor = document.querySelector('.hud-minimap .minimap-trigger');
+  if (!panel || !anchor) return;
+  const margin = 16;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const anchorBounds = anchor.getBoundingClientRect();
+  const panelWidth = panel.getBoundingClientRect().width;
+  const left = Math.max(margin, Math.min(anchorBounds.left, viewportWidth - panelWidth - margin));
+  const top = Math.max(margin, Math.min(anchorBounds.bottom + 12, viewportHeight - 160 - margin));
+  panel.style.setProperty('--map-panel-left', `${left}px`);
+  panel.style.setProperty('--map-panel-top', `${top}px`);
+  panel.style.setProperty('--map-panel-max-height', `${viewportHeight - top - margin}px`);
+}
+window.addEventListener('resize', updateMapPanelPosition);
+
 function closePanel() {
   closePhoto();
   const previous = overlayPanel;
@@ -530,7 +547,7 @@ function updateImmersionUI() {
   const stage = document.querySelector('.game-stage');
   if (!stage) return;
   stage.classList.toggle('is-immersive', immersive);
-  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-bubble, .exploration-controls, .view-switch, .game-bottom-meta, .seed-world-controls').forEach(element => {
+  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-bubble, .exploration-controls, .game-bottom-meta, .seed-world-controls').forEach(element => {
     element.inert = immersive;
   });
   stage.querySelector('[data-action="immersion"]')?.setAttribute('aria-pressed', String(immersive));
@@ -700,6 +717,7 @@ function render() {
     worldId: activeWorldId, scene, replaySource: selected.sceneReplaySources?.[scene], paused: seedWorldPaused(),
   });
   document.querySelector('.minimap-trigger')?.setAttribute('aria-expanded', String(overlayPanel === 'map'));
+  updateMapPanelPosition();
   if (page === 'memories') document.querySelector('.memory-return')?.focus({ preventScroll: true });
   const portals = document.querySelector('.portal-track');
   if (portals) {
@@ -846,7 +864,7 @@ function showDialog(type) {
     const invitation = invitationDetails();
     body = `<div class="invite-image"><img src="${invitation.image}" alt="${escapeHTML(invitation.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>${escapeHTML(invitation.headline)}<br>${escapeHTML(invitation.promise)}</h2><span>来自 ${escapeHTML(currentUsername)} 的邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>${escapeHTML(invitation.description)}</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
   }
-  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在用户名下的账户菜单中查看所有世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页调整形象，也可从账户菜单查看梦境碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
+  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称；按住 ↑ ↓ ← → 转动视角，松开停止，WASD 控制移动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在用户名下的账户菜单中查看所有世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，移动按钮在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页调整形象，也可从账户菜单查看梦境碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · ↑ ↓ ← → 转动视角 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
   if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='rename'?'rename-dialog':''} ${type==='character'?'character-picker-dialog':''}" role="dialog" aria-modal="true" ${type==='character'?'aria-labelledby="character-picker-heading" aria-describedby="character-picker-description"':`aria-label="${({create:'创建世界',rename:'重命名世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"`}><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
   root.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
@@ -985,7 +1003,6 @@ document.addEventListener('click', e => {
   if (action === 'world-home') { returnToWorldHome(); return; }
   if (action === 'immersion') toggleImmersion();
   if (action === 'world-voice') worldVoice.toggle(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
-  if (action === 'retry-world-command') void worldVoice.retry(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
   if (seedWorld.ownsInput && (target.hasAttribute('data-jump') || target.dataset.motion)) {
     void seedWorld.performMotion(target.hasAttribute('data-jump') ? 'jump' : target.dataset.motion);
     return;
@@ -1043,7 +1060,6 @@ document.addEventListener('click', e => {
   if(action==='chat') showDialog('chat');
   if(action==='seed-start') seedWorld.start();
   if(action==='seed-stop') seedWorld.stop();
-  if(action==='seed-view') seedWorld.toggleView();
   if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), conversationWorld());
   if(['enable-studio-media','retry-studio-media'].includes(action) && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
   if(action==='stop-studio-media' && overlayPanel==='studio') {
@@ -1112,7 +1128,7 @@ function updateCreationCamera(form) {
   const manual = form.dataset.cameraManual === 'true';
   const camera = manual ? form.elements.camera.value : recommendedCamera(form.elements.dream.value, form.elements.appearance.value);
   if (!manual) form.querySelector(`input[name="camera"][value="${camera}"]`).checked = true;
-  form.querySelector('.create-camera-recommendation').textContent = `${manual ? '已选择' : '默认'}${camera === 'follow' ? '第三人称 · 能看到梦中的自己' : '第一人称 · 从自己的眼睛探索世界'}，生成后固定，可用自由视角观察方向`;
+  form.querySelector('.create-camera-recommendation').textContent = `${manual ? '已选择' : '默认'}${camera === 'follow' ? '第三人称 · 能看到梦中的自己' : '第一人称 · 从自己的眼睛探索世界'}，生成后固定，可用 ↑ ↓ ← → 转动视角`;
   return camera;
 }
 document.addEventListener('input', e => {

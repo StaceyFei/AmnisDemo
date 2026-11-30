@@ -4,6 +4,7 @@ import { generatedWorldName } from './world-name.js';
 
 export { npcStory } from './npcs.js';
 export { presetsFor } from './player-presets.js';
+export { mapSynopsis } from './map-synopses.js';
 
 export const defaultWorldId = 'qing';
 export const lobbyOrder = ['shanhai', 'fantasy', 'qing', 'palace', 'apocalypse', 'extreme', 'wild', 'space', 'shanhe', 'art', 'fairytale', 'baker'];
