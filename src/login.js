@@ -1,6 +1,6 @@
 import './login.css';
+import { appWordmark } from './app-brand.js';
 import { apiURL } from './backend.js';
-import brandMark from './assets/dreamcraft-mark.svg?raw';
 
 const thresholdImage = new URL('./assets/amnis-world-threshold.webp', import.meta.url).href;
 const submitLabel = '<span class="login-submit-label">开启我的世界</span><svg class="login-submit-arrow" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h22m-6-6 6 6-6 6"/></svg>';
@@ -26,7 +26,7 @@ export function showLogin(app, onLogin) {
       <g fill="currentColor"><circle cx="98" cy="312" r="1.5"/><circle cx="82" cy="605" r="1"/><circle cx="1340" cy="220" r="1.5"/><circle cx="1274" cy="735" r="1"/><path d="m160 168 2 7 7 2-7 2-2 7-2-7-7-2 7-2Zm1131 565 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
     </svg>
     <header class="login-header">
-      <div class="login-brand"><span class="login-brand-mark" aria-hidden="true">${brandMark}</span><div>Am<span>nis</span><small>实时多模态平台</small></div></div>
+      <div class="login-brand brand-title">${appWordmark}</div>
       <span class="login-header-note">A WORLD BEYOND THE ORDINARY</span>
     </header>
     <div class="login-main">
@@ -49,7 +49,7 @@ export function showLogin(app, onLogin) {
         <p class="login-welcome-note"><span aria-hidden="true"></span>你的下一段旅程，正在等待。</p>
       </section>
     </div>
-    <footer class="login-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
+    <footer class="login-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型、数字人等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
   </main>`;
   const form = app.querySelector('form'), button = app.querySelector('.login-submit'), error = app.querySelector('.login-error');
   const password = app.querySelector('#login-password'), toggle = app.querySelector('.login-toggle');

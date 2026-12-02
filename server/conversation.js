@@ -9,6 +9,7 @@ import { socketTicket } from './live-relay.js';
 import { checkPost } from './security.js';
 import { npcReferenceURI, npcReferenceImage } from './npc-reference.js';
 import { createViduAvatar } from './vidu-fetch.js';
+import { dramaTheme, dramaBranch } from '../src/config/interactive-drama.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -87,6 +88,10 @@ export async function conversation(body) {
   if (missing.length) throw fail(`对话服务尚未配置：${missing.join('、')}`, 503);
   if (body.action === 'prepare') {
     const worldId = limitedText(body.world?.id, 80);
+    const theme = dramaTheme(body.world?.themeId);
+    const interactiveDrama = !!theme;
+    const branch = interactiveDrama ? dramaBranch(body.world?.branchId, theme.id) : null;
+    if (body.world?.themeId && (!theme || theme.worldId !== worldId || !branch)) throw fail('剧情主题与路线不匹配，请重新进入主题');
     const sceneCharacters = worldId === 'wild' ? lostEraNpcs : worldId === 'space' ? spaceNpcs
       : worldId === 'shanhe' ? shanheNpcs : null;
     if (sceneCharacters && body.world?.scene !== undefined &&
@@ -97,7 +102,7 @@ export async function conversation(body) {
       ? body.world?.scene !== undefined ? sceneCharacters[body.world.scene]
         : sceneCharacters.find(npc => npc.characterId === body.world?.characterId)
       : worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId)
-      : npcConfig[worldId];
+      : npcConfig[worldId] || (interactiveDrama && theme.baseWorldId ? npcConfig[theme.baseWorldId] : null);
     if (worldId === 'museum' && !character) throw fail('博物馆角色不存在，请重新选择地点');
     if (sceneCharacters && !character) throw fail('当前地图角色不存在，请重新选择地点');
     if (character && body.world?.characterId && body.world.characterId !== character.characterId) throw fail('NPC 与当前世界不匹配，请重新进入场景');
@@ -108,10 +113,11 @@ export async function conversation(body) {
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
       task: `task_${id}`, exp, avatar,
-      npc: limitedText(character?.npc ?? body.world?.npc, 80), role: limitedText(character?.role ?? body.world?.role, 150),
-      context: limitedText(body.world?.context, character ? 3000 : 4000) + (character ? `。${character.background}` : '')
+      npc: limitedText(character?.npc ?? body.world?.npc, 80), role: limitedText(theme?.role || character?.role || body.world?.role, 150),
+      context: limitedText(body.world?.context, character ? 3000 : 4000)
+        + (interactiveDrama ? `。${theme.context}。玩家选择的路线：${branch.title}。当前剧情任务：${branch.task}。${branch.objective}` : character ? `。${character.background}` : '')
         + (worldId === 'museum' ? '。文物苏醒是奇幻设定；介绍藏品与历史时区分史实和想象，不确定的细节应坦诚说明，不能编造考古结论。' : ''),
-      greeting: limitedText(character?.greeting ?? body.world?.greeting, 500) };
+      greeting: limitedText(branch?.greeting ?? character?.greeting ?? body.world?.greeting, 500) };
     return { ticket: ticket(session), appId: process.env.RTC_APP_ID, roomId: session.room, userId: session.user,
       botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
       chromaKey: avatar.chroma_key,

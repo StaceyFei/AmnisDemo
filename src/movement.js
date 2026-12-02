@@ -1,8 +1,11 @@
 // Camera controls for the illustrated scene prototype, not a 3D physics engine.
 export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, getGeneratedCamera }) {
-  const directions = { w: [0, 1], arrowup: [0, 1], s: [0, -1], arrowdown: [0, -1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] };
+  const directions = { w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0] };
+  const viewDirections = { arrowup: [0, 1], arrowdown: [0, -1], arrowleft: [-1, 0], arrowright: [1, 0] };
   const keys = new Set();
+  const lookKeys = new Set();
   const movePointers = new Map();
+  const lookPointers = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let position = { x: 0, z: 0 };
   let stage, pad, pointerId = null, stick = { x: 0, z: 0 };
@@ -10,13 +13,12 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   let crouching = false, sprinting = false, shiftHeld = false, controlHeld = false;
   let walking = false, lateral = 0, gait = 0;
   let approaching = false, encounterLatched = false;
-  let camera = 'follow', look = { x: 0, y: 0 }, lookPointer = null;
-  let mouseLook = null, lookFrame = 0;
+  let look = { x: 0, y: 0 };
   let projection = { x: 0, depth: 0, width: 0 };
   const generatedCamera = () => getGeneratedCamera?.() === 'first' ? 'first' : 'follow';
   const durations = { jump: 650, dodge: 420 };
   const clamp = value => Math.max(-1, Math.min(1, value));
-  const typing = target => target?.closest('input, textarea, select, [contenteditable="true"]');
+  const typing = target => target?.closest('input, textarea, select, [contenteditable]');
   function updateProjection() {
     if (!stage?.clientWidth) return;
     // Keep player movement projected even when dialogue has no scene character.
@@ -39,18 +41,22 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   function paint(now = performance.now()) {
     if (!stage) return;
     const baseCamera = generatedCamera();
-    if (camera !== 'free' && camera !== baseCamera) camera = baseCamera;
     const progress = action ? Math.min(1, (now - action.start) / durations[action.kind]) : 0;
     const wave = Math.sin(progress * Math.PI);
     const crouched = crouching || controlHeld;
     const height = reducedMotion.matches ? 0 : action?.kind === 'jump' ? wave * 26 : 0;
     const dodgeOffset = !reducedMotion.matches && action?.kind === 'dodge' ? wave * action.side * 1.5 : 0;
     const scale = { first: 1.24, follow: 1.16 }[baseCamera];
-    const offset = camera === 'free' ? look.x * 2 : 0;
-    const firstPerson = baseCamera === 'first';
+    const offset = -look.x * 2;
+    // Authored frames already contain the player; move the view instead of
+    // drawing and moving a second character over that frame.
+    const firstPerson = baseCamera === 'first' || stage.dataset.embeddedPlayer === 'true';
     stage.style.setProperty('--camera-x', `${Math.max(-4.5, Math.min(4.5, (firstPerson ? -position.x * 3 + dodgeOffset : 0) + offset))}vw`);
     stage.style.setProperty('--camera-scale', String(scale + (firstPerson ? position.z * .025 : 0)));
-    stage.style.setProperty('--camera-jump', `${(firstPerson ? height - (crouched ? 22 : 0) : -8) + (camera === 'free' ? look.y * 12 : 0)}px`);
+    stage.style.setProperty('--camera-jump', `${(firstPerson ? height - (crouched ? 22 : 0) : -8) + look.y * 12}px`);
+    stage.style.setProperty('--camera-look-x', `${offset}vw`);
+    stage.style.setProperty('--camera-look-y', `${look.y * 12}px`);
+    stage.style.setProperty('--camera-look-scale', String(1 + Math.max(Math.abs(look.x), Math.abs(look.y)) * .06));
     // NPCs stay at their scene anchors. Locomotion belongs to the player.
     stage.style.setProperty('--player-x', `${position.x * projection.width * .36 + position.z * projection.x}px`);
     stage.style.setProperty('--player-depth', `${-position.z * projection.depth}px`);
@@ -65,7 +71,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
         ? approaching ? '正在游近…' : '游近交谈 · E'
         : approaching ? '正在走近…' : '上前攀谈 · E';
     }
-    stage.dataset.camera = camera;
+    stage.dataset.camera = baseCamera;
     stage.dataset.generatedCamera = baseCamera;
     const stride = walking && !reducedMotion.matches ? Math.sin(gait) : 0;
     stage.classList.toggle('is-walking', walking);
@@ -75,12 +81,13 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     stage.style.setProperty('--player-stride', `${stride * 8}deg`);
     stage.style.setProperty('--player-step', `${stride * 3}px`);
     stage.querySelector('.follow-player')?.setAttribute('aria-hidden', String(baseCamera !== 'follow'));
-    stage.querySelectorAll('[data-camera]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.camera === camera)));
     stage.dataset.motion = action?.kind || (crouched ? 'crouch' : sprinting || shiftHeld ? 'sprint' : 'idle');
     stage.classList.toggle('is-jumping', action?.kind === 'jump');
     stage.classList.toggle('is-crouching', crouched);
     stage.classList.toggle('is-sprinting', sprinting || shiftHeld);
     stage.querySelectorAll('[data-move]').forEach(button => button.classList.toggle('is-moving', keys.has(button.dataset.move) || [...movePointers.values()].some(input => input.key === button.dataset.move)));
+    if (!stage.classList.contains('seed-controls-world')) stage.querySelectorAll('[data-look]').forEach(button =>
+      button.classList.toggle('is-looking', lookKeys.has(button.dataset.look) || [...lookPointers.values()].some(input => input.key === button.dataset.look)));
     const jump = stage.querySelector('[data-jump]');
     if (jump) {
       jump.disabled = !!action;
@@ -102,6 +109,11 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     if (!canMove() || !stage?.isConnected) { stop(); return; }
     const dt = previous ? Math.min((now - previous) / 1000, .05) : 0;
     previous = now;
+    let lookX = 0, lookY = 0;
+    for (const key of new Set([...lookKeys, ...[...lookPointers.values()].map(input => input.key)])) { lookX += viewDirections[key][0]; lookY += viewDirections[key][1]; }
+    const lookLength = Math.max(1, Math.hypot(lookX, lookY));
+    look.x = clamp(look.x + lookX / lookLength * dt * .8);
+    look.y = clamp(look.y + lookY / lookLength * dt * .8);
     let x = stick.x, z = stick.z;
     for (const key of keys) { x += directions[key][0]; z += directions[key][1]; }
     for (const input of movePointers.values()) { x += directions[input.key][0]; z += directions[input.key][1]; }
@@ -124,7 +136,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     if (checkEncounter()) return;
     if (action && now - action.start >= durations[action.kind]) action = null;
     paint(now);
-    if (approaching || keys.size || movePointers.size || Math.hypot(stick.x, stick.z) > 0 || action) frame = requestAnimationFrame(tick);
+    if (approaching || keys.size || lookKeys.size || lookPointers.size || movePointers.size || Math.hypot(stick.x, stick.z) > 0 || action) frame = requestAnimationFrame(tick);
     else { previous = 0; onStop(); }
   }
   function start() { if (!frame && canMove()) frame = requestAnimationFrame(tick); }
@@ -161,7 +173,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
       paint(); onStop(); return;
     }
     crouching = false; controlHeld = false;
-    const side = keys.has('a') || keys.has('arrowleft') || stick.x < -.1 || [...movePointers.values()].some(input => input.key === 'a') ? 1 : -1;
+    const side = keys.has('a') || stick.x < -.1 || [...movePointers.values()].some(input => input.key === 'a') ? 1 : -1;
     action = { kind, start: performance.now(), side };
     if (kind === 'dodge') position.x = clamp(position.x - side * .16);
     paint();
@@ -169,13 +181,11 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   }
   function stop() {
     cancelAnimationFrame(frame);
-    cancelAnimationFrame(lookFrame);
-    lookFrame = 0; mouseLook = null;
-    frame = 0; previous = 0; keys.clear(); stick = { x: 0, z: 0 }; action = null; approaching = false;
+    frame = 0; previous = 0; keys.clear(); lookKeys.clear(); stick = { x: 0, z: 0 }; action = null; approaching = false;
     crouching = false; sprinting = false; shiftHeld = false; controlHeld = false;
     walking = false; lateral = 0;
-    if (lookPointer && stage?.hasPointerCapture(lookPointer.id)) stage.releasePointerCapture(lookPointer.id);
-    lookPointer = null;
+    const capturedLook = [...lookPointers.entries()]; lookPointers.clear();
+    for (const [id, input] of capturedLook) { if (input.button.hasPointerCapture(id)) input.button.releasePointerCapture(id); }
     const captured = [...movePointers.entries()]; movePointers.clear();
     for (const [id, input] of captured) { if (input.button.hasPointerCapture(id)) input.button.releasePointerCapture(id); }
     if (pointerId !== null && pad?.hasPointerCapture(pointerId)) pad.releasePointerCapture(pointerId);
@@ -200,6 +210,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     if (key === 'shift') { event.preventDefault(); shiftHeld = true; crouching = false; controlHeld = false; paint(); return; }
     if (event.ctrlKey && !controlHeld) return;
     if (directions[key]) { event.preventDefault(); keys.add(key); start(); }
+    if (viewDirections[key]) { event.preventDefault(); lookKeys.add(key); start(); }
     if (event.code === 'Space' && !event.target.closest('button, a, summary')) {
       event.preventDefault();
       if (!event.repeat) jump();
@@ -208,15 +219,16 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   document.addEventListener('keyup', event => {
     if (event.key === 'Shift') { shiftHeld = false; paint(); }
     if (event.key === 'Control') { controlHeld = false; paint(); }
-    if (keys.delete(event.key.toLowerCase())) { if (!keys.size && pointerId === null) onStop(); }
+    keys.delete(event.key.toLowerCase());
+    lookKeys.delete(event.key.toLowerCase());
   });
+  document.addEventListener('focusin', event => { if (typing(event.target)) stop(); });
   document.addEventListener('pointerdown', event => {
-    if (camera === 'free' && event.pointerType !== 'mouse' && event.target.closest('.game-stage') === stage
-      && !event.target.closest('.view-switch, button, a, input, textarea, select, summary, [data-move-pad]')
-      && canMove() && event.button === 0 && !lookPointer) {
+    const viewButton = event.target.closest('[data-look]');
+    if (viewButton && canMove() && event.button === 0 && viewDirections[viewButton.dataset.look]) {
       event.preventDefault();
-      lookPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: { ...look } };
-      stage.setPointerCapture(event.pointerId); stage.focus({ preventScroll: true }); return;
+      lookPointers.set(event.pointerId, { key: viewButton.dataset.look, button: viewButton });
+      viewButton.setPointerCapture(event.pointerId); stage?.focus({ preventScroll: true }); paint(); start(); return;
     }
     const button = event.target.closest('[data-move]');
     if (button && canMove() && event.button === 0) {
@@ -230,39 +242,15 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     pad.setPointerCapture(pointerId); moveStick(event);
   });
   document.addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse' && camera === 'free') {
-      const overScene = stage?.isConnected && event.target.closest('.game-stage') === stage
-        && !event.target.closest('.game-hud-top, .navigation-controls, .game-dock, .view-switch, .story-hud, .seed-world-controls, .world-command-bubble, button, a, input, textarea, select, summary')
-        && pointerId === null && !movePointers.size && canMove();
-      if (overScene) {
-        if (mouseLook) {
-          look.x = clamp(look.x + (event.clientX - mouseLook.x) / stage.clientWidth * 5);
-          look.y = clamp(look.y + (event.clientY - mouseLook.y) / stage.clientHeight * 5);
-          if (!lookFrame && !frame) lookFrame = requestAnimationFrame(() => { lookFrame = 0; paint(); });
-        }
-        mouseLook = { x: event.clientX, y: event.clientY };
-        return;
-      }
-      if (mouseLook) { mouseLook = null; onStop(); }
-    }
-    if (lookPointer?.id === event.pointerId && canMove()) {
-      look.x = clamp(lookPointer.origin.x + (event.clientX - lookPointer.x) / stage.clientWidth * 5);
-      look.y = clamp(lookPointer.origin.y + (event.clientY - lookPointer.y) / stage.clientHeight * 5);
-      paint(); return;
-    }
     if (event.pointerId === pointerId && pad) moveStick(event);
-  });
-  document.addEventListener('pointerout', event => {
-    if (event.pointerType === 'mouse' && mouseLook && !stage?.contains(event.relatedTarget)) {
-      mouseLook = null; onStop();
-    }
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     document.addEventListener(type, event => {
-      if (lookPointer?.id === event.pointerId) {
-        lookPointer = null;
-        if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
-        onStop(); return;
+      const viewInput = lookPointers.get(event.pointerId);
+      if (viewInput) {
+        lookPointers.delete(event.pointerId);
+        if (viewInput.button.hasPointerCapture(event.pointerId)) viewInput.button.releasePointerCapture(event.pointerId);
+        paint(); onStop(); return;
       }
       const input = movePointers.get(event.pointerId);
       if (input) {
@@ -278,13 +266,12 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     });
   }
   document.addEventListener('click', event => {
-    const option = event.target.closest('button[data-camera]');
-    if (option && !option.disabled && [generatedCamera(), 'free'].includes(option.dataset.camera) && stage && canMove()) {
-      stop(); camera = option.dataset.camera; paint(); onStop();
-      option.focus({ preventScroll: true });
-      start(); return;
+    if (event.detail === 0 && event.target.closest('[data-look]') && canMove()) {
+      const [x, y] = viewDirections[event.target.closest('[data-look]').dataset.look];
+      look.x = clamp(look.x + x * .08); look.y = clamp(look.y + y * .08);
+      paint(); onStop();
     }
-    if (event.target.closest('[data-jump]')) {
+    else if (event.target.closest('[data-jump]')) {
       jump();
       if (event.detail > 0 && canMove()) stage?.focus({ preventScroll: true });
     }
@@ -308,8 +295,8 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     stop,
     resume: start,
     approachNpc,
-    snapshot: () => ({ ...position, camera, look: { ...look } }),
-    restore: value => { position = { x: clamp(value?.x || 0), z: clamp(value?.z || 0) }; camera = value?.camera === 'free' ? 'free' : generatedCamera(); look = { x: clamp(value?.look?.x || 0), y: clamp(value?.look?.y || 0) }; encounterLatched = Math.hypot((getNpcPosition?.()?.x ?? 0) - position.x, (getNpcPosition?.()?.z ?? .58) - position.z) <= .34; },
+    snapshot: () => ({ ...position, camera: generatedCamera(), look: { ...look } }),
+    restore: value => { position = { x: clamp(value?.x || 0), z: clamp(value?.z || 0) }; look = { x: clamp(value?.look?.x || 0), y: clamp(value?.look?.y || 0) }; encounterLatched = Math.hypot((getNpcPosition?.()?.x ?? 0) - position.x, (getNpcPosition?.()?.z ?? .58) - position.z) <= .34; },
     mount: element => {
       layoutObserver.disconnect();
       stage = element;

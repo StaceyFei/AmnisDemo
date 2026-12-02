@@ -94,6 +94,7 @@ export function createTravelMedia({ onChange, onMessage, getWorldTitle = () => u
   }
   window.addEventListener('pagehide', event => { leave(); if (!event.persisted) records.forEach(item => URL.revokeObjectURL(item.url)); });
   // Resolve names by stable world ID so renaming also updates existing fragments.
-  // Retain the captured name as a fallback when the world is unavailable.
-  return { capture, addRecording, leave, removePhoto, removeWorld, ready, get records() { return records.map(item => ({ ...item, worldTitle: getWorldTitle(item.worldId) || item.worldTitle })); }, get pending() { return pending; } };
+  // Themed captures keep their source snapshot: a reused map can belong to
+  // several themes. Retain captured names when a legacy world is unavailable.
+  return { capture, addRecording, leave, removePhoto, removeWorld, ready, get records() { return records.map(item => ({ ...item, worldTitle: item.themeId || item.themeTitle ? item.worldTitle : getWorldTitle(item.worldId) || item.worldTitle })); }, get pending() { return pending; } };
 }

@@ -10,3 +10,4 @@ debug-*.md
 .deploy-ready/
 .deploy-work/
 .deploy-api/
+.trae-html-share-packages/

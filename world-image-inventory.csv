@@ -1,4 +1,4 @@
-﻿﻿世界,世界 ID,资源类型,图片名称,图片链接或本地路径,备注,统一美术规范,一致性核对状态
+﻿﻿﻿﻿世界,世界 ID,资源类型,图片名称,图片链接或本地路径,备注,统一美术规范,一致性核对状态
 山河纵横,shanhe,封面,山河纵横,src/assets/realistic-shanhe-tianshan-cover.webp,独立新封面；1080 × 1920,写实天山雪峰、牧场与晨光,2026-11-17：天山封面已更新
 山河纵横,shanhe,地图 1,天山牧野,src/assets/realistic-shanhe-tianshan-map.webp,准备页本地新图；探索视频 src/assets/shanhe-tianshan-exploration.mp4；60 秒且保留原声,写实雪峰、草原、马群与牧场,2026-11-17：场景名称、配图与原声视频已更新
 山河纵横,shanhe,地图 2,川藏越野,src/assets/realistic-shanhe-map-03.webp,保留原图及原声探索视频；1920 × 1080,写实雪峰、公路与高原越野车,2026-11-16：移到第二站
@@ -84,3 +84,32 @@
 指尖童话,fairytale,NPC,露米,src/assets/styled-npc-lumi-portrait.webp,角色 ID：lumi；守护手作童话的仙子；沿用现有头像与透明图 src/assets/styled-npc-lumi-map.webp；开场白、背景与委托已同步,保留现有动画角色形象,2026-11-17：身份与手作故事同步
 指尖童话,fairytale,玩家形象（女）,星光公主,server/character-fairytale-female.jpg,沿用已确认的角色替换参考图,保留现有蓝白童话礼服与星光细节,2026-11-17：玩家形象保留
 指尖童话,fairytale,玩家形象（男）,童话王子,server/character-fairytale-male.jpg,沿用已确认的角色替换参考图,保留现有蓝白童话礼服与星光细节,2026-11-17：玩家形象保留
+极速狂飙,extreme,互动剧情·开篇与选择,极速狂飙,src/assets/drama-authored/extreme-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
+极速狂飙,extreme,互动剧情·分支 1,海岸追风,src/assets/drama-authored/extreme-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+极速狂飙,extreme,互动剧情·分支 2,雪域速降,src/assets/drama-authored/extreme-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+极速狂飙,extreme,互动剧情·分支 3,浮空竞速,src/assets/drama-authored/extreme-branch-03.webp,选择与分支名称统一为浮空竞速,保留文档原图,2026-12-03：按用户要求统一名称
+黎明誓约,fantasy,互动剧情·开篇与选择,黎明誓约,src/assets/drama-authored/fantasy-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
+黎明誓约,fantasy,互动剧情·分支 1,白石王城,src/assets/drama-authored/fantasy-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+黎明誓约,fantasy,互动剧情·分支 2,精灵森林,src/assets/drama-authored/fantasy-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+黎明誓约,fantasy,互动剧情·分支 3,龙栖谷地,src/assets/drama-authored/fantasy-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+一念仙途,shanhai,互动剧情·开篇与选择,一念仙途,src/assets/drama-authored/shanhai-choice.webp,主题文档版本 1261；原图压缩 WebP；已接入四段文档视频；World ID 未提供,保留文档原图,2026-12-03：进入主题立即播放主线视频
+一念仙途,shanhai,互动剧情·分支 1,仙门问道,src/assets/drama-authored/shanhai-branch-01.webp,文档分支原图与入口文案；按名称匹配选择,保留文档原图,2026-12-02：已替换
+一念仙途,shanhai,互动剧情·分支 2,秘境寻仙,src/assets/drama-authored/shanhai-branch-02.webp,文档分支原图与入口文案；选择节点第三项,保留文档原图,2026-12-02：顺序映射已同步
+一念仙途,shanhai,互动剧情·分支 3,御剑凌云,src/assets/drama-authored/shanhai-branch-03.webp,文档分支原图与入口文案；选择节点第二项,保留文档原图,2026-12-02：顺序映射已同步
+快意江湖,wuxia,互动剧情·开篇与选择,快意江湖,src/assets/drama-authored/wuxia-choice.webp,主题文档版本 1261；原图压缩 WebP；独立世界身份无实时绑定,保留文档原图,2026-12-02：新增主题与三条分支
+快意江湖,wuxia,互动剧情·分支 1,竹海剑影,src/assets/drama-authored/wuxia-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+快意江湖,wuxia,互动剧情·分支 2,大漠歌行,src/assets/drama-authored/wuxia-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+快意江湖,wuxia,互动剧情·分支 3,灯火孤城,src/assets/drama-authored/wuxia-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+宫阙惊梦,qing,互动剧情·开篇,宫阙惊梦,src/assets/drama-authored/qing-opening.webp,文档第一张主题图；腕上手表开篇,保留文档原图,2026-12-02：与选择图分别绑定
+宫阙惊梦,qing,互动剧情·选择,宫阙惊梦,src/assets/drama-authored/qing-choice.webp,文档第二张主题图；三分支选择节点,保留文档原图,2026-12-02：与开篇图分别绑定
+宫阙惊梦,qing,互动剧情·分支 1,丹陛传召,src/assets/drama-authored/qing-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+宫阙惊梦,qing,互动剧情·分支 2,红墙密语,src/assets/drama-authored/qing-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+宫阙惊梦,qing,互动剧情·分支 3,御苑遗香,src/assets/drama-authored/qing-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+末世余声,apocalypse,互动剧情·开篇与选择,末世余声,src/assets/drama-authored/apocalypse-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
+末世余声,apocalypse,互动剧情·分支 1,死寂长街,src/assets/drama-authored/apocalypse-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+末世余声,apocalypse,互动剧情·分支 2,七号避难所,src/assets/drama-authored/apocalypse-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+末世余声,apocalypse,互动剧情·分支 3,末班回响,src/assets/drama-authored/apocalypse-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+一念仙途,shanhai,互动剧情·主线视频,一念仙途,src/assets/drama-authored/shanhai-opening.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.5MB,文档视频压缩,2026-12-03：进入主题立即播放主线视频
+一念仙途,shanhai,互动剧情·分支视频1,仙门问道,src/assets/drama-authored/shanhai-sect.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.8MB,文档视频压缩,2026-12-03：点击分支立即播放；播完展示分支首页
+一念仙途,shanhai,互动剧情·分支视频2,秘境寻仙,src/assets/drama-authored/shanhai-spirit.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.2MB,文档视频压缩,2026-12-03：第三个选择；点击分支立即播放；播完展示分支首页
+一念仙途,shanhai,互动剧情·分支视频3,御剑凌云,src/assets/drama-authored/shanhai-sword.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.6MB,文档视频压缩,2026-12-03：第二个选择；点击分支立即播放；播完展示分支首页

@@ -1,0 +1,32 @@
+.game-brand.brand-title, .login-brand.brand-title {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-bottom: 10px;
+  color: #f4ead7;
+  font: 500 18px/1.45 var(--serif);
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px #09181b80;
+}
+.brand-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, #d7bc87 0 28px, #d7bc8755 28px, transparent 90%);
+}
+.game-brand.brand-title > span, .login-brand.brand-title > span { display: block; width: auto; height: auto; flex-shrink: 0; }
+.brand-title .app-wordmark-link {
+  font: 400 11px/1.45 var(--serif);
+  color: #d8c7a8b3;
+  letter-spacing: 0;
+}
+.brand-title .app-wordmark-play { color: #e9cf9e; }
+@media (max-width: 760px) {
+  .game-brand.brand-title, .login-brand.brand-title { gap: 3px; font-size: 14px; letter-spacing: .08em; padding-bottom: 8px; }
+  .brand-title .app-wordmark-link { font-size: 10px; }
+}

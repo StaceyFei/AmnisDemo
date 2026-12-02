@@ -1,4 +1,5 @@
 import './style.css';
+import { appName, appWordmark } from './app-brand.js';
 import { authRequest, showLogin } from './login.js';
 import './qing-theme.css';
 import './workspace.css';
@@ -10,8 +11,8 @@ import { createPlayerChoices } from './player-choices.js';
 import './character-picker.css';
 import './world-creation.css';
 import { customCharacterDraft, generateCustomCharacter, recommendedCamera } from './custom-character.js';
-import { loadCustomWorlds, saveCustomWorld, removeCustomWorld } from './custom-world-store.js';
-import { loadWorldNames, saveWorldName } from './world-name-store.js';
+import { saveCustomWorld, removeCustomWorld } from './custom-world-store.js';
+import { saveWorldName } from './world-name-store.js';
 import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
 import { npcBackgroundSource } from './npc-reference.js';
@@ -31,6 +32,7 @@ import { fairytaleCover } from './fairytale-scene.js';
 import './expansion.css';
 import './recordings.css';
 import { createTravelMedia } from './travel-media.js';
+import { archiveView, memoryMetadata, memorySource } from './travel-archive.js';
 import { apiURL } from './backend.js';
 import { createSeedWorld } from './seed-world.js';
 import { createWorldVoice } from './world-voice.js';
@@ -41,6 +43,9 @@ import { createMapExploration, mapEntryDuration } from './map-exploration.js';
 import './map-exploration.css';
 import { dreamPortal } from './dream-portal.js';
 import brandMark from './assets/dreamcraft-mark.svg?raw';
+import { dramaThemes, dramaTheme, dramaBranch, createThemeWorld } from './config/interactive-drama.js';
+import { branchCaption, createInteractiveDrama } from './interactive-drama.js';
+import { montyRoom, montyExperiment } from './monty-hall.js';
 
 const paths = {
   spark: '<path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7L20 2Z"/>',
@@ -52,6 +57,7 @@ const paths = {
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  rechoose: '<path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   back: '<path d="m12 5-7 7 7 7M5 12h15"/>',
   logout: '<path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 7l5 5-5 5M9 12h12"/>',
@@ -83,7 +89,11 @@ const paths = {
   immerse: '<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>',
 };
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
-const worlds = createWorlds();
+const themeWorlds = () => {
+  const bases = createWorlds();
+  return dramaThemes.map(theme => createThemeWorld(bases.find(world => world.id === (theme.baseWorldId || theme.worldId || 'baker')), undefined, theme.id));
+};
+const worlds = themeWorlds();
 function drawnScene(w, portrait = false, sceneIndex = 0) {
   if (w.theme === 'museum' && !portrait) return museumScene(Math.max(0, sceneIndex));
   if (['wild', 'space', 'fantasy', 'fairytale', 'jurassic', 'art', 'extreme'].includes(w.theme) && !portrait) return expansionScene(w.theme, sceneIndex);
@@ -127,7 +137,7 @@ function resolveImage(img) {
 document.addEventListener('load', e => { if(e.target instanceof HTMLImageElement) resolveImage(e.target); }, true);
 document.addEventListener('error', e => { if(e.target instanceof HTMLImageElement) resolveImage(e.target); }, true);
 
-let selected = worlds.find(w => w.id === defaultWorldId);
+let selected = worlds[0];
 const defaultWorld = selected;
 let referenceDraft = [];
 let creationCharacter = null;
@@ -136,6 +146,8 @@ let deletingWorldId = null;
 let renamingWorldId = null;
 let deletingPhotoId = null;
 let page = 'worlds';
+let memoryReturnPage = 'worlds';
+let memoryFilters = { theme: '', world: '' };
 let activeTab = 'all';
 let dialog = null;
 let scene = 0;
@@ -157,6 +169,7 @@ let characterDraft = null;
 let toastTimer;
 const saved = [];
 const app = document.querySelector('#app');
+const drama = createInteractiveDrama({ onChange: render, onExplore: enterThemeExploration });
 let loggedIn = false;
 let currentUsername = '';
 const npcMedia = createNpcMedia();
@@ -165,15 +178,16 @@ const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: mes
 const playerSettings = () => ({ theme: selected.theme, gender, ...(selected.playerCharacter ? { referenceImage: selected.playerCharacter.referenceImage } : {}) });
 const currentPlayerCharacter = () => selected.playerCharacter || charactersFor(selected.theme).find(item => item.gender === gender);
 const playerReferenceSource = () => selected.playerCharacter ? selected.playerCharacter.referenceImage : apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`);
-const playerBackView = () => selected.playerCharacter && !selected.playerCharacter.backImage ? '' : selected.playerCharacter
+const playerBackView = () => selected.sceneArtworkIncludesPlayer || (selected.playerCharacter && !selected.playerCharacter.backImage) ? '' : selected.playerCharacter
   ? `<div class="follow-player" data-character-name="${escapeHTML(selected.playerCharacter.name)}" aria-hidden="true"><div class="player-ground-shadow"></div><div class="player-back-body"><img class="custom-player-image" src="${selected.playerCharacter.backImage}" alt="${escapeHTML(selected.playerCharacter.name)}的探索背影"/></div></div>`
   : playerBack(selected.theme, gender);
 const currentNpc = () => npcAtScene(selected, scene);
 const conversationWorld = () => {
   const story = npcStory(selected, scene), character = currentNpc();
-  return { id: selected.id, scene, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
+  return { id: selected.providerWorldId || selected.id, themeId: selected.interactiveDrama ? selected.themeId : undefined,
+    branchId: selected.branchId, scene, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
     backgroundSource: npcBackgroundSource(sceneImage()),
-    context: `${selected.title}；当前位置：${selected.spots[scene]}。${story.background}。${story.traits}。委托：${story.task}。目标：${story.objective}。当前委托状态：${questState}` };
+    context: `${selected.title}；当前位置：${selected.spots[scene]}。${story.background}。${story.traits}。${selected.branchId ? `玩家已选择路线：${dramaBranch(selected.branchId, selected.themeId).title}。` : ''}委托：${story.task}。目标：${story.objective}。当前委托状态：${questState}` };
 };
 const sceneImage = (index = scene) => selected.sceneImages?.[index] || selected.image;
 const generatedCamera = () => (selected.sceneCameraModes?.[scene] || selected.defaultCamera) === 'first' ? 'first' : 'follow';
@@ -192,11 +206,11 @@ const exploration = createMapExploration({
 const worldVoice = createWorldVoice({
   onChange: updateWorldVoiceUI,
   onCommand: (text, context) => page === 'explore' && !dialog && !overlayPanel &&
-    activeWorldId === context.worldId && scene === context.scene ? seedWorld.sendText(text, context) : false,
+    activeWorldId === context.worldId && scene === context.scene ? seedWorld.sendText(text, { ...context, worldId: selected.providerWorldId || context.worldId }) : false,
 });
 const movement = createMovement({
   getGeneratedCamera: generatedCamera,
-  canMove: () => page === 'explore' && !!activeWorldId && exploration.active && !seedWorld.ownsInput && !dialog && !overlayPanel && !document.querySelector('.personal-menu[open]') && !travelMedia.pending && !document.hidden && document.hasFocus(),
+  canMove: () => page === 'explore' && !!activeWorldId && exploration.active && (selected.localDrama || !seedWorld.ownsInput) && !dialog && !overlayPanel && !document.querySelector('.personal-menu[open]') && !travelMedia.pending && !document.hidden && document.hasFocus(),
   onStop: () => persistSession(),
 });
 const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,11 +221,11 @@ function seedWorldPaused() {
 function updateSeedWorldUI() {
   const stage = document.querySelector('.game-stage');
   if (!stage) return;
-  exploration.updateSeed(seedWorld.snapshot());
+  const state = selected.localDrama ? { bound: false, status: 'ready' } : seedWorld.snapshot();
+  exploration.updateSeed(state);
   if (!stage.isConnected) return;
-  const state = seedWorld.snapshot();
   if (['ended', 'failed'].includes(state?.status) && ['connecting', 'listening', 'recognizing'].includes(worldVoice.snapshot().status)) worldVoice.cancel();
-  const ownsInput = seedWorld.ownsInput;
+  const ownsInput = !selected.localDrama && seedWorld.ownsInput;
   stage.classList.toggle('seed-controls-world', ownsInput);
   stage.classList.toggle('seed-has-frame', !!state?.hasFrame && state.status === 'connected');
   stage.classList.toggle('scene-replay', state?.source === 'video');
@@ -223,10 +237,6 @@ function updateSeedWorldUI() {
   start.hidden = state?.status === 'connected';
   start.disabled = !state?.available || state?.busy || state?.status === 'connecting';
   start.textContent = state?.status === 'connecting' ? '正在连接…' : ['failed', 'ended'].includes(state?.status) ? '重新进入' : '进入实时世界';
-  const view = controls.querySelector('[data-action="seed-view"]');
-  view.hidden = state?.status !== 'connected';
-  view.textContent = state?.viewEnabled ? '鼠标视线：开' : '鼠标视线：关';
-  view.setAttribute('aria-pressed', String(!!state?.viewEnabled));
   const stop = controls.querySelector('[data-action="seed-stop"]');
   stop.hidden = state?.status !== 'connected';
   stop.disabled = !!state?.busy;
@@ -248,33 +258,48 @@ function updateExplorationUI() {
   stage.dataset.explorationPhase = state.phase;
   const npcEntry = stage.querySelector('.npc-easter-egg');
   if (npcEntry) npcEntry.disabled = state.phase !== 'active';
+  const captureEntry = stage.querySelector('[data-action="capture"]');
+  if (captureEntry) captureEntry.disabled = state.phase !== 'active' || travelMedia.pending;
+  const endEntry = stage.querySelector('[data-action="end-exploration"]');
+  if (endEntry) endEntry.disabled = state.phase !== 'active';
   const counter = stage.querySelector('[data-map-time]');
   const seconds = state.phase === 'expired' ? 0 : state.remaining;
   if (counter) {
     counter.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     counter.setAttribute('aria-label', `本地图剩余探索时间 ${seconds} 秒`);
-    counter.closest('.exploration-recorder').classList.toggle('is-ending', seconds <= 10);
+    counter.closest('[data-exploration-clock]')?.classList.toggle('is-ending', seconds <= 10);
   }
   const blocking = exploration.blocking;
   stage.inert = blocking || !!dialog || !!overlayPanel;
+  const experiment = stage.querySelector('.monty-experiment');
+  if (experiment) experiment.inert = state.phase !== 'active';
   const phaseChanged = root.dataset.phase !== state.phase || root.dataset.key !== state.key;
   if (phaseChanged) {
     root.dataset.phase = state.phase; root.dataset.key = state.key;
     const waiting = ['loading', 'arriving'].includes(state.phase);
     const next = scene + 1 < selected.spots.length;
+    const dramaEnding = selected.interactiveDrama && state.phase === 'expired';
     const existingEntry = root.querySelector('.map-entry-layer.is-waiting');
-    if (waiting && existingEntry && existingEntry.dataset.mapKey === state.key) {
+    if (waiting && selected.interactiveDrama) {
+      const existingHomepage = root.querySelector('.story-world-preparation');
+      if (!existingHomepage || existingHomepage.dataset.mapKey !== state.key) {
+        root.innerHTML = drama.render({ brand: brandMark, account: personalMenu(), poster: sceneImage(), preparing: true, scene });
+        const homepage = root.querySelector('.story-world-preparation');
+        homepage.dataset.mapKey = state.key;
+        homepage.focus({ preventScroll: true });
+      }
+    } else if (waiting && existingEntry && existingEntry.dataset.mapKey === state.key) {
       existingEntry.classList.toggle('is-arriving', state.phase === 'arriving');
       root.querySelector('#map-entry-message').textContent = state.message;
     } else {
-      root.innerHTML = blocking ? `<section class="map-entry-layer ${waiting ? 'is-waiting' : ''} ${state.phase === 'arriving' ? 'is-arriving' : ''}" style="--map-entry-duration: ${mapEntryDuration}ms" role="dialog" aria-modal="true" aria-labelledby="map-entry-heading" aria-describedby="map-entry-message${state.phase === 'expired' ? ' map-entry-memory-hint' : ''}" tabindex="-1">
+      root.innerHTML = blocking ? `<section class="map-entry-layer ${waiting ? 'is-waiting' : ''} ${state.phase === 'arriving' ? 'is-arriving' : ''} ${dramaEnding ? 'is-drama-ending' : ''}" style="--map-entry-duration: ${mapEntryDuration}ms" role="dialog" aria-modal="true" aria-labelledby="${dramaEnding ? 'map-entry-message' : 'map-entry-heading'}" aria-describedby="${dramaEnding ? 'map-entry-memory-hint' : `map-entry-message${state.phase === 'expired' ? ' map-entry-memory-hint' : ''}`}" tabindex="-1">
         ${waiting && !state.resuming ? dreamPortal() : ''}
         <div class="map-entry-content">${waiting ? '' : icon(state.phase === 'expired' ? 'compass' : 'cloud', 'map-entry-symbol')}
         <p class="map-entry-eyebrow">${escapeHTML(selected.title)} · ${String(scene + 1).padStart(2, '0')} / ${String(selected.spots.length).padStart(2, '0')}</p>
-        <h2 id="map-entry-heading">${state.phase === 'expired' ? '这段梦境，暂告一段落' : state.phase === 'failed' ? '梦境还未准备好' : escapeHTML(selected.spots[scene])}</h2>
+        ${dramaEnding ? '' : `<h2 id="map-entry-heading">${state.phase === 'expired' ? '这段梦境，暂告一段落' : state.phase === 'failed' ? '梦境还未准备好' : escapeHTML(selected.spots[scene])}</h2>`}
         <p id="map-entry-message" role="status">${escapeHTML(state.message)}</p>
-        ${state.phase === 'expired' ? `<p id="map-entry-memory-hint" class="map-entry-memory-hint">${icon('fragments', 'dream-fragment-icon')}<span>稍后可以在「梦境碎片」里<br/>查看你的冒险经历。</span></p>` : ''}
-        ${waiting ? '<button class="map-entry-back" data-action="world-home">返回世界首页</button>' : `<div class="map-entry-actions">${state.phase === 'expired' && next ? `<button class="map-entry-primary" data-exploration-next>前往${escapeHTML(selected.spots[scene + 1])}${icon('arrow')}</button>` : `<button class="map-entry-primary" data-exploration-retry>${state.phase === 'failed' ? '重新进入' : '再次探索'}${icon('arrow')}</button>`}${state.phase === 'expired' && next ? '<button class="map-entry-back" data-exploration-retry>再次探索当前地图</button>' : ''}<button class="map-entry-back" data-page="worlds">返回首页</button></div>`}
+        ${state.phase === 'expired' ? `<p id="map-entry-memory-hint" class="map-entry-memory-hint">${icon('fragments', 'dream-fragment-icon')}<span>稍后可以在「旅途日记」里<br/>查看你的冒险经历。</span></p>` : ''}
+        ${waiting ? `<button class="map-entry-back" ${selected.interactiveDrama ? 'data-page="worlds"' : 'data-action="world-home"'}>${selected.interactiveDrama ? '返回主题' : '返回世界首页'}</button>` : dramaEnding ? `<div class="map-entry-actions"><button class="map-entry-primary" data-drama-choices>选择其他分支剧情${icon('rechoose')}</button></div>` : `<div class="map-entry-actions">${state.phase === 'expired' && next ? `<button class="map-entry-primary" data-exploration-next>前往${escapeHTML(selected.spots[scene + 1])}${icon('arrow')}</button>` : `<button class="map-entry-primary" data-exploration-retry>${state.phase === 'failed' ? '重新进入' : '再次探索'}${icon('arrow')}</button>`}${state.phase === 'expired' && next ? '<button class="map-entry-back" data-exploration-retry>再次探索当前地图</button>' : ''}<button class="map-entry-back" data-page="worlds">返回首页</button></div>`}
         </div></section>` : '';
       const entry = root.querySelector('.map-entry-layer');
       if (entry) entry.dataset.mapKey = state.key;
@@ -309,15 +334,12 @@ function updateWorldVoiceUI() {
   button.disabled = ['recognizing', 'sending'].includes(state.status);
   button.dataset.status = state.status;
   button.querySelector('[data-voice-label]').textContent = state.status === 'listening' ? '点击发送' : state.status === 'recognizing' ? '识别中' : state.status === 'sending' ? '发送中' : '语音指令';
-  bubble.hidden = state.status === 'idle';
+  const transcript = (state.text || '').trim();
+  bubble.hidden = !['listening', 'recognizing'].includes(state.status) || !transcript;
   bubble.dataset.status = state.status;
   const text = bubble.querySelector('[data-command-text]');
-  text.textContent = state.text;
-  text.hidden = !state.text;
-  bubble.querySelector('[data-command-status]').textContent = state.message;
-  const retry = bubble.querySelector('[data-action="retry-world-command"]');
-  retry.hidden = state.status !== 'unsent';
-  retry.disabled = seedWorld.snapshot()?.status !== 'connected';
+  text.textContent = transcript;
+  text.hidden = !transcript;
 }
 document.addEventListener('visibilitychange', () => seedWorld.setPaused(seedWorldPaused()));
 window.addEventListener('focus', () => seedWorld.setPaused(seedWorldPaused()));
@@ -328,9 +350,47 @@ function persistSession() {
   const position = movement.snapshot();
   sceneCameras[scene] = position.camera;
   sessions.set(activeWorldId, { scene, gender, movement: position, sceneCameras: { ...sceneCameras }, captures: [...captures], questState, npcQuests: { ...npcQuests } });
+  if (selected.interactiveDrama) drama.updateExploration(scene, questState);
 }
 
-function enterWorld(id) {
+function enterTheme() {
+  worldVoice.cancel(); npcMedia.stop(); studioMedia.stop();
+  persistSession(); exploration.leave(); void seedWorld.leave(); travelMedia.leave(); movement.stop();
+  const id = drama.snapshot().themeId;
+  sessions.delete(id);
+  selected = worlds.find(world => world.id === id); activeWorldId = null; page = 'story';
+  dialog = null; overlayPanel = null; immersive = false;
+  drama.enter();
+  window.scrollTo(0, 0);
+}
+
+function returnToBranchChoices() {
+  const atHomepage = page === 'story' && drama.snapshot().phase === 'task';
+  const duringExploration = page === 'explore' && ['loading', 'arriving', 'expired'].includes(exploration.snapshot()?.phase);
+  if (!selected.interactiveDrama || (!atHomepage && !duringExploration)) return;
+  worldVoice.cancel(); npcMedia.stop(); studioMedia.stop(); movement.stop();
+  persistSession(); travelMedia.leave(); exploration.leave(); void seedWorld.leave();
+  sessions.delete(selected.id);
+  activeWorldId = null; page = 'story'; dialog = null; overlayPanel = null; immersive = false;
+  drama.showChoices();
+  window.scrollTo(0, 0);
+}
+
+function enterThemeExploration(branch, progress) {
+  if (!branch) return;
+  const theme = dramaTheme(progress.themeId);
+  const base = createWorlds().find(world => world.id === (theme.baseWorldId || theme.worldId || 'baker'));
+  const index = worlds.findIndex(world => world.id === theme.id);
+  worlds[index] = createThemeWorld(base, branch.id, theme.id);
+  const session = sessions.get(theme.id);
+  sessions.set(theme.id, {
+    ...session, scene: progress.scene ?? branch.startScene,
+    gender: session?.gender || 'female', questState: progress.questState,
+  });
+  enterWorld(theme.id, { explore: true });
+}
+
+function enterWorld(id, { explore = false } = {}) {
   const world = worlds.find(w => w.id === id);
   if (!world) return;
   worldVoice.cancel();
@@ -365,6 +425,7 @@ function enterWorld(id) {
   persistSession();
   render();
   window.scrollTo(0, 0);
+  if (explore) startExploration();
 }
 function startExploration() {
   if (page !== 'explore' || !activeWorldId || dialog || overlayPanel || !exploration.start()) return;
@@ -401,6 +462,7 @@ function navigate(nextPage) {
   if (nextPage !== 'worlds' && !activeWorldId) return;
   if (nextPage === 'studio') { openPanel(nextPage); return; }
   worldVoice.cancel();
+  drama.leave();
   persistSession();
   dialog = null;
   overlayPanel = null;
@@ -425,6 +487,10 @@ function worldCard(w, cardNumber) {
 }
 
 function worldHome() {
+  return drama.lobby({ brand: brandMark, account: personalMenu() });
+}
+
+function legacyWorldHome() {
   const rank = w => {
     const index = lobbyOrder.indexOf(w.id);
     return index < 0 ? lobbyOrder.length : index;
@@ -440,13 +506,13 @@ function worldHome() {
         <g class="lobby-stars"><path d="m101 162 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/><path d="m45 615 2 9 9 2-9 2-2 9-2-9-9-2 9-2Z"/><path d="m1490 106 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><path d="m1550 469 1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5Z"/><path d="m1475 870 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><path d="m270 958 1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z"/></g>
       </svg>
     </div>
-    <header class="lobby-header"><div class="game-brand"><span aria-hidden="true">${brandMark}</span><div>Am<span>nis</span><small>实时多模态平台</small></div></div><div class="lobby-actions">${personalMenu()}</div></header>
+    <header class="lobby-header"><div class="game-brand brand-title">${appWordmark}</div><div class="lobby-actions">${personalMenu()}</div></header>
     <section class="lobby-content" aria-label="世界浏览"><div class="lobby-heading"><div class="lobby-filters" role="tablist" aria-label="世界筛选"><button role="tab" aria-selected="${activeTab==='all'}" class="${activeTab==='all'?'active':''}" data-tab="all">全部世界 <span>${worlds.length}</span></button><button role="tab" aria-selected="${activeTab==='favorites'}" class="${activeTab==='favorites'?'active':''}" data-tab="favorites">${icon('heart')}收藏 <span>${saved.length}</span></button></div><button class="lobby-create portal-enter" data-action="create">${icon('plus')}<span>创建世界</span><span class="portal-enter-arrow">${icon('arrow')}</span></button></div>
     <div class="portal-track">${list.length?list.map(world => worldCard(world, cardNumbers.get(world.id))).join(''):`<div class="lobby-empty">${icon(activeTab==='favorites'?'heart':'globe')}${activeTab==='favorites'?'还没有收藏的世界。':'还没有世界，创建一个属于你的梦世界吧。'}</div>`}</div>
     <div class="lobby-bottom"><span>选择一个世界，开启或继续你的旅程</span>${list.length>4?`<div><button class="game-icon-button" data-action="portal-prev" aria-label="查看前面的世界">${icon('back')}</button><button class="game-icon-button" data-action="portal-next" aria-label="查看后面的世界">${icon('arrow')}</button></div>`:'<span>✧</span>'}</div>
     </section>
     <div class="lobby-utility"><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button><span>概念体验 · 世界模型待接入</span></div>
-    <footer class="lobby-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
+    <footer class="lobby-powered"><span>POWERED BY AMNIS</span><small>世界模型、语音模型、数字人等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small></footer>
   </main>`;
 }
 
@@ -465,47 +531,51 @@ function characterPicker() {
 
 function explorePage() {
   const exploring = exploration.started;
-  const viewSwitch = `<div class="view-switch" role="group" aria-label="视角模式"><div class="view-options">${[[generatedCamera(),'默认视角','保持生成时的视角'],['free','自由视角','保持生成视角，移动鼠标控制观察方向']].map(([mode,label,description])=>`<button data-camera="${mode}" aria-pressed="false" title="${description}"><span>${label}</span></button>`).join('')}</div><span class="free-view-hint">移动鼠标 · 观察</span></div>`;
-  return `<main class="game-stage" data-exploration-phase="${exploration.snapshot()?.phase || 'preview'}" data-world-id="${selected.id}" data-art-style="${selected.artStyle || ''}" data-player-theme="${selected.theme}" data-scene-theme="${selected.sceneThemes?.[scene] || selected.theme}" data-player-gender="${gender}" aria-label="${escapeHTML(selected.title)}${exploring ? '探索场景' : '世界首页'}" tabindex="0" ${overlayPanel||dialog?'inert':''}>
-    <div class="game-scene-view"><img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/></div><div class="game-scene-shade"></div>
+  return `<main class="game-stage" data-exploration-phase="${exploration.snapshot()?.phase || 'preview'}" data-world-id="${selected.id}" data-art-style="${selected.artStyle || ''}" data-player-theme="${selected.theme}" data-scene-theme="${selected.sceneThemes?.[scene] || selected.theme}" data-player-gender="${gender}" data-embedded-player="${!!selected.sceneArtworkIncludesPlayer}" aria-label="${escapeHTML(selected.title)}${exploring ? '探索场景' : '世界首页'}" tabindex="0" ${overlayPanel||dialog?'inert':''}>
+    <div class="game-scene-view ${selected.localDrama ? 'has-drawn-art' : ''}">${selected.localDrama ? montyRoom() : `<img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/>`}</div><div class="game-scene-shade"></div>
+    ${selected.localDrama ? montyExperiment(drama.snapshot(), scene, exploration.active) : ''}
     <div class="seed-world-slot" data-seed-world-slot></div>
     <aside class="seed-world-controls" hidden aria-label="实时世界">
-      <div class="seed-world-actions"><button data-action="seed-start">进入实时世界</button><button data-action="seed-view" hidden aria-pressed="true">鼠标视线：开</button><button data-action="seed-stop" hidden>结束体验</button></div>
+      <div class="seed-world-actions"><button data-action="seed-start">进入实时世界</button><button data-action="seed-stop" hidden>结束体验</button></div>
       <span class="seed-world-status" role="status"></span>
       <form class="seed-world-prompt" hidden><input name="instruction" aria-label="世界指令" placeholder="例如：推开青铜门" maxlength="2000" autocomplete="off"/><button type="submit">发送</button></form>
     </aside>
-    ${exploring ? `<div class="exploration-recorder" role="group" aria-label="探索计时与结束" title="每张地图可探索 1 分钟"><span class="exploration-rec-label"><i aria-hidden="true"></i>REC</span><span class="exploration-rec-time"><span data-map-time role="timer" aria-live="off">01:00</span><span class="exploration-rec-duration" aria-label="总时长 1 分钟">/ 01:00</span></span><span class="exploration-rec-divider" aria-hidden="true"></span><button class="exploration-end" data-action="end-exploration" title="结束当前探索">${icon('close')}<span>结束探索</span></button></div>` : ''}
-    <header class="game-hud-top"><div class="hud-world"><button class="game-icon-button" ${exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div><div class="map-visit-status"><span>${escapeHTML(selected.spots[scene])} <small>${scene + 1}/${selected.spots.length}</small></span></div></div></div>${exploring ? `<button class="npc-easter-egg" data-action="chat" aria-label="彩蛋：找到${escapeHTML(currentNpc().npc)}和他聊聊" aria-haspopup="dialog" aria-keyshortcuts="e" ${exploration.active ? '' : 'disabled'}><small>彩蛋</small><span>${icon('chat')}<span>找到${escapeHTML(currentNpc().npc)}和他聊聊</span>${icon('chevron')}</span></button>` : `<div class="hud-actions">${personalMenu()}</div>`}</header>
-    ${!exploring ? `<section class="story-hud"><span>${icon('book')}故事梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
+    ${exploring ? `<div class="exploration-recorder" data-exploration-clock role="group" aria-label="探索计时与结束" title="每张地图可探索 1 分钟"><span class="exploration-rec-label"><i aria-hidden="true"></i>REC</span><span class="exploration-rec-time"><span data-map-time role="timer" aria-live="off">01:00</span><span class="exploration-rec-duration" aria-label="总时长 1 分钟">/ 01:00</span></span><span class="exploration-rec-divider" aria-hidden="true"></span><button class="exploration-end" data-action="end-exploration" title="结束当前探索" ${exploration.active ? '' : 'disabled'}>${icon('close')}<span>结束探索</span></button></div>` : ''}
+    <header class="game-hud-top">
+      <div class="hud-world-column">
+        <div class="hud-world"><button class="game-icon-button" ${selected.interactiveDrama ? 'data-page="worlds" aria-label="返回主题"' : exploring ? 'data-action="world-home" aria-label="返回世界首页"' : 'data-page="worlds" aria-label="返回世界大厅"'}>${icon('back')}</button><div><span>${selected.short}</span><div class="hud-world-title"><h1>${escapeHTML(selected.title)}</h1><span class="hud-weather">${icon(['qing','shanhai'].includes(selected.theme)?'sun':'cloud')}${escapeHTML(selected.sceneWeathers?.[scene] || selected.weather)}</span></div>${selected.interactiveDrama ? branchCaption(dramaBranch(selected.branchId, selected.themeId)) : `<div class="hud-minimap">${miniMap(selected, scene)}</div>`}</div></div>
+        ${exploring ? `<button class="npc-easter-egg" data-action="chat" aria-label="彩蛋：找到${escapeHTML(currentNpc().npc)}和他聊聊" aria-haspopup="dialog" aria-keyshortcuts="e" ${exploration.active ? '' : 'disabled'}><small>彩蛋</small><span>${icon('chat')}<span>找到${escapeHTML(currentNpc().npc)}和他聊聊</span>${icon('chevron')}</span></button>` : ''}
+      </div>
+    </header>
+    ${!selected.interactiveDrama && !exploring ? `<section class="story-hud"><span>${icon('book')}主题梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
     ${selected.sceneThemes?.[scene] === 'underwater' ? divingPlayerBack(gender) : playerBackView()}
-    <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p><small data-command-status></small><button data-action="retry-world-command" hidden>重试发送</button></div>
+    <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p></div>
     ${!exploring ? `<section class="world-exploration-entry" aria-label="探索准备">
       <button class="world-exploration-start" data-action="start-exploration">${icon('compass')}<span>开始探索</span>${icon('arrow')}</button>
-      <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button><button data-panel="memories" aria-label="当前世界的梦境碎片">${icon('fragments', 'dream-fragment-icon')}<span>梦境碎片</span></button></div>
+      <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button></div>
     </section>` : ''}
     <div class="exploration-controls">${exploring ? `<div class="navigation-controls">
-    <div class="movement-column"><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住方向按钮移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="${label}" aria-keyshortcuts="${key}" title="${label} · ${key.toUpperCase()}"><span class="dock-icon">${icon('arrow')}</span><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
-    <div class="game-dock command-dock" role="group" aria-label="动作与记录"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button data-action="capture" aria-keyshortcuts="f" title="记录瞬间 · F"><span class="dock-icon">${icon('camera')}</span><span>记录瞬间</span><kbd aria-hidden="true">F</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
+    <div class="movement-column"><span class="movement-caption" aria-hidden="true">移动</span><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住 WASD 移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="移动：${label}" aria-keyshortcuts="${key}" title="移动 · ${label} · ${key.toUpperCase()}"><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
+    <div class="view-controls"><span class="movement-caption" aria-hidden="true">转动视角</span><div class="movement-keys look-keys" role="group" aria-label="按住方向键转动视角">${[['arrowup','↑','向上看','ArrowUp'],['arrowleft','←','向左看','ArrowLeft'],['arrowdown','↓','向下看','ArrowDown'],['arrowright','→','向右看','ArrowRight']].map(([key,glyph,label,shortcut])=>`<button data-look="${key}" aria-label="${label}" aria-keyshortcuts="${shortcut}" title="转动视角 · ${glyph}"><kbd aria-hidden="true">${glyph}</kbd></button>`).join('')}</div></div>
+    <div class="game-dock command-dock" role="group" aria-label="探索动作与截屏"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button data-action="capture" aria-label="截屏" aria-keyshortcuts="f" title="截屏 · F" ${!exploration.active || travelMedia.pending ? 'disabled' : ''}><span class="dock-icon">${icon('camera')}</span><span>截屏</span><kbd aria-hidden="true">F</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
     ` : ''}
-    ${miniMap(selected, scene)}
     </div>
-    ${exploring ? viewSwitch : ''}
     <div class="game-bottom-meta"><span>Amnis</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
   </main>`;
 }
 
 function gamePanel() {
   if (!overlayPanel) return '';
-  const title = { studio:'我的形象', memories:'梦境碎片', map:'地图列表' }[overlayPanel];
+  const title = { studio:'我的形象', memories:'旅途日记', map:'地图列表' }[overlayPanel];
   const map = overlayPanel === 'map' ? worldMap(selected, scene, questState === 'active' ? npcStory(selected, scene).targetScene : undefined) : '';
   const content = overlayPanel==='studio'?studioPage():overlayPanel==='memories'?memoriesPage():map;
-  return `<div class="game-panel-layer"><button class="game-panel-backdrop" data-action="close-panel" aria-label="关闭面板，返回探索" tabindex="-1"></button><section class="game-panel ${overlayPanel}-game-panel ${overlayPanel!==lastPanel?'panel-arrive':''}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1"><header class="game-panel-header"><span>${icon(overlayPanel==='studio'?'wand':overlayPanel==='map'?'compass':'film')}${title}</span><button class="game-panel-close" data-action="close-panel" aria-label="关闭面板，返回探索">${icon('close')}<kbd>${overlayPanel === 'map' ? 'M / ESC' : 'ESC'}</kbd></button></header><div class="game-panel-scroll">${content}</div>${overlayPanel === 'studio' ? `<footer class="studio-dialog-footer"><p>保存形象后结束预览<br/>返回世界首页</p><button type="button" class="studio-save-button" data-action="save-player-appearance">${icon('check')}<span>保存形象</span></button></footer>` : ''}</section></div>`;
+  return `<div class="game-panel-layer"><button class="game-panel-backdrop" data-action="close-panel" aria-label="关闭面板，返回探索" tabindex="-1"></button><section class="game-panel ${overlayPanel}-game-panel ${overlayPanel!==lastPanel?'panel-arrive':''}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1"><header class="game-panel-header"><span>${icon(overlayPanel==='studio'?'wand':overlayPanel==='map'?'compass':'film')}${title}</span><button class="game-panel-close" data-action="close-panel" aria-label="关闭面板，返回探索">${icon('close')}<kbd>${overlayPanel === 'map' ? 'M / ESC' : 'ESC'}</kbd></button></header><div class="game-panel-scroll">${content}</div>${overlayPanel === 'studio' ? `<footer class="studio-dialog-footer"><p>保存形象后结束预览<br/>返回世界首页</p><button type="button" class="studio-save-button" data-action="save-player-appearance">${icon('check')}<span>保存形象</span></button></footer>` : ''}</section></div>${overlayPanel === 'memories' ? '<div id="photo-root"></div>' : ''}`;
 }
 
 function openPanel(type) {
   if (exploration.blocking && activeWorldId) return;
-  if (exploration.started && ['studio', 'memories'].includes(type)) return;
-  if (type === 'memories') { navigate('memories'); return; }
+  if (exploration.started && type === 'studio') return;
+  if (type === 'memories' && !exploration.started) { memoryReturnPage = 'explore'; navigate('memories'); return; }
   if (!activeWorldId && type !== 'memories') return;
   closePersonalMenu();
   persistSession();
@@ -519,14 +589,31 @@ function closePanel() {
   overlayPanel = null;
   persistSession();
   render();
-  (immersive ? document.querySelector('.game-stage') : document.querySelector(`[data-panel="${previous}"]`) || document.querySelector('.personal-menu summary'))?.focus({ preventScroll: true });
+  (immersive ? document.querySelector('.game-stage') : document.querySelector(`[data-panel="${previous}"]`) || document.querySelector('.personal-menu summary') || document.querySelector('.game-stage'))?.focus({ preventScroll: true });
 }
+
+function updateMapPanelPosition() {
+  const panel = document.querySelector('.map-game-panel');
+  const anchor = document.querySelector('.hud-minimap .minimap-trigger');
+  if (!panel || !anchor) return;
+  const margin = 16;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const anchorBounds = anchor.getBoundingClientRect();
+  const panelWidth = panel.getBoundingClientRect().width;
+  const left = Math.max(margin, Math.min(anchorBounds.left, viewportWidth - panelWidth - margin));
+  const top = Math.max(margin, Math.min(anchorBounds.bottom + 12, viewportHeight - 160 - margin));
+  panel.style.setProperty('--map-panel-left', `${left}px`);
+  panel.style.setProperty('--map-panel-top', `${top}px`);
+  panel.style.setProperty('--map-panel-max-height', `${viewportHeight - top - margin}px`);
+}
+window.addEventListener('resize', updateMapPanelPosition);
 
 function updateImmersionUI() {
   const stage = document.querySelector('.game-stage');
   if (!stage) return;
   stage.classList.toggle('is-immersive', immersive);
-  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-bubble, .exploration-controls, .view-switch, .game-bottom-meta, .seed-world-controls').forEach(element => {
+  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .drama-quest-hud, .npc-name, .world-command-bubble, .exploration-controls, .game-bottom-meta, .seed-world-controls').forEach(element => {
     element.inert = immersive;
   });
   stage.querySelector('[data-action="immersion"]')?.setAttribute('aria-pressed', String(immersive));
@@ -557,7 +644,20 @@ function studioPage() {
 
 const durationLabel = ms => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 function personalMenu() {
-  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar" aria-hidden="true">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作"><button data-action="invite">${icon('people')}<span>邀请好友</span></button><button data-action="logout">${icon('logout')}<span>退出登录</span></button></nav></div></details>`;
+  return `<details class="personal-menu"><summary aria-label="账户菜单：${escapeHTML(currentUsername)}" aria-expanded="false" title="${escapeHTML(currentUsername)}"><span class="game-player-avatar" aria-hidden="true">${escapeHTML([...currentUsername][0]?.toUpperCase() || 'U')}</span></summary><div class="personal-dropdown"><div class="personal-identity"><strong>${escapeHTML(currentUsername)}</strong></div><nav aria-label="账户操作"><button data-action="dream-records">${icon('fragments')}<span>旅途日记</span><small data-memory-count>${travelMedia.records.length}</small></button><button data-action="invite">${icon('people')}<span>邀请好友</span></button><button data-action="logout">${icon('logout')}<span>退出登录</span></button></nav></div></details>`;
+}
+function openDreamRecords() {
+  memoryFilters = { theme: '', world: '' };
+  if (page === 'explore' && activeWorldId) { openPanel('memories'); return; }
+  closePersonalMenu();
+  memoryReturnPage = page;
+  page = 'memories';
+  render();
+  window.scrollTo(0, 0);
+}
+function returnFromDreamRecords() {
+  if (memoryReturnPage === 'story') { page = 'story'; render(); }
+  else navigate(memoryReturnPage);
 }
 function invitationDetails() {
   const inWorld = page === 'explore' && !!activeWorldId;
@@ -582,40 +682,58 @@ document.addEventListener('toggle', event => {
 document.addEventListener('focusin', event => {
   if (!event.target.closest('.personal-menu')) closePersonalMenu();
 });
-function captureMeta() { return { worldId: activeWorldId, worldTitle: selected.title, spot: selected.spots[scene], scene }; }
-const worldMemories = () => travelMedia.records.filter(item => item.worldId === activeWorldId);
+function captureMeta() { return memoryMetadata(selected, scene, dramaBranch(selected.branchId, selected.themeId)); }
+function captureCurrentScene() {
+  if (page !== 'explore' || !activeWorldId || !exploration.active || dialog || overlayPanel || travelMedia.pending) return;
+  closePersonalMenu();
+  movement.stop();
+  void travelMedia.capture(captureMeta(), document.querySelector('.game-stage')).finally(() => movement.resume());
+}
+function archiveRecords() {
+  return travelMedia.records.map(item => {
+    // Only the authored world's stable ID identifies earlier drama records.
+    // A legacy/provider map ID alone never assigns a record to a new theme.
+    const world = worlds.find(world => world.id === item.worldId && world.themeId === 'rebirth');
+    return !item.themeId && !item.themeTitle && world
+      ? { ...item, themeId: world.themeId, themeTitle: world.themeTitle, worldLocation: item.worldLocation || world.location }
+      : item;
+  });
+}
+function refreshArchive({ force = false, focusFilter } = {}) {
+  const container = document.querySelector('.memory-page-content, .memories-game-panel .game-panel-scroll');
+  if (!container) return;
+  const signature = JSON.stringify([archiveRecords().map(({ blob, url, ...item }) => item), memoryFilters]);
+  if (!force && container.dataset.mediaSignature === signature) return;
+  const scroll = container.scrollTop;
+  container.innerHTML = memoriesPage();
+  container.dataset.mediaSignature = signature;
+  container.scrollTop = scroll;
+  if (focusFilter) container.querySelector(`[data-memory-filter="${focusFilter}"]`)?.focus({ preventScroll: true });
+}
 function updateTravelUI() {
   seedWorld.setPaused(seedWorldPaused());
-  document.querySelectorAll('[data-memory-count]').forEach(el => { el.textContent = worldMemories().length; });
-  document.querySelectorAll('[data-action="capture"]').forEach(el => { el.disabled = travelMedia.pending; });
+  document.querySelectorAll('[data-memory-count]').forEach(el => { el.textContent = travelMedia.records.length; });
+  document.querySelectorAll('[data-action="capture"]').forEach(el => { el.disabled = travelMedia.pending || !exploration.active; });
   // A successful photo can satisfy a scene quest; video recordings never do.
   if (activeWorldId) {
-    captures = [...new Set(travelMedia.records.filter(item => item.kind === 'photo' && item.worldId === activeWorldId).map(item => item.scene))];
-    if (questState === 'active' && captures.includes(npcStory(selected, scene).targetScene)) {
+    captures = [...new Set(travelMedia.records.filter(item => item.kind === 'photo' && item.worldId === activeWorldId &&
+      (!item.themeId || item.themeId === selected.themeId) && (!item.branchId || item.branchId === selected.branchId) &&
+      (!selected.interactiveDrama || item.createdAt >= drama.snapshot().startedAt)).map(item => item.scene))];
+    if (!selected.localDrama && questState === 'active' && captures.includes(npcStory(selected, scene).targetScene)) {
       questState = 'completed';
       document.querySelectorAll('.map-quest-marker').forEach(marker => marker.remove());
     }
     persistSession();
   }
-  if (page === 'memories') {
-    const container = document.querySelector('.memory-page-content');
-    const signature = worldMemories().map(item => item.id).join(',');
-    if (container && container.dataset.mediaSignature !== signature) {
-      container.innerHTML = memoriesPage(); container.dataset.mediaSignature = signature;
-    }
+  if (page === 'memories' || overlayPanel === 'memories') {
+    refreshArchive();
   }
 }
 function memoriesPage() {
-  const list = worldMemories().sort((a,b) => b.createdAt - a.createdAt);
-  const groups = new Map();
-  list.forEach(item => {
-    const date = new Date(item.createdAt);
-    const day = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-    const key = JSON.stringify([day, item.worldId, item.spot]);
-    if (!groups.has(key)) groups.set(key, { day, date, items: [] });
-    groups.get(key).items.push(item);
-  });
-  const stops = [...groups.values()].map((group, index) => ({ ...group, id: `memory-stop-${index}` }));
+  const { all, list, stops, themes, worlds: sourceWorlds } = archiveView(archiveRecords(), memoryFilters);
+  const options = (sources, current) => sources.map(source => `<option value="${escapeHTML(source.key)}" ${source.key === current ? 'selected' : ''}>${escapeHTML(source.title)} · ${source.count}</option>`).join('');
+  const filtered = !!(memoryFilters.theme || memoryFilters.world);
+  const filters = `<div class="archive-filters"><label><span>主题</span><select data-memory-filter="theme" aria-label="筛选主题"><option value="">全部主题</option>${options(themes, memoryFilters.theme)}</select></label><label><span>世界</span><select data-memory-filter="world" aria-label="筛选世界"><option value="">全部世界</option>${options(sourceWorlds, memoryFilters.world)}</select></label><span class="archive-filter-summary" role="status">${filtered ? `${list.length} / ${all.length} 条记录` : '全部记录 · 最新在前'}</span>${filtered ? '<button class="archive-reset" data-action="reset-memory-filters">查看全部</button>' : ''}</div>`;
   const counts = items => [
     items.filter(item => item.kind === 'photo').length ? `${items.filter(item => item.kind === 'photo').length} 张照片` : '',
     items.filter(item => item.kind === 'video').length ? `${items.filter(item => item.kind === 'video').length} 段录屏` : '',
@@ -624,14 +742,14 @@ function memoriesPage() {
   const timeline = stops.map((stop, index) => {
     const item = stop.items[0];
     const newDay = index === 0 || stops[index - 1].day !== stop.day;
-    return `${newDay ? `<div class="archive-timeline-date"><span>${dateLabel(stop.date)}</span><small>${stop.date.getFullYear()}</small></div>` : ''}<a class="archive-timeline-stop" href="#${stop.id}" data-memory-stop="${stop.id}" ${index === 0 ? 'aria-current="location"' : ''}><span class="archive-timeline-dot"></span><span><small>${escapeHTML(item.worldTitle)}</small><strong>${escapeHTML(item.spot)}</strong><em>${stop.items.length} 枚碎片</em></span></a>`;
+    return `${newDay ? `<div class="archive-timeline-date"><span>${dateLabel(stop.date)}</span><small>${stop.date.getFullYear()}</small></div>` : ''}<a class="archive-timeline-stop" href="#${stop.id}" data-memory-stop="${stop.id}" ${index === 0 ? 'aria-current="location"' : ''}><span class="archive-timeline-dot"></span><span><small>${escapeHTML(item.sourceLabel)}</small><strong>${escapeHTML(item.spot)}</strong>${item.routeLabel ? `<em>${escapeHTML(item.routeLabel)}</em>` : ''}<em>${stop.items.length} 条记录</em></span></a>`;
   }).join('');
-  const mediaItem = item => `<article class="archive-item">${item.kind === 'photo' ? `<button class="memory-photo-thumbnail" data-photo-id="${item.id}" aria-label="放大照片：${escapeHTML(item.spot)}" aria-haspopup="dialog"><img src="${item.url}" alt="${escapeHTML(item.spot)}的梦境照片" loading="lazy"/></button>` : `<video src="${item.url}" controls playsinline preload="metadata" aria-label="${escapeHTML(item.spot)}的录屏"></video>`}<footer><div><strong>${item.kind === 'photo' ? '照片' : '探索录屏'}</strong><small>${new Date(item.createdAt).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' })}${item.kind === 'video' ? ` · ${durationLabel(item.duration)}` : ''}</small></div><div class="archive-item-actions"><a href="${item.url}" download="${escapeHTML(item.worldTitle)}-${item.createdAt}.${item.kind === 'photo' ? 'png' : item.blob.type.includes('mp4') ? 'mp4' : 'webm'}" aria-label="下载${escapeHTML(item.spot)}的${item.kind === 'photo' ? '照片' : '录屏'}">下载 ${icon('arrow')}</a>${item.kind === 'photo' ? `<button class="memory-photo-delete" data-delete-photo="${item.id}" aria-label="删除照片：${escapeHTML(item.spot)}" title="删除照片">${icon('trash')}</button>` : ''}</div></footer></article>`;
-  return `<main class="travel-archive" data-memory-world="${escapeHTML(activeWorldId)}"><div class="archive-intro"><div><span class="archive-eyebrow">${escapeHTML(selected.title)} · DREAM FRAGMENTS</span><h1>梦境碎片</h1><p>把这个梦里的片刻，留在这里。</p></div><span class="archive-total">${list.length} 枚碎片${list.length ? `<small>${stops.length} 处足迹 · ${new Set(stops.map(stop => stop.day)).size} 天探索</small>` : ''}</span></div>${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期与地点浏览梦境碎片">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].worldTitle)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div><div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">沿着时间，重拾每一枚亲历的梦境碎片。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>这个世界还没有梦境碎片</h2><p>返回世界首页，点击「开始探索」，再用「记录瞬间」或 F 留住画面。<br>这个世界的照片与探索录屏都会保存在这里。</p></div>`}</main>`;
+  const mediaItem = item => `<article class="archive-item">${item.kind === 'photo' ? `<button class="memory-photo-thumbnail" data-photo-id="${item.id}" aria-label="放大照片：${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}" aria-haspopup="dialog"><img src="${item.url}" alt="${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}的梦境照片" loading="lazy"/></button>` : `<video src="${item.url}" controls playsinline preload="metadata" aria-label="${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}的录屏"></video>`}<footer><div><strong>${item.kind === 'photo' ? '照片' : '探索录屏'}</strong><small>${new Date(item.createdAt).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' })}${item.kind === 'video' ? ` · ${durationLabel(item.duration)}` : ''}</small></div><div class="archive-item-actions"><a href="${item.url}" download="${escapeHTML([item.sourceLabel, item.spot, item.branchTitle, item.createdAt].filter(Boolean).join('-'))}.${item.kind === 'photo' ? 'png' : item.blob.type.includes('mp4') ? 'mp4' : 'webm'}" aria-label="下载${escapeHTML(item.spot)}的${item.kind === 'photo' ? '照片' : '录屏'}" title="下载${item.kind === 'photo' ? '照片' : '录屏'}">${icon('arrow')}</a>${item.kind === 'photo' ? `<button class="memory-photo-delete" data-delete-photo="${item.id}" aria-label="删除照片：${escapeHTML(item.spot)}" title="删除照片">${icon('trash')}</button>` : ''}</div></footer></article>`;
+  return `<main class="travel-archive" data-memory-scope="all"><div class="archive-intro"><div><span class="archive-eyebrow">AMNIS · TRAVEL JOURNAL</span><h1>旅途日记</h1><p>重拾每个世界里，你亲历的片刻。</p></div><span class="archive-total">${all.length} 条记录${all.length ? `<small>${new Set(all.map(item => item.worldKey)).size} 个世界 · ${new Set(all.map(item => new Date(item.createdAt).toDateString())).size} 天探索</small>` : ''}</span></div>${all.length ? filters : ''}${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期与来源浏览旅途日记">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].sourceLabel)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div>${stop.items[0].routeLabel ? `<p class="archive-route">${escapeHTML(stop.items[0].routeLabel)}</p>` : ''}<div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">照片与探索录屏保存在当前浏览器，可下载留存。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>还没有旅途日记</h2><p>探索时点击下方的「截屏」，或按 F 留住画面。<br>不同世界的照片与探索录屏都会汇集在这里。</p></div>`}</main>`;
 }
 
 function memorySurface() {
-  return `<div class="memory-page"><header class="memory-page-header"><button class="memory-return" data-page="explore">${icon('back')}<span>返回世界首页</span></button><span>${escapeHTML(selected.title)} · 梦境碎片</span></header><div class="memory-page-content">${memoriesPage()}</div></div><div id="photo-root"></div>`;
+  return `<div class="memory-page"><header class="memory-page-header"><button class="memory-return" data-action="return-dream-records">${icon('back')}<span>${memoryReturnPage === 'story' ? '返回剧情' : memoryReturnPage === 'explore' ? '返回探索' : '返回主题'}</span></button><span>Amnis · 旅途日记</span></header><div class="memory-page-content">${memoriesPage()}</div></div><div id="photo-root"></div>`;
 }
 
 let memoryScrollFrame = 0;
@@ -650,13 +768,14 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 function showPhoto(id) {
-  const item = worldMemories().find(record => record.id === id && record.kind === 'photo');
-  if (!item || page !== 'memories' || dialog) return;
+  const item = archiveRecords().find(record => record.id === id && record.kind === 'photo');
+  if (!item || (page !== 'memories' && overlayPanel !== 'memories') || dialog) return;
+  const source = memorySource(item);
   closePhoto();
   expandedPhotoId = id;
   photoPriorFocus = document.activeElement;
-  document.querySelector('.memory-page').inert = true;
-  document.querySelector('#photo-root').insertAdjacentHTML('beforeend', `<section class="memory-photo-viewer" role="dialog" aria-modal="true" aria-label="${escapeHTML(item.spot)}照片预览"><button class="memory-photo-backdrop" data-action="close-photo" aria-label="缩小照片" tabindex="-1"></button><button class="memory-photo-close" data-action="close-photo" aria-label="关闭照片预览">${icon('close')}</button><button class="memory-photo-expanded" data-action="close-photo" aria-label="缩小照片：${escapeHTML(item.spot)}"><img src="${item.url}" alt="${escapeHTML(item.worldTitle)} · ${escapeHTML(item.spot)}"/><span>点击照片缩小</span></button></section>`);
+  document.querySelector('.memory-page, .memories-game-panel').inert = true;
+  document.querySelector('#photo-root').insertAdjacentHTML('beforeend', `<section class="memory-photo-viewer" role="dialog" aria-modal="true" aria-label="${escapeHTML(source.sourceLabel)} · ${escapeHTML(item.spot)}照片预览"><button class="memory-photo-backdrop" data-action="close-photo" aria-label="缩小照片" tabindex="-1"></button><button class="memory-photo-close" data-action="close-photo" aria-label="关闭照片预览">${icon('close')}</button><button class="memory-photo-expanded" data-action="close-photo" aria-label="缩小照片：${escapeHTML(item.spot)}"><img src="${item.url}" alt="${escapeHTML(source.sourceLabel)} · ${escapeHTML(item.spot)}"/><span>${escapeHTML([source.sourceLabel, item.spot, source.routeLabel].filter(Boolean).join(' · '))}</span><span>点击照片缩小</span></button></section>`);
   document.querySelector('.memory-photo-expanded').focus({ preventScroll: true });
 }
 
@@ -664,7 +783,7 @@ function closePhoto() {
   if (!expandedPhotoId) return;
   expandedPhotoId = null;
   document.querySelector('.memory-photo-viewer')?.remove();
-  const panel = document.querySelector('.memory-page');
+  const panel = document.querySelector('.memory-page, .memories-game-panel');
   if (panel) panel.inert = !!dialog;
   if (photoPriorFocus?.isConnected) photoPriorFocus.focus({ preventScroll: true });
   else panel?.focus({ preventScroll: true });
@@ -678,6 +797,18 @@ function render() {
   npcMedia.stop();
   studioMedia.stop();
   movement.stop();
+  if (page === 'story') {
+    exploration.leave(); void seedWorld.leave();
+    const options = { brand: brandMark, account: personalMenu(), poster: selected.sceneImages?.[2] || selected.image };
+    const stage = document.querySelector('.game-app > .story-stage');
+    if (stage) drama.updateStage(stage, options);
+    else app.innerHTML = `<div class="game-app">${drama.render(options)}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
+    lastSurface = 'story'; lastPanel = null;
+    drama.mount(document.querySelector('.story-stage'), selected.sceneImages?.[2] || selected.image);
+    if (dialog) showDialog(dialog);
+    return;
+  }
+  drama.leave();
   document.documentElement.style.setProperty('--accent', activeWorldId?selected.color:'#31584b');
   document.documentElement.style.setProperty('--accent-soft', activeWorldId?selected.light:'#e8eee8');
   const surface = page === 'memories' ? 'memories' : activeWorldId || 'lobby';
@@ -685,17 +816,19 @@ function render() {
   const panelChanged = overlayPanel !== lastPanel;
   const scroll = document.querySelector('.game-panel-scroll')?.scrollTop || 0;
   const focusedGender = document.activeElement?.dataset?.playerGender;
-  app.innerHTML = `<div class="game-app ${changed?'surface-arrive':''}">${page === 'memories' ? memorySurface() : `${activeWorldId?explorePage():worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
+  app.innerHTML = `<div class="game-app ${changed && !(selected.interactiveDrama && activeWorldId) ? 'surface-arrive' : ''}">${page === 'memories' ? memorySurface() : `${activeWorldId?explorePage():worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
   updateImmersionUI();
   lastSurface = surface;
   lastPanel = overlayPanel;
   updateTravelUI();
   exploration.mount(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
   movement.mount(document.querySelector('.game-stage'));
-  seedWorld.mount(exploration.started ? document.querySelector('.game-stage') : null, {
-    worldId: activeWorldId, scene, replaySource: selected.sceneReplaySources?.[scene], paused: seedWorldPaused(),
+  seedWorld.mount(exploration.started && !selected.localDrama ? document.querySelector('.game-stage') : null, {
+    worldId: selected.providerWorldId || activeWorldId, scene, replaySource: selected.sceneReplaySources?.[scene], paused: seedWorldPaused(),
   });
+  if (selected.localDrama) exploration.updateSeed({ bound: false, status: 'ready' });
   document.querySelector('.minimap-trigger')?.setAttribute('aria-expanded', String(overlayPanel === 'map'));
+  updateMapPanelPosition();
   if (page === 'memories') document.querySelector('.memory-return')?.focus({ preventScroll: true });
   const portals = document.querySelector('.portal-track');
   if (portals) {
@@ -733,10 +866,6 @@ function referenceList() {
     return `<article class="reference-item reference-image"><img src="${ref.url}" alt="参考图：${escapeHTML(ref.file.name)}"/><div><span>参考图片</span><strong title="${escapeHTML(ref.file.name)}">${escapeHTML(ref.file.name)}</strong><small>${size}</small></div><button type="button" data-remove-reference="${ref.id}" aria-label="移除参考图片：${escapeHTML(ref.file.name)}">${icon('close')}</button></article>`;
   }).join('');
 }
-function npcQuestCard() {
-  const story = npcStory(selected, scene);
-  return `<div class="npc-quest-heading"><span>角色委托</span><small>${{offered:'待接取',active:'进行中',completed:'已完成'}[questState]}</small></div><h3>${escapeHTML(story.task)}</h3><p>${escapeHTML(story.objective)}</p><button data-action="${questState==='offered'?'accept-npc-quest':'track-npc-quest'}" ${questState==='completed'?'disabled':''}>${questState==='offered'?'接下这份委托':questState==='active'?'查看任务地点':'已留下这段见闻'}${icon(questState==='completed'?'check':'arrow')}</button>`;
-}
 function clearReferenceDraft() {
   creationRequest?.abort();
   creationRequest = null;
@@ -747,9 +876,11 @@ function clearReferenceDraft() {
 function showDialog(type) {
   if (activeWorldId && page === 'explore' && exploration.blocking) return;
   if (type === 'chat' && !exploration.active) return;
+  if (type === 'chat' && selected.localDrama) { toast('主持人知道大奖的位置，始终打开一扇未选中的空门，再给你换门机会。'); return; }
   if (!['create','invite','help','rename','delete','delete-photo','character'].includes(type) && !activeWorldId) return;
   if (type === 'create' && dialog !== 'create') clearReferenceDraft();
   worldVoice.cancel();
+  if (page === 'story') drama.pause();
   dialog = type;
   if (type === 'chat') exploration.pauseForDialogue();
   priorFocus = document.activeElement.closest('.personal-menu')?.querySelector('summary') || document.activeElement;
@@ -758,23 +889,20 @@ function showDialog(type) {
   movement.stop();
   seedWorld.setPaused(true);
   if (type === 'chat') void seedWorld.suspendForDialogue();
-  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page');
+  const surface = document.querySelector('.game-stage,.world-lobby,.theme-lobby,.story-stage,.memory-page');
   if (surface) surface.inert = true;
   const panel = document.querySelector('.game-panel');
   if (panel) panel.inert = true;
   const root = document.querySelector('#modal-root');
   npcMedia.stop();
   if (type === 'chat') {
-    const story = npcStory(selected, scene), character = currentNpc();
+    const character = currentNpc();
     const playerCharacter = currentPlayerCharacter();
     root.innerHTML = `<section class="npc-face-view" data-theme="${selected.theme}" role="dialog" aria-modal="true" aria-label="与${escapeHTML(character.npc)}面对面交谈">
       <div class="npc-face-scene"><img src="${escapeHTML(npcBackgroundSource(sceneImage()))}" alt=""/><div class="npc-face-shade"></div></div>
       <div class="npc-avatar-source" aria-hidden="true"></div>
       <header class="npc-face-header"><button data-action="close">${icon('back')}<span>返回探索</span></button></header>
       <div class="npc-dialogue-layout">
-      <aside class="npc-context">
-        <details class="npc-profile" open><summary>${icon('book')}<span>人物与委托</span>${icon('chevron')}</summary><div class="npc-profile-body"><p class="npc-background">${escapeHTML(story.background)}</p><small class="npc-traits">${escapeHTML(story.traits)}</small><div class="npc-quest" aria-live="polite">${npcQuestCard()}</div></div></details>
-      </aside>
       <div class="npc-dialogue-stage">
       <div class="npc-character-preview">
         <div class="npc-character-surface">
@@ -834,15 +962,16 @@ function showDialog(type) {
     body = `<div class="dialog-copy"><p class="eyebrow">WORLD MANAGEMENT</p><h2>删除「${escapeHTML(world.title)}」？</h2><p>该世界的旅程记录、收藏和参考素材也会一并移除。</p><div class="delete-actions"><button class="secondary" data-action="close">保留世界</button><button class="primary danger-button" data-action="confirm-delete">${icon('trash')}删除世界</button></div></div>`;
   }
   if(type === 'delete-photo') {
-    const photo = travelMedia.records.find(item => item.id === deletingPhotoId && item.kind === 'photo');
+    const photo = archiveRecords().find(item => item.id === deletingPhotoId && item.kind === 'photo');
     if (!photo) { closeDialog(); return; }
-    body = `<div class="dialog-copy"><h2>删除这张照片？</h2><p>${escapeHTML(photo.worldTitle)} · ${escapeHTML(photo.spot)}<br>删除后无法恢复，你可以先下载保存。</p><div class="delete-actions"><button class="secondary" data-action="close">保留照片</button><button class="primary danger-button" data-action="confirm-delete-photo">${icon('trash')}删除照片</button></div></div>`;
+    const source = memorySource(photo);
+    body = `<div class="dialog-copy"><h2>删除这张照片？</h2><p>${escapeHTML([source.sourceLabel, photo.spot, source.routeLabel].filter(Boolean).join(' · '))}<br>删除后无法恢复，你可以先下载保存。</p><div class="delete-actions"><button class="secondary" data-action="close">保留照片</button><button class="primary danger-button" data-action="confirm-delete-photo">${icon('trash')}删除照片</button></div></div>`;
   }
   if(type === 'invite') {
     const invitation = invitationDetails();
     body = `<div class="invite-image"><img src="${invitation.image}" alt="${escapeHTML(invitation.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>${escapeHTML(invitation.headline)}<br>${escapeHTML(invitation.promise)}</h2><span>来自 ${escapeHTML(currentUsername)} 的邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>${escapeHTML(invitation.description)}</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
   }
-  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>进入世界后先浏览首页，准备好再点击「开始探索」。也可以在世界列表下方创建自己的世界。</p><div class="model-list">${[['世界探索','首页不计时；点击开始探索，完成入场动效后，每张地图可探索 1 分钟'],['视角控制','生成时确定人称，自由视角移动鼠标即可观察，无需按住拖动'],['沉浸模式','点击底部沉浸图标或按 H 隐藏界面；按 H 恢复'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；字幕用气泡显示'],['面对面交谈','探索中与世界里的角色进行实时语音对话'],['我的形象','在世界首页右上角更换当前世界的形象'],['梦境碎片','在世界首页查看本世界的照片与探索录屏，不占探索时长']].map(([t,m])=>`<div><strong>${t}</strong><span>${m}</span></div>`).join('')}</div><p>探索中，方向键在左，六个动作键两排居中，小地图在右。按 M 打开地图列表，再按 M 收起。探索结束或点击左上角返回按钮，可回到世界首页整理形象与碎片。</p><p class="panel-hint">动作：Space 抬升／跳跃 · Ctrl 潜行／下蹲 · Shift 冲刺／加速<br>快捷键：WASD 移动 · E 交谈 · R 语音 · F 截图 · M 地图 · H 沉浸模式</p></div>`;
+  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>选择六个主题中的一个，进入主题立即播放主线剧情。结束后从三条分支中选择你的起点；点击分支立即播放分支剧情，播放完成后在分支首页点击「进入开放世界」，也可点击「选择其他分支剧情」返回分支选择页。准备期间保留分支首页，文字显示「即将开始探索世界」，屏幕中央偏下显示动态加载条，随后自动进入探索。</p><div class="model-list">${[['剧情播放','一念仙途使用文档影片，进入主题即从主线开头播放；未提供影片的主题直接展示选择页，点击分支直接进入分支首页'],['分支选择','每个主题有三条分支，分别通向对应场景与探索线索'],['开放世界','WASD 移动在左下，按住右下 ↑ ↓ ← → 转动视角，松开停止；动作按钮居中'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；气泡只展示识别文字，开始发送时消失'],['NPC 交谈','探索时按 E 或点击向导的交谈入口，当前主题与分支会带入对话'],['探索记录','按 M 选择地图；按 F 或点击「截屏」留下见闻'],['旅途日记','点击右上角头像，在「旅途日记」中查看、预览和下载照片与录屏']].map(([title, detail]) => `<div><strong>${title}</strong><span>${detail}</span></div>`).join('')}</div><p class="panel-hint">每张地图可探索 1 分钟。结束后点击「选择其他分支剧情」返回分支选择页。动作：Space 跳跃 · Ctrl 下蹲 · Shift 冲刺。按 H 切换沉浸模式，Esc 收起面板或恢复界面。</p></div>`;
   if(type === 'pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
   root.innerHTML = `<div class="modal-overlay"><section class="dialog ${type==='create'?'create-dialog':''} ${type==='rename'?'rename-dialog':''} ${type==='character'?'character-picker-dialog':''}" role="dialog" aria-modal="true" ${type==='character'?'aria-labelledby="character-picker-heading" aria-describedby="character-picker-description"':`aria-label="${({create:'创建世界',rename:'重命名世界',delete:'删除世界','delete-photo':'删除照片',invite:'邀请好友',help:'使用说明',pause:'旅程菜单'})[type]}"`}><button class="dialog-close icon-button" data-action="close" aria-label="关闭弹窗">${icon('close')}</button>${body}</section></div>`;
   root.querySelectorAll('img').forEach(img => { if(img.complete) resolveImage(img); });
@@ -860,8 +989,9 @@ function closeDialog() {
   dialog = null;
   document.querySelector('#modal-root').innerHTML = '';
   if (wasNpcDialogue && page === 'explore') exploration.resumeAfterDialogue(seedWorld.snapshot());
-  const surface = document.querySelector('.game-stage,.world-lobby,.memory-page');
+  const surface = document.querySelector('.game-stage,.world-lobby,.theme-lobby,.story-stage,.memory-page');
   if (surface) surface.inert = !!overlayPanel || (page === 'explore' && exploration.blocking);
+  if (page === 'story') drama.resumePlayback();
   const panel = document.querySelector('.game-panel');
   if (panel) panel.inert = false;
   if (priorFocus?.isConnected) priorFocus.focus({ preventScroll: true });
@@ -872,12 +1002,29 @@ function closeDialog() {
 
 // A finished recording arrives from the world system with its original world ID.
 document.addEventListener('dreamcraft:recording-ready', event => {
-  const { blob, worldId, scene: recordingScene = 0, duration, createdAt } = event.detail || {};
-  const world = worlds.find(item => item.id === worldId);
-  if (!world) return;
-  const index = Number.isInteger(recordingScene) && world.spots[recordingScene] ? recordingScene : 0;
+  const { blob, worldId, scene: recordingScene = 0, duration, createdAt, themeId, themeTitle, worldTitle, worldLocation, spot, chapter, branchId, branchTitle } = event.detail || {};
+  if (!worldId) return;
+  const world = worlds.find(item => item.id === worldId &&
+    (themeId ? item.themeId === themeId : !item.themeId || item.themeId === 'rebirth')) ||
+    createWorlds().find(item => item.id === worldId);
+  if (!world && !worldTitle) return;
+  const index = Number.isInteger(recordingScene) && recordingScene >= 0 ? recordingScene : 0;
+  // Delivered media carries its capture-time route. Never use the route that
+  // happens to be selected when a delayed recording finishes.
+  const knownBranch = dramaBranch(branchId, themeId || world?.themeId);
+  const metadata = world ? memoryMetadata(world, index) : {};
+  if (themeId && world?.themeId !== themeId) {
+    delete metadata.themeId; delete metadata.themeTitle; delete metadata.chapter;
+  }
   travelMedia.addRecording(blob, {
-    worldId, worldTitle: world.title, scene: index, spot: world.spots[index],
+    ...metadata,
+    worldId, worldTitle: worldTitle || world?.title, worldLocation: worldLocation || world?.location,
+    scene: index, spot: spot || world?.spots[index] || '未标注地点',
+    ...(themeId ? { themeId } : {}),
+    ...(themeTitle ? { themeTitle } : {}),
+    ...(chapter ? { chapter } : {}),
+    ...(branchId ? { branchId, branchTitle: branchTitle || knownBranch?.title } : {}),
+    ...(branchTitle ? { branchTitle } : {}),
     ...(Number.isFinite(createdAt) ? { createdAt } : {}),
   }, duration);
 });
@@ -887,6 +1034,27 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.personal-menu')) closePersonalMenu();
   const target = e.target.closest('button, a');
   if (!target) { if(e.target.classList.contains('modal-overlay')) closeDialog(); return; }
+  if (target.dataset.dramaTheme && page === 'worlds' && !activeWorldId) {
+    drama.selectTheme(target.dataset.dramaTheme);
+    selected = worlds.find(world => world.id === drama.snapshot().themeId);
+    render();
+    document.querySelector(`[data-drama-theme="${selected.id}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  if (selected.localDrama && page === 'explore' && exploration.active && !dialog && !overlayPanel) {
+    if (target.hasAttribute('data-experiment-door') || target.dataset.montyExperiment) {
+      drama.experiment(target.hasAttribute('data-experiment-door') ? 'pick' : target.dataset.montyExperiment, Number(target.dataset.experimentDoor), scene);
+      questState = drama.snapshot().questState; render();
+      return;
+    }
+    if (target.dataset.action === 'chat') { toast('主持人始终会打开一扇未选中的空门，并给你换门机会。'); return; }
+  }
+  if (target.hasAttribute('data-drama-enter')) { enterTheme(); return; }
+  if (target.hasAttribute('data-drama-back')) { navigate('worlds'); return; }
+  if (target.hasAttribute('data-drama-choices')) { returnToBranchChoices(); return; }
+  if (target.dataset.action === 'dream-records') { openDreamRecords(); return; }
+  if (target.dataset.action === 'return-dream-records') { returnFromDreamRecords(); return; }
+  if (page === 'story' && drama.handleClick(target)) return;
   if (dialog === 'chat' && ['enable-npc-player-media', 'retry-npc-player-media'].includes(target.dataset.action)) {
     if (selected.playerCharacter && !selected.playerCharacter.referenceImage) { toast('请先在「我的形象」中生成专属形象。'); return; }
     npcMedia.enablePlayer(playerSettings()); return;
@@ -896,6 +1064,7 @@ document.addEventListener('click', e => {
   }
   if (target.dataset.action === 'logout') {
     worldVoice.cancel();
+    drama.leave();
     target.disabled = true;
     authRequest({ action: 'logout' }).then(() => {
       closePhoto(); npcMedia.stop(); studioMedia.stop(); travelMedia.leave(); movement.stop();
@@ -909,8 +1078,12 @@ document.addEventListener('click', e => {
   if(target.classList.contains('brand')) { e.preventDefault(); navigate('worlds'); }
   if(target.dataset.page) navigate(target.dataset.page);
   if(target.dataset.panel) openPanel(target.dataset.panel);
+  if (target.dataset.action === 'reset-memory-filters') {
+    memoryFilters = { theme: '', world: '' };
+    refreshArchive({ force: true, focusFilter: 'theme' });
+  }
   if(target.dataset.photoId) showPhoto(target.dataset.photoId);
-  if(target.dataset.deletePhoto && page === 'memories') {
+  if(target.dataset.deletePhoto && (page === 'memories' || overlayPanel === 'memories')) {
     deletingPhotoId = target.dataset.deletePhoto;
     showDialog('delete-photo');
   }
@@ -937,9 +1110,12 @@ document.addEventListener('click', e => {
   }
   if(target.dataset.tab) { activeTab=target.dataset.tab; render(); }
   if(target.dataset.scene) {
-    changeScene(Number(target.dataset.scene));
+    changeScene(Number(target.dataset.scene), false, selected.interactiveDrama && exploration.started);
   }
-  if (target.hasAttribute('data-exploration-next')) { changeScene(scene + 1, false, true); return; }
+  if (target.hasAttribute('data-exploration-next')) {
+    changeScene(selected.interactiveDrama ? (scene + 1) % selected.spots.length : scene + 1, false, true);
+    return;
+  }
   if (target.hasAttribute('data-exploration-retry')) { changeScene(scene, true, true); return; }
   if (target.dataset.entryGender && dialog === 'character' && ['female','male'].includes(target.dataset.entryGender)) {
     characterDraft = target.dataset.entryGender;
@@ -957,9 +1133,11 @@ document.addEventListener('click', e => {
     const stage = document.querySelector('.game-stage');
     stage.dataset.playerGender = gender;
     const previousPlayer = stage.querySelector('.follow-player');
-    const hidden = previousPlayer.getAttribute('aria-hidden');
-    previousPlayer.outerHTML = playerBackView();
-    stage.querySelector('.follow-player').setAttribute('aria-hidden', hidden);
+    if (previousPlayer) {
+      const hidden = previousPlayer.getAttribute('aria-hidden');
+      previousPlayer.outerHTML = playerBackView();
+      stage.querySelector('.follow-player')?.setAttribute('aria-hidden', hidden);
+    }
     document.querySelectorAll('button[data-player-gender]').forEach(button => {
       const active = button.dataset.playerGender === gender;
       button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
@@ -981,7 +1159,6 @@ document.addEventListener('click', e => {
   if (action === 'world-home') { returnToWorldHome(); return; }
   if (action === 'immersion') toggleImmersion();
   if (action === 'world-voice') worldVoice.toggle(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
-  if (action === 'retry-world-command') void worldVoice.retry(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
   if (seedWorld.ownsInput && (target.hasAttribute('data-jump') || target.dataset.motion)) {
     void seedWorld.performMotion(target.hasAttribute('data-jump') ? 'jump' : target.dataset.motion);
     return;
@@ -1039,7 +1216,6 @@ document.addEventListener('click', e => {
   if(action==='chat') showDialog('chat');
   if(action==='seed-start') seedWorld.start();
   if(action==='seed-stop') seedWorld.stop();
-  if(action==='seed-view') seedWorld.toggleView();
   if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), conversationWorld());
   if(['enable-studio-media','retry-studio-media'].includes(action) && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
   if(action==='stop-studio-media' && overlayPanel==='studio') {
@@ -1047,13 +1223,6 @@ document.addEventListener('click', e => {
     document.querySelector('.studio-camera-enable')?.focus({ preventScroll: true });
     return;
   }
-  if(action==='accept-npc-quest' && dialog==='chat' && questState==='offered') {
-    questState=captures.includes(npcStory(selected, scene).targetScene)?'completed':'active';
-    persistSession();
-    document.querySelector('.npc-quest').innerHTML=npcQuestCard();
-    (document.querySelector('.npc-quest button:not(:disabled)') || document.querySelector('.npc-profile summary'))?.focus();
-  }
-  if(action==='track-npc-quest' && dialog==='chat' && questState==='active') { closeDialog(); openPanel('map'); }
   if(action==='finish-npc-dialogue' && dialog==='chat') {
     if (questState === 'offered') {
       questState = captures.includes(npcStory(selected, scene).targetScene) ? 'completed' : 'active';
@@ -1093,11 +1262,7 @@ document.addEventListener('click', e => {
     const track=document.querySelector('.portal-track');
     track?.scrollBy({left:(action==='portal-next'?1:-1)*track.clientWidth*.7,behavior:'smooth'});
   }
-  if(action==='capture' && activeWorldId && exploration.active) {
-    closePersonalMenu();
-    movement.stop();
-    travelMedia.capture(captureMeta(), document.querySelector('.game-stage')).finally(() => movement.resume());
-  }
+  if(action==='capture') captureCurrentScene();
   if(action==='copy') {
     const copy = invitationDetails().copy;
     if(navigator.clipboard) navigator.clipboard.writeText(copy).then(()=>toast('邀请文案已复制')).catch(()=>toast('浏览器不支持复制，可直接选取邀请卡文案。'));
@@ -1108,10 +1273,11 @@ function updateCreationCamera(form) {
   const manual = form.dataset.cameraManual === 'true';
   const camera = manual ? form.elements.camera.value : recommendedCamera(form.elements.dream.value, form.elements.appearance.value);
   if (!manual) form.querySelector(`input[name="camera"][value="${camera}"]`).checked = true;
-  form.querySelector('.create-camera-recommendation').textContent = `${manual ? '已选择' : '默认'}${camera === 'follow' ? '第三人称 · 能看到梦中的自己' : '第一人称 · 从自己的眼睛探索世界'}，生成后固定，可用自由视角观察方向`;
+  form.querySelector('.create-camera-recommendation').textContent = `${manual ? '已选择' : '默认'}${camera === 'follow' ? '第三人称 · 能看到梦中的自己' : '第一人称 · 从自己的眼睛探索世界'}，生成后固定，可用 ↑ ↓ ← → 转动视角`;
   return camera;
 }
 document.addEventListener('input', e => {
+  if (e.target.hasAttribute('data-story-seek')) { drama.seek(e.target.value); return; }
   if (e.target.id === 'rename-world-name') {
     e.target.setCustomValidity('');
     e.target.removeAttribute('aria-invalid');
@@ -1239,6 +1405,13 @@ document.addEventListener('submit', async e=>{
   }
 });
 document.addEventListener('change',e=>{
+  const filter = e.target.dataset.memoryFilter;
+  if (filter && (page === 'memories' || overlayPanel === 'memories')) {
+    memoryFilters[filter] = e.target.value;
+    if (filter === 'theme') memoryFilters.world = '';
+    refreshArchive({ force: true, focusFilter: filter });
+    return;
+  }
   if (e.target.id === 'world-references') {
     const files = [...e.target.files];
     const accepted = files.filter(file => file.type.startsWith('image/'));
@@ -1259,8 +1432,8 @@ document.addEventListener('keydown',e=>{
   const typing = e.target.closest('input,textarea,select,[contenteditable="true"]');
   if (page === 'explore' && exploration.blocking) {
     if (e.key === 'Tab') {
-      const root = document.querySelector('.map-entry-layer');
-      const buttons = [...(root?.querySelectorAll('button') || [])];
+      const root = document.querySelector('.story-world-preparation, .map-entry-layer');
+      const buttons = [...(root?.querySelectorAll('button:not(:disabled), summary') || [])].filter(el => el.getClientRects().length);
       const first = buttons[0], last = buttons.at(-1);
       if (e.shiftKey && (document.activeElement === first || document.activeElement === root)) { e.preventDefault(); last?.focus(); }
       else if (!e.shiftKey && (document.activeElement === last || document.activeElement === root)) { e.preventDefault(); first?.focus(); }
@@ -1273,8 +1446,12 @@ document.addEventListener('keydown',e=>{
     else if(document.querySelector('.personal-menu[open]')) { closePersonalMenu(); document.querySelector('.personal-menu summary')?.focus(); }
     else if(dialog) closeDialog();
     else if(overlayPanel) closePanel();
-    else if(page === 'memories') navigate(activeWorldId ? 'explore' : 'worlds');
-    else if(activeWorldId) showDialog('pause');
+    else if(page === 'memories') returnFromDreamRecords();
+    else if(page === 'story') navigate('worlds');
+    else if(activeWorldId) {
+      if (immersive) toggleImmersion();
+      document.querySelector('.game-stage')?.focus({ preventScroll: true });
+    }
     return;
   }
   if(e.key==='Tab'&&(expandedPhotoId||dialog||overlayPanel)) {
@@ -1294,25 +1471,18 @@ document.addEventListener('keydown',e=>{
   if(key==='h') { e.preventDefault(); toggleImmersion(); }
   if(document.querySelector('.personal-menu[open]')) return;
   if(key==='e') { e.preventDefault(); showDialog('chat'); }
-  if(key==='f') document.querySelector('.game-dock [data-action="capture"]')?.click();
+  if(key==='f') captureCurrentScene();
   if(key==='r') { e.preventDefault(); document.querySelector('.game-dock [data-action="world-voice"]')?.click(); }
 });
 async function finishLogin(session) {
   loggedIn = true; currentUsername = session.username || '';
-  const username = currentUsername;
   worlds.filter(world => !world.preset).forEach(world => world.references?.forEach(ref => URL.revokeObjectURL(ref.url)));
-  worlds.splice(0, worlds.length, ...createWorlds()); sessions.clear();
-  const names = loadWorldNames(username);
-  worlds.forEach(world => { if (names.has(world.id)) world.title = names.get(world.id); });
-  selected = worlds.find(world => world.id === defaultWorldId); page = 'worlds'; activeWorldId = null; immersive = false;
+  worlds.splice(0, worlds.length, ...themeWorlds()); sessions.clear();
+  drama.setUser(currentUsername);
+  selected = worlds.find(world => world.id === drama.snapshot().themeId); page = 'worlds'; activeWorldId = null; immersive = false;
   render();
-  try {
-    const stored = await loadCustomWorlds(username);
-    if (!loggedIn || currentUsername !== username) { stored.forEach(world => world.references?.forEach(ref => URL.revokeObjectURL(ref.url))); return; }
-    worlds.push(...stored); render();
-  } catch { /* Creation can still proceed in memory when browser storage is unavailable. */ }
 }
-app.innerHTML = '<div class="login-loading" role="status">实时多模态平台</div>';
+app.innerHTML = `<div class="login-loading" role="status">${appName}</div>`;
 authRequest().then(session => {
   if (session.authenticated) finishLogin(session);
   else showLogin(app, finishLogin);
