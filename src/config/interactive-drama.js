@@ -1,12 +1,13 @@
 // Authored source: https://bytedance.larkoffice.com/wiki/AwS8wyKQEi6veIklHcvcXOwJngf
-// Document revision 1261 includes four 一念仙途 videos; World ID cells are empty.
+import { fantasyV2 } from './fantasy-v2.js';
+import { cultivationV2 } from './cultivation-v2.js';
 const image = name => new URL(`../assets/drama-authored/${name}.webp`, import.meta.url).href;
-const video = name => new URL(`../assets/drama-authored/${name}.mp4`, import.meta.url).href;
 const numerals = ['壹', '贰', '叁'];
 
 const authoredThemes = [
   {
     id: 'extreme', title: '极速狂飙', genre: '竞技', color: '#a7d6e8', thumbnailPosition: '20% center',
+    coverLabel: '极限竞技 · 互动冒险',
     premise: '海风掠过弯道，雪峰铺开坡线，浮空古塔点亮赛道。\n三种装备，三片天地，同一次心跳加速。',
     choiceCopy: '选择你的起点，把接下来的路交给自己。\n海岸追风：拧动油门，沿海岸弯道一路追风。\n雪域速降：踏上雪板，向群峰之间俯冲而下。\n浮空竞速：启动悬浮板，驶向云瀑之间的古塔。',
     branches: [
@@ -15,28 +16,11 @@ const authoredThemes = [
       { id: 'hover', title: '浮空竞速', entryCopy: '悬浮引擎亮起，脚下的滑板轻轻离地。\n云瀑奔流，浮岛环绕，远方古塔正泛起蓝色光环。\n调整重心，沿宽阔赛道向前，让速度带你看见这个世界。' },
     ],
   },
-  {
-    id: 'fantasy', title: '黎明誓约', genre: '奇幻', color: '#c1b1df', thumbnailPosition: '0% center',
-    premise: '沉寂百年的烽火，再次照亮群山。白石王城响起号角，古老森林传来低语，巨龙的身影重现天际。你循着一份被遗忘的盟约踏上旅途，而新的传说，将从你的选择开始。',
-    choiceCopy: '烽火已燃。你将循着哪一道回响，踏上旅程？\n白石王城：循钟声入王城，寻找守誓之人。\n精灵森林：走入古林，倾听被遗忘的誓言。\n龙栖谷地：唤醒旧日盟友，乘龙飞越群山。',
-    branches: [
-      { id: 'city', title: '白石王城', entryCopy: '白石城门已在晨光中显现。钟声穿过群山，有人仍在等待盟约的归来。' },
-      { id: 'forest', title: '精灵森林', entryCopy: '古树记得人类遗忘的往事。循着溪流与微光，精灵的国度正向你敞开。' },
-      { id: 'dragon', title: '龙栖谷地', entryCopy: '巨龙回应了烽火的召唤。登上龙背，让山河在脚下展开，去寻找天际的答案。' },
-    ],
-  },
-  {
-    id: 'shanhai', title: '一念仙途', genre: '修仙', color: '#a6d9c8',
-    premise: '一枚沉寂多年的玉佩，忽然传来失踪师父的声音。\n仙门、秘境、云海天关，三条线索指向尘封的往事。',
-    choiceCopy: '这一程，你将往何处寻？\n仙门问道：持佩叩仙门，探寻师门旧事\n御剑凌云：御剑赴天关，追寻云中传音\n秘境寻仙：循光入秘境，唤醒灵树残忆',
-    branches: [
-      { id: 'sect', title: '仙门问道', entryCopy: '玉佩微亮，山门深处传来一声钟鸣。\n“此佩终于回来了。”\n循着钟声前行，问道殿中，或许有人知道师父的下落。' },
-      { id: 'spirit', title: '秘境寻仙', entryCopy: '灵树的枝叶随玉佩亮起，一道熟悉的身影在光中浮现，又悄然消散。\n师父曾来过这里。\n走近那些古老石碑，寻找他未说完的话。' },
-      { id: 'sword', title: '御剑凌云', entryCopy: '长剑出鞘，群峰退向身后。\n云海尽头，一座天关正缓缓亮起。\n师父的传音从那里传来——御剑前行，去寻那道熟悉的声音。' },
-    ],
-  },
+  fantasyV2,
+  cultivationV2,
   {
     id: 'wuxia', baseWorldId: 'shanhai', title: '快意江湖', genre: '武侠', color: '#c7d4a0',
+    coverLabel: '江湖武侠 · 互动冒险',
     role: '江湖中的引路人',
     premise: '一支镖队离奇失踪，一封密信将你卷入江湖疑局。\n竹海中有人候剑，大漠里镖踪未远，孤城灯下暗藏玄机。',
     choiceCopy: '剑在身侧，这一程，你往何处去？\n竹海剑影：赴竹海之约，探神秘剑客的口风。\n大漠歌行：循失镖旧道，策马追踪出关之人。\n灯火孤城：趁夜入孤城，查灯火深处的隐情。',
@@ -48,6 +32,7 @@ const authoredThemes = [
   },
   {
     id: 'qing', title: '宫阙惊梦', genre: '宫廷', color: '#d8be8a', thumbnailPosition: '30% center',
+    coverLabel: '古风宫廷 · 互动冒险',
     premise: '一觉醒来，你已身在深宫，腕上的手表成了唯一熟悉的东西。\n殿前传召、红墙密约、御苑遗物——所有人都记得你的昨夜，唯独你不记得。',
     choiceCopy: '这重身份背后，究竟藏着谁的秘密？\n丹陛传召：赴殿前之召，听一听他们究竟要问什么。\n红墙密语：赴无人之约，寻找认得你秘密的人。\n御苑遗香：循香囊旧迹，拼起昨夜遗失的记忆。',
     branches: [
@@ -58,6 +43,7 @@ const authoredThemes = [
   },
   {
     id: 'apocalypse', title: '末世余声', genre: '末世', color: '#d7bc8b', thumbnailPosition: '0% center',
+    coverLabel: '末世求生 · 互动冒险',
     premise: '丧尸游荡在街头，城市早已失去回应。\n直到今天，对讲机里突然传来七号避难所的呼叫，紧接着，却有人低声警告：“别去那里。”',
     choiceCopy: '废街、山岗、地下车站——哪里还有活人，哪里又藏着陷阱？\n死寂长街：避开游荡尸群，寻找商业街里的接应。\n七号避难所：循着广播上山，确认围栏后的安全承诺。\n末班回响：深入废弃车站，追查黑暗中的异常信号。',
     branches: [
@@ -75,13 +61,13 @@ export const dramaThemes = themeOrder.map((id, index) => {
   const branches = authored.branches.map((branch, scene) => {
     const choiceTitle = branch.choiceTitle || branch.title;
     const choice = choices.find(line => line.startsWith(`${choiceTitle}：`));
-    const poster = image(`${authored.id}-branch-${String(scene + 1).padStart(2, '0')}`);
+    const poster = branch.poster || image(`${authored.id}-branch-${String(scene + 1).padStart(2, '0')}`);
     return {
       ...branch, choiceTitle, number: numerals[scene],
-      source: authored.id === 'shanhai' ? video(`shanhai-${branch.id}`) : undefined,
+      source: branch.source,
       line: choice.slice(choice.indexOf('：') + 1),
       poster, posterAlt: `${authored.title} · ${branch.title}`,
-      lines: branch.entryCopy.split('\n'), startScene: scene, targetScene: scene,
+      lines: branch.lines || branch.entryCopy.split('\n'), startScene: scene, targetScene: scene,
       task: branch.title, objective: branch.entryCopy, greeting: branch.entryCopy,
     };
   });
@@ -95,12 +81,11 @@ export const dramaThemes = themeOrder.map((id, index) => {
     choiceBranchIds: choices.map(line => branches.find(branch => line.startsWith(`${branch.choiceTitle}：`)).id),
     context: `${authored.title}。${authored.premise}\n${branches.map(branch => `${branch.title}：${branch.entryCopy}`).join('\n')}`,
     spots: branches.map(branch => branch.title),
-    cover: image(`${authored.id}-${authored.id === 'qing' ? 'opening' : 'choice'}`),
-    choicePoster: image(`${authored.id}-choice`),
+    cover: authored.cover || image(`${authored.id}-${authored.id === 'qing' ? 'opening' : 'choice'}`),
+    choicePoster: authored.choicePoster || image(`${authored.id}-choice`),
     opening: {
       title: authored.title,
-      source: authored.id === 'shanhai' ? video('shanhai-opening') : undefined,
-      poster: image(`${authored.id}-${authored.id === 'qing' ? 'opening' : 'choice'}`),
+      poster: authored.cover || image(`${authored.id}-${authored.id === 'qing' ? 'opening' : 'choice'}`),
       posterAlt: `${authored.title}主题开篇`, lines: authored.premise.split('\n'),
     },
   };
@@ -114,7 +99,8 @@ export function createThemeWorld(base, branchId, themeId = defaultDramaTheme.id)
   const theme = dramaTheme(themeId);
   if (!theme || !base) throw new Error('剧情主题缺少对应世界');
   const branch = dramaBranch(branchId, themeId);
-  const sceneImages = theme.branches.map(item => item.poster);
+  const scenes = theme.introWorld ? [...theme.branches, theme.introWorld] : theme.branches;
+  const sceneImages = scenes.map(item => item.poster);
   return {
     ...base, id: theme.id, providerWorldId: theme.worldId,
     interactiveDrama: true, localDrama: false, themeId: theme.id,
@@ -124,8 +110,8 @@ export function createThemeWorld(base, branchId, themeId = defaultDramaTheme.id)
     sceneArtworkIncludesPlayer: true,
     sceneSource: sceneImages[0], otherSceneSources: sceneImages.slice(1),
     line: branch?.title || theme.title, description: branch?.entryCopy || theme.premise,
-    location: theme.title, spots: theme.spots,
-    sceneEntryCopies: theme.branches.map(item => item.entryCopy),
+    location: theme.title, spots: scenes.map(item => item.title),
+    sceneEntryCopies: scenes.map(item => item.entryCopy),
     role: theme.role || base.role,
     greeting: branch?.entryCopy || theme.premise,
     // Reuse existing characters and transports, with authored scene images.
@@ -135,9 +121,20 @@ export function createThemeWorld(base, branchId, themeId = defaultDramaTheme.id)
       sceneThemes: undefined, sceneWeathers: ['竹林微风', '大漠风沙', '雨后灯火'],
       conversationFirstFrameSource: undefined,
     } : {}),
+    ...(theme.worldFirst ? {
+      worldFirst: true, introScene: theme.introWorld.startScene,
+      playerCharacter: theme.playerCharacter,
+      ...theme.warden,
+      sceneNpcs: scenes.map(item => item.id === theme.introWorld.id ? theme.warden : null),
+      sceneThemes: undefined,
+      sceneWeathers: theme.sceneWeathers,
+      sceneWorldPrompts: scenes.map(item => item.worldPrompt),
+      // This NPC stays at the outpost; destination inhabitants are scenery.
+      npcScenes: [theme.introWorld.startScene],
+    } : {}),
     branchId: branch?.id,
     story: {
-      background: theme.context, traits: theme.traits || base.story.traits,
+      background: theme.context, traits: theme.traits || theme.warden?.description || base.story.traits,
       task: branch?.title || theme.title, objective: branch?.entryCopy || theme.premise,
       targetScene: branch?.targetScene ?? 0,
     },

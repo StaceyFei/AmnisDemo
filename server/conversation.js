@@ -10,6 +10,7 @@ import { checkPost } from './security.js';
 import { npcReferenceURI, npcReferenceImage } from './npc-reference.js';
 import { createViduAvatar } from './vidu-fetch.js';
 import { dramaTheme, dramaBranch } from '../src/config/interactive-drama.js';
+import { dramaTools } from '../src/config/drama-tools.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -57,7 +58,7 @@ function avatarFor(worldId, character, sceneReferenceDigest) {
   try { map = JSON.parse(process.env.VIDU_AVATARS_JSON || '{}'); }
   catch { throw fail('数字人形象配置无效，请检查 VIDU_AVATARS_JSON', 503); }
   if (!map || typeof map !== 'object' || Array.isArray(map)) throw fail('VIDU_AVATARS_JSON 必须是按 NPC 绑定的 JSON 对象', 503);
-  const legacyAvatar = !['museum', 'wild'].includes(worldId) ? map[worldId] : null;
+  const legacyAvatar = !character?.preferSceneReference && !['museum', 'wild'].includes(worldId) ? map[worldId] : null;
   // Old installations copied the former built-in Yunxiu scene into the world
   // binding. Migrate only that known retired artwork when a current reference
   // is available; keep dedicated NPC bindings and other world assets intact.
@@ -91,14 +92,16 @@ export async function conversation(body) {
     const theme = dramaTheme(body.world?.themeId);
     const interactiveDrama = !!theme;
     const branch = interactiveDrama ? dramaBranch(body.world?.branchId, theme.id) : null;
-    if (body.world?.themeId && (!theme || theme.worldId !== worldId || !branch)) throw fail('剧情主题与路线不匹配，请重新进入主题');
+    const outpost = theme?.worldFirst && !body.world?.branchId && body.world?.scene === theme.introWorld.startScene;
+    if (body.world?.themeId && (!theme || theme.worldId !== worldId || (!branch && !outpost))) throw fail('剧情主题与路线不匹配，请重新进入主题');
+    if (theme?.worldFirst && !outpost) throw fail(`${theme.warden.displayName}留在${theme.introWorld.title}，请返回交谈`);
     const sceneCharacters = worldId === 'wild' ? lostEraNpcs : worldId === 'space' ? spaceNpcs
       : worldId === 'shanhe' ? shanheNpcs : null;
     if (sceneCharacters && body.world?.scene !== undefined &&
       (!Number.isInteger(body.world.scene) || body.world.scene < 0 || body.world.scene >= sceneCharacters.length)) {
       throw fail('当前地图不存在，请重新选择地点');
     }
-    const character = sceneCharacters
+    const character = outpost ? theme.warden : sceneCharacters
       ? body.world?.scene !== undefined ? sceneCharacters[body.world.scene]
         : sceneCharacters.find(npc => npc.characterId === body.world?.characterId)
       : worldId === 'museum' ? museumNpcs.find(npc => npc.characterId === body.world?.characterId)
@@ -113,13 +116,15 @@ export async function conversation(body) {
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
       task: `task_${id}`, exp, avatar,
+      ...(outpost ? { departureBranches: theme.branches.map(({ id, title, toolId }) => ({ id, title, toolId })),
+        voice: { speaker: theme.voice.speaker, resource: theme.voice.resource } } : {}),
       npc: limitedText(character?.npc ?? body.world?.npc, 80), role: limitedText(theme?.role || character?.role || body.world?.role, 150),
-      context: limitedText(body.world?.context, character ? 3000 : 4000)
+      context: outpost ? theme.warden.prompt : limitedText(body.world?.context, character ? 3000 : 4000)
         + (interactiveDrama ? `。${theme.context}。玩家选择的路线：${branch.title}。当前剧情任务：${branch.task}。${branch.objective}` : character ? `。${character.background}` : '')
         + (worldId === 'museum' ? '。文物苏醒是奇幻设定；介绍藏品与历史时区分史实和想象，不确定的细节应坦诚说明，不能编造考古结论。' : ''),
-      greeting: limitedText(branch?.greeting ?? character?.greeting ?? body.world?.greeting, 500) };
+      greeting: limitedText(outpost ? theme.warden.greeting : branch?.greeting ?? character?.greeting ?? body.world?.greeting, 500) };
     return { ticket: ticket(session), appId: process.env.RTC_APP_ID, roomId: session.room, userId: session.user,
-      botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
+      botId: session.bot, avatarUserId: session.avatarUser, expiresAt: exp, audioSource: !outpost && process.env.AVATAR_AUDIO_SOURCE === 'voice' ? 'voice' : 'vidu',
       chromaKey: avatar.chroma_key,
       avatarRenderMode: avatar.render_mode,
       usesSceneReference: Boolean(avatar.sceneReferenceDigest),
@@ -166,16 +171,17 @@ export async function conversation(body) {
     const speech = process.env.VOLC_SPEECH_APP_ID, speechToken = process.env.VOLC_SPEECH_ACCESS_TOKEN;
     await voiceAPI('StartVoiceChat', { ...base,
       // WelcomeMessage bypasses RTC's bracket filter, so clean it explicitly.
-      AgentConfig: { UserId: s.bot, TargetUserId: [s.user], WelcomeMessage: splitDialogueText(s.greeting).spoken, EnableConversationStateCallback: true,
+      AgentConfig: { UserId: s.bot, TargetUserId: [s.user], WelcomeMessage: s.departureBranches ? '' : splitDialogueText(s.greeting).spoken, EnableConversationStateCallback: true,
         // Match Voxie: automatic enrollment (no IdList), V2 processing and verification.
         VoicePrint: { Mode: 1, EnableSV: true, VoiceDuration: 2, Score: 35, ProcessMode: 2, SVMode: 2 } },
       Config: { ASRConfig: { Provider: 'volcano', ProviderParams: { Mode: 'bigmodel', AppId: speech,
         AccessToken: speechToken, ApiResourceId: 'volc.seedasr.sauc.duration', StreamMode: 2 } },
       TTSConfig: { Provider: 'volcano_bidirection', IgnoreBracketText: ignoredBracketTypes, ProviderParams: {
-        app: { appid: speech, token: speechToken }, audio: { voice_type: process.env.VOLC_TTS_VOICE || 'zh_female_sajiaoxuemei_uranus_bigtts', speech_rate: 0 },
-        ResourceId: process.env.VOLC_TTS_RESOURCE_ID || 'seed-tts-2.0' } },
+        app: { appid: speech, token: speechToken }, audio: { voice_type: s.voice?.speaker || process.env.VOLC_TTS_VOICE || 'zh_female_sajiaoxuemei_uranus_bigtts', speech_rate: 0 },
+        ResourceId: s.voice?.resource || process.env.VOLC_TTS_RESOURCE_ID || 'seed-tts-2.0' } },
       LLMConfig: { Mode: 'ArkV3', EndPointId: process.env.ARK_ENDPOINT_ID, HistoryLength: 20, ThinkingType: 'disabled',
-        SystemMessages: [conversationPrompt(s)] },
+        SystemMessages: [s.departureBranches ? s.context : conversationPrompt(s)],
+        ...(s.departureBranches ? { Tools: dramaTools(s.departureBranches) } : {}) },
       SubtitleConfig: { SubtitleMode: 1, DisableRTSSubtitle: false }, InterruptMode: 0 } });
     return { started: true };
   }

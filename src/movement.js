@@ -39,7 +39,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   const layoutObserver = new ResizeObserver(() => { updateProjection(); paint(); });
 
   function paint(now = performance.now()) {
-    if (!stage) return;
+    if (!stage || stage.dataset.explorationPhase === 'expired') return;
     const baseCamera = generatedCamera();
     const progress = action ? Math.min(1, (now - action.start) / durations[action.kind]) : 0;
     const wave = Math.sin(progress * Math.PI);

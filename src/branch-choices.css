@@ -1,0 +1,240 @@
+/* Dialogue, standalone popup and full-page choices share the same route tiles. */
+.branch-choice-panel {
+  --choice-columns: repeat(3, minmax(0, 1fr));
+  --choice-card-columns: 72px minmax(0, 1fr);
+  --choice-image-column: auto;
+  --choice-image-width: 72px;
+  --choice-image-height: 88px;
+  --choice-image-ratio: auto;
+  --choice-heading-size: 18px;
+  --choice-title-size: 17px;
+  --choice-copy-size: 12px;
+  --choice-action-size: 11px;
+  --choice-arrow-size: 20px;
+  --choice-text-gap: 5px;
+  --choice-card-gap: 14px;
+  --choice-row-gap: 16px;
+  --choice-grid-margin: 18px;
+  --choice-card-padding: 16px;
+  --choice-panel-padding: 38px 32px 28px;
+  width: min(1050px, 100%);
+  padding: var(--choice-panel-padding);
+  border: 1px solid #e7ddce24;
+  border-radius: 16px;
+  background: #0a15126b;
+  color: #f4efe1;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px #0002;
+  overflow-y: auto;
+}
+.story-decision.branch-choice-panel {
+  width: min(1050px, calc(100% - 64px));
+  margin: auto auto 5vh;
+  max-height: calc(100dvh - 150px);
+  flex-shrink: 1;
+}
+/* Both standalone entry points use the same backdrop and viewport position.
+   Conversation cards keep their layout beside/below the character. */
+.branch-choice-surface {
+  isolation: isolate;
+  padding: 0;
+  color: #f4efe1;
+  background: #091210;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.branch-choice-surface > .drama-header { position: absolute; top: 0; left: 0; width: 100%; }
+.branch-choice-surface > .branch-choice-panel {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 24px);
+  right: auto;
+  bottom: auto;
+  translate: -50% -50%;
+  transform: none;
+  margin: 0;
+  width: min(1050px, calc(100% - 64px));
+  max-height: calc(100dvh - 144px);
+  animation: none;
+}
+.branch-choice-panel :is(h1, h2) {
+  margin: 0;
+  padding-right: 38px;
+  color: #e9dfcbbf;
+  font: 400 var(--choice-heading-size)/1.65 var(--serif);
+  letter-spacing: .05em;
+}
+.branch-choice-panel .branch-choice-cards,
+.story-stage[data-story-phase="choice"] .branch-choice-cards {
+  grid-template-columns: var(--choice-columns);
+  margin-top: var(--choice-grid-margin);
+  gap: var(--choice-row-gap);
+}
+.branch-choice-panel .branch-choice-cards > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--choice-card-columns);
+  height: 144px;
+  align-items: center;
+  align-content: center;
+  gap: var(--choice-card-gap);
+  min-width: 0;
+  padding: var(--choice-card-padding);
+  border: 1px solid #e3c99c30;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #d7ba8414, #b8996010);
+  color: inherit;
+  transition: background .18s, border-color .18s, opacity .18s;
+}
+.branch-choice-cards .story-choice-art {
+  grid-column: var(--choice-image-column);
+  width: var(--choice-image-width);
+  height: var(--choice-image-height);
+  aspect-ratio: var(--choice-image-ratio);
+  object-fit: cover;
+  object-position: center;
+  align-self: center;
+  border-radius: 4px;
+  filter: saturate(.85);
+  margin: 0;
+}
+.branch-choice-cards .story-choice-copy { min-width: 0; gap: var(--choice-text-gap); align-self: center; }
+.branch-choice-cards .story-choice-copy strong {
+  font: 400 var(--choice-title-size)/1.5 var(--serif);
+  padding-right: 14px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.branch-choice-cards .story-choice-copy > span {
+  color: #e5dcc7b5;
+  font-size: var(--choice-copy-size);
+  line-height: 1.65;
+  min-height: 0;
+}
+.branch-choice-cards .story-choice-copy small {
+  display: block;
+  color: #e4c998;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.branch-choice-cards .story-choice-arrow {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  width: 18px;
+  opacity: .75;
+  margin: 0;
+  color: var(--drama-gold);
+  font-size: var(--choice-arrow-size);
+  line-height: 1.5;
+  text-align: center;
+}
+.branch-choice-panel .branch-choice-cards > button:hover { background: #d7ba8424; border-color: #e3c99c80; }
+.branch-choice-cards > button:hover .story-choice-arrow { transform: none; }
+.branch-choice-cards > button:focus-visible { outline: 1px solid var(--drama-gold); outline-offset: 4px; }
+.branch-choice-panel .branch-choice-cards > button[aria-pressed="true"] { background: #d7ba842c; border-color: #e4c998; box-shadow: inset 0 0 0 1px #e4c99830; }
+.branch-choice-cards > button[aria-pressed="true"] .story-choice-arrow { color: #e4c998; opacity: 1; }
+.branch-choice-cards > button:disabled { opacity: .45; cursor: default; }
+.branch-choice-cards > button[aria-pressed="true"]:disabled { opacity: 1; }
+.branch-choice-cards > button[aria-pressed="true"] .story-choice-art { box-shadow: 0 0 0 1px var(--drama-gold); }
+.branch-choice-cards > button[aria-pressed="true"] .story-choice-copy small { color: #f5e5bd; }
+.branch-choice-cards .story-choice-arrow svg { display: block; width: 18px; height: 18px; margin-top: 3px; }
+.branch-choice-cards .story-choice-arrow svg path { stroke-dasharray: 24; stroke-dashoffset: 0; animation: branch-choice-check .3s ease-out both; }
+@keyframes branch-choice-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+.npc-route-selection:not(.npc-route-dialogue) .branch-choice-panel {
+  --choice-columns: 1fr;
+  --choice-card-columns: 92px minmax(0, 1fr) auto;
+  --choice-image-column: auto;
+  --choice-image-width: 92px;
+  --choice-image-ratio: 4 / 3;
+  --choice-heading-size: 20px;
+  --choice-title-size: 18px;
+  --choice-copy-size: 12px;
+  --choice-arrow-size: 20px;
+  --choice-text-gap: 6px;
+  --choice-row-gap: 12px;
+  --choice-grid-margin: 20px;
+  --choice-card-padding: 12px 0;
+  --choice-panel-padding: 36px 22px 18px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .branch-choice-panel {
+    --choice-columns: repeat(3, minmax(0, 1fr));
+    --choice-card-columns: minmax(0, 1fr);
+    --choice-image-column: auto;
+    --choice-image-width: 48px;
+    --choice-image-height: 48px;
+    --choice-heading-size: 16px;
+    --choice-title-size: 14px;
+    --choice-copy-size: 11px;
+    --choice-arrow-size: 17px;
+    --choice-card-gap: 12px;
+    --choice-row-gap: 8px;
+    --choice-grid-margin: 16px;
+    --choice-card-padding: 12px 9px;
+    --choice-panel-padding: 40px 12px 20px;
+  }
+  .branch-choice-panel .branch-choice-cards > button { height: 214px; align-content: start; align-items: start; }
+  .branch-choice-cards .story-choice-copy strong { padding-right: 0; letter-spacing: .01em; }
+  .branch-choice-cards .story-choice-copy small { line-height: 1.6; }
+  .branch-choice-cards .story-choice-arrow { right: 7px; }
+  .story-decision.branch-choice-panel { width: calc(100% - 40px); margin-bottom: 20px; max-height: calc(100dvh - 130px); }
+  .branch-choice-surface > .branch-choice-panel { width: calc(100% - 32px); margin: 0; max-height: calc(100dvh - 144px); }
+  .npc-route-selection:not(.npc-route-dialogue) .branch-choice-panel {
+    --choice-card-columns: 64px minmax(0, 1fr) auto;
+    --choice-image-width: 64px;
+    --choice-heading-size: 16px;
+    --choice-title-size: 16px;
+    --choice-copy-size: 11px;
+    --choice-action-size: 10px;
+    --choice-text-gap: 3px;
+    --choice-card-gap: 10px;
+    --choice-row-gap: 6px;
+    --choice-grid-margin: 12px;
+    --choice-card-padding: 8px 0;
+    --choice-panel-padding: 26px 14px 10px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .route-choice-overlay { padding: 16px; }
+  .branch-choice-panel {
+    --choice-card-columns: 52px minmax(0, 1fr);
+    --choice-image-width: 52px;
+    --choice-image-height: 68px;
+    --choice-heading-size: 16px;
+    --choice-title-size: 15px;
+    --choice-copy-size: 11px;
+    --choice-action-size: 10px;
+    --choice-card-gap: 10px;
+    --choice-row-gap: 12px;
+    --choice-grid-margin: 16px;
+    --choice-card-padding: 12px 10px;
+    --choice-panel-padding: 20px 24px 16px;
+  }
+  .story-decision.branch-choice-panel { width: calc(100% - 32px); margin-bottom: 12px; max-height: calc(100dvh - 104px); }
+  .branch-choice-surface { padding: 0; }
+  .branch-choice-surface > .drama-header { padding: 14px 24px; }
+  .branch-choice-surface > .branch-choice-panel { width: calc(100% - 32px); margin: 0; max-height: calc(100dvh - 112px); }
+  .npc-route-selection:not(.npc-route-dialogue) .branch-choice-panel {
+    --choice-card-columns: 72px minmax(0, 1fr) auto;
+    --choice-image-width: 72px;
+    --choice-image-height: 54px;
+    --choice-heading-size: 16px;
+    --choice-title-size: 16px;
+    --choice-action-size: 10px;
+    --choice-text-gap: 3px;
+    --choice-card-gap: 10px;
+    --choice-row-gap: 6px;
+    --choice-grid-margin: 10px;
+    --choice-card-padding: 8px 0;
+    --choice-panel-padding: 28px 16px 10px;
+  }
+  .npc-route-selection:not(.npc-route-dialogue) .branch-choice-cards .story-choice-copy > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .branch-choice-cards > button { transition: none; }
+  .branch-choice-cards .story-choice-arrow svg path { animation: none; }
+}

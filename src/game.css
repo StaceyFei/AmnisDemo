@@ -161,7 +161,7 @@ kbd { font-family: var(--sans); font-size: 8px; font-weight: 400; }
 .minimap-label > span { display: flex; gap: 6px; align-items: center; font-size: 9px; color: #e3e7d0bf; }
 .minimap-label kbd { border: 1px solid #efe5be57; border-radius: 3px; padding: 1px 5px; }
 .game-dock, .movement-keys { position: relative; display: grid; grid-template-columns: repeat(3, var(--control-width)); grid-template-rows: repeat(2, var(--control-row-height)); gap: var(--control-row-gap) var(--control-column-gap); color: #fff4dc; }
-.game-dock { grid-column: 2; grid-row: 1; justify-self: center; grid-template-columns: repeat(6, var(--control-width)); grid-template-rows: var(--control-row-height); }
+.game-dock { grid-column: 2; grid-row: 1; justify-self: center; grid-template-columns: repeat(var(--dock-count, 6), var(--control-width)); grid-template-rows: var(--control-row-height); }
 .game-dock > button { position: relative; width: var(--control-width); min-width: 0; height: var(--control-row-height); padding: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; border: 1px solid transparent; border-radius: 50%; background: var(--control-glass); color: #fff4dc; backdrop-filter: blur(12px); transition: background .2s, border-color .2s, color .2s; }
 .game-dock > button > .dock-icon { display: grid; }
 .game-dock > button:hover { background: #d9dfcd47; border-color: var(--control-edge); }

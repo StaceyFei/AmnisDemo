@@ -1,5 +1,5 @@
 // A local replay can replace the world picture without opening an SDK session.
-export function createSceneReplay({ onChange = () => {} } = {}) {
+export function createSceneReplay({ onChange = () => {}, onBeforeEnd = () => {} } = {}) {
   let current = null;
   const valid = record => current === record;
   const notify = record => { if (valid(record)) onChange(); };
@@ -101,6 +101,7 @@ export function createSceneReplay({ onChange = () => {} } = {}) {
   function stop(message = '本次探索已结束') {
     const record = current;
     if (!record || !['connecting', 'connected'].includes(record.status)) return;
+    onBeforeEnd();
     clearTimeout(record.wait);
     record.video.pause();
     record.status = 'ended'; record.hasFrame = false; record.message = message;

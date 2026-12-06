@@ -1,4 +1,4 @@
-﻿﻿﻿﻿世界,世界 ID,资源类型,图片名称,图片链接或本地路径,备注,统一美术规范,一致性核对状态
+﻿﻿﻿﻿﻿﻿世界,世界 ID,资源类型,图片名称,图片链接或本地路径,备注,统一美术规范,一致性核对状态
 山河纵横,shanhe,封面,山河纵横,src/assets/realistic-shanhe-tianshan-cover.webp,独立新封面；1080 × 1920,写实天山雪峰、牧场与晨光,2026-11-17：天山封面已更新
 山河纵横,shanhe,地图 1,天山牧野,src/assets/realistic-shanhe-tianshan-map.webp,准备页本地新图；探索视频 src/assets/shanhe-tianshan-exploration.mp4；60 秒且保留原声,写实雪峰、草原、马群与牧场,2026-11-17：场景名称、配图与原声视频已更新
 山河纵横,shanhe,地图 2,川藏越野,src/assets/realistic-shanhe-map-03.webp,保留原图及原声探索视频；1920 × 1080,写实雪峰、公路与高原越野车,2026-11-16：移到第二站
@@ -88,14 +88,23 @@
 极速狂飙,extreme,互动剧情·分支 1,海岸追风,src/assets/drama-authored/extreme-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
 极速狂飙,extreme,互动剧情·分支 2,雪域速降,src/assets/drama-authored/extreme-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
 极速狂飙,extreme,互动剧情·分支 3,浮空竞速,src/assets/drama-authored/extreme-branch-03.webp,选择与分支名称统一为浮空竞速,保留文档原图,2026-12-03：按用户要求统一名称
-黎明誓约,fantasy,互动剧情·开篇与选择,黎明誓约,src/assets/drama-authored/fantasy-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
-黎明誓约,fantasy,互动剧情·分支 1,白石王城,src/assets/drama-authored/fantasy-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-黎明誓约,fantasy,互动剧情·分支 2,精灵森林,src/assets/drama-authored/fantasy-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-黎明誓约,fantasy,互动剧情·分支 3,龙栖谷地,src/assets/drama-authored/fantasy-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-一念仙途,shanhai,互动剧情·开篇与选择,一念仙途,src/assets/drama-authored/shanhai-choice.webp,主题文档版本 1261；原图压缩 WebP；已接入四段文档视频；World ID 未提供,保留文档原图,2026-12-03：进入主题立即播放主线视频
-一念仙途,shanhai,互动剧情·分支 1,仙门问道,src/assets/drama-authored/shanhai-branch-01.webp,文档分支原图与入口文案；按名称匹配选择,保留文档原图,2026-12-02：已替换
-一念仙途,shanhai,互动剧情·分支 2,秘境寻仙,src/assets/drama-authored/shanhai-branch-02.webp,文档分支原图与入口文案；选择节点第三项,保留文档原图,2026-12-02：顺序映射已同步
-一念仙途,shanhai,互动剧情·分支 3,御剑凌云,src/assets/drama-authored/shanhai-branch-03.webp,文档分支原图与入口文案；选择节点第二项,保留文档原图,2026-12-02：顺序映射已同步
+黎明誓约,fantasy,互动剧情·独立封面,黎明誓约,src/assets/drama-authored/fantasy-v2-cover.webp,用户上传封面图；左侧留白；右侧旅者与王城；烽火与远空巨龙,保留用户原图构图与色彩；压缩WebP,2026-12-04：按用户指定图片替换；独立于探索首帧
+黎明誓约,fantasy,互动剧情·首站,烽火哨站,src/assets/drama-authored/fantasy-v2-outpost.webp,版本2修订1967；哨站首帧与选项背景；入口直接探索；未提供World ID,文档原图压缩WebP,2026-12-04：保留文档首帧
+黎明誓约,fantasy,互动剧情·分支 1,白石王城,src/assets/drama-authored/fantasy-v2-city.webp,版本2分支视频尾帧与世界首帧相同；文案与提示词同步,文档原图压缩WebP,2026-12-03：分支影片结束自动探索
+黎明誓约,fantasy,互动剧情·分支 2,精灵森林,src/assets/drama-authored/fantasy-v2-forest.webp,版本2分支视频尾帧与世界首帧相同；文案与提示词同步,文档原图压缩WebP,2026-12-03：分支影片结束自动探索
+黎明誓约,fantasy,互动剧情·分支 3,龙栖谷地,src/assets/drama-authored/fantasy-v2-dragon.webp,版本2分支视频尾帧与世界首帧相同；文案与提示词同步,文档原图压缩WebP,2026-12-03：分支影片结束自动探索
+黎明誓约,fantasy,互动剧情·玩家全身像,无名旅者,src/assets/drama-authored/fantasy-v2-player-full.webp,版本2角色原图；棕发人类男性；披风背包与入鞘长剑,文档原图压缩WebP,2026-12-03：三个目的地保持同一角色
+黎明誓约,fantasy,互动剧情·玩家半身像,无名旅者,src/assets/drama-authored/fantasy-v2-player-portrait.webp,对话页实时形象参考图,文档原图压缩WebP,2026-12-03：已绑定
+黎明誓约,fantasy,互动剧情·玩家实时渲染背景,无名旅者,src/assets/drama-authored/fantasy-v2-player-background.webp,版本2修订1967实时渲染使用的背景图；角色替换输入合成背景,文档原图压缩WebP,2026-12-03：独立于对话网页的世界画面
+黎明誓约,fantasy,互动剧情·NPC全身像,守望者·艾德林,src/assets/drama-authored/fantasy-v2-warden-full.webp,版本2角色原图；仅在烽火哨站交谈,文档原图压缩WebP,2026-12-03：角色设定与开场白同步
+黎明誓约,fantasy,互动剧情·NPC半身像,守望者·艾德林,src/assets/drama-authored/fantasy-v2-warden-portrait.webp,保留文档原有背景；实时数字人参考同一画面,文档原图压缩WebP,2026-12-03：已绑定
+黎明誓约,fantasy,互动剧情·分支视频1,白石王城,src/assets/fantasy-castle-exploration.mp4,版本2仅提供提示词与尾帧；暂预览现有对应影片前15秒,复用现有视频,2026-12-03：待版本2成片替换
+黎明誓约,fantasy,互动剧情·分支视频2,精灵森林,src/assets/fantasy-forest-exploration.mp4,版本2仅提供提示词与尾帧；暂预览现有对应影片前15秒,复用现有视频,2026-12-03：待版本2成片替换
+黎明誓约,fantasy,互动剧情·分支视频3,龙栖谷地,src/assets/fantasy-dragon-exploration.mp4,版本2仅提供提示词与尾帧；暂预览现有对应影片前15秒,复用现有视频,2026-12-03：待版本2成片替换
+一念仙途,shanhai,互动剧情·主题封面,一念仙途,src/assets/drama-authored/cultivation-v2-cover.webp,主题文档修仙版本2；revision3426；进入主题直接探索云岫问道台；World ID 未提供,保留文档原图并压缩WebP,2026-12-06：已适配世界优先流程
+一念仙途,shanhai,互动剧情·分支 1,仙门问道,src/assets/drama-authored/cultivation-v2-sect.webp,世界首帧与提示词按文档；immortal_sect；shanhai:0,保留文档原图,2026-12-06：场景与顺序已同步
+一念仙途,shanhai,互动剧情·分支 2,秘境寻仙,src/assets/drama-authored/cultivation-v2-spirit.webp,世界首帧与提示词按文档；hidden_realm；shanhai:1,保留文档原图,2026-12-06：场景与顺序已同步
+一念仙途,shanhai,互动剧情·分支 3,御剑凌云,src/assets/drama-authored/cultivation-v2-sword.webp,世界首帧与提示词按文档；sword_flight；shanhai:2,保留文档原图,2026-12-06：场景与顺序已同步
 快意江湖,wuxia,互动剧情·开篇与选择,快意江湖,src/assets/drama-authored/wuxia-choice.webp,主题文档版本 1261；原图压缩 WebP；独立世界身份无实时绑定,保留文档原图,2026-12-02：新增主题与三条分支
 快意江湖,wuxia,互动剧情·分支 1,竹海剑影,src/assets/drama-authored/wuxia-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
 快意江湖,wuxia,互动剧情·分支 2,大漠歌行,src/assets/drama-authored/wuxia-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
@@ -109,7 +118,10 @@
 末世余声,apocalypse,互动剧情·分支 1,死寂长街,src/assets/drama-authored/apocalypse-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
 末世余声,apocalypse,互动剧情·分支 2,七号避难所,src/assets/drama-authored/apocalypse-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
 末世余声,apocalypse,互动剧情·分支 3,末班回响,src/assets/drama-authored/apocalypse-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-一念仙途,shanhai,互动剧情·主线视频,一念仙途,src/assets/drama-authored/shanhai-opening.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.5MB,文档视频压缩,2026-12-03：进入主题立即播放主线视频
-一念仙途,shanhai,互动剧情·分支视频1,仙门问道,src/assets/drama-authored/shanhai-sect.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.8MB,文档视频压缩,2026-12-03：点击分支立即播放；播完展示分支首页
-一念仙途,shanhai,互动剧情·分支视频2,秘境寻仙,src/assets/drama-authored/shanhai-spirit.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.2MB,文档视频压缩,2026-12-03：第三个选择；点击分支立即播放；播完展示分支首页
-一念仙途,shanhai,互动剧情·分支视频3,御剑凌云,src/assets/drama-authored/shanhai-sword.mp4,文档视频附件；H264 1080p 60fps；保留原音轨；faststart；约8.6MB,文档视频压缩,2026-12-03：第二个选择；点击分支立即播放；播完展示分支首页
+一念仙途,shanhai,互动剧情·开场世界,云岫问道台,src/assets/drama-authored/cultivation-v2-outpost.webp,文档开场首帧；shanhai:3；玩家可自由探索或与云岚仙师交谈,保留文档原图,2026-12-06：代替旧开篇视频
+一念仙途,shanhai,互动剧情·分支视频1,仙门问道,src/assets/drama-authored/cultivation-v2-sect-transition.mp4,文档原片1918×1080约15秒；视频流复制；保留环境音和配乐并混入指定女声音色祝福,保留文档视频原画质,2026-12-06：回应及选中停留后直接播放；结束自动探索
+一念仙途,shanhai,互动剧情·分支视频2,秘境寻仙,src/assets/drama-authored/cultivation-v2-spirit-transition.mp4,文档原片1920×1080约15秒；视频流复制；保留环境音和配乐并混入指定女声音色祝福,保留文档视频原画质,2026-12-06：第二个选择；可自由拖动或跳过
+一念仙途,shanhai,互动剧情·分支视频3,御剑凌云,src/assets/drama-authored/cultivation-v2-sword-transition.mp4,文档原片1920×1080约15秒；视频流复制；保留环境音和配乐并混入指定女声音色祝福,保留文档视频原画质,2026-12-06：第三个选择；可自由拖动或跳过
+一念仙途,shanhai,互动剧情·玩家参考,无名修士,src/assets/drama-authored/cultivation-v2-player-full.webp,文档玩家第一张为男修士场景半身照；第二张误重复NPC图而未采用；预览和实时重绘共用,保留白衣青灰长袍与背负长剑,2026-12-06：已同步
+一念仙途,shanhai,互动剧情·NPC参考,云岚仙师,src/assets/drama-authored/cultivation-v2-warden-full.webp,场景半身照用于数字人；全身图cultivation-v2-warden-portrait.webp；指定音色zh_female_nvleishen_uranus_bigtts,保留银发青灰道袍,2026-12-06：提示词及固定语音已同步
+一念仙途,shanhai,互动剧情·对话背景,云岫问道台,src/assets/drama-authored/cultivation-v2-dialogue-player.webp,文档无人物空景；对话背景及玩家实时重绘背景,保留文档原图,2026-12-06：已同步

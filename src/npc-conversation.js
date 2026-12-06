@@ -1,8 +1,12 @@
-import { createAvatarSocket, createPcmEncoder, parseRtcMessage } from './avatar-protocol.js';
+import { createAvatarSocket, createPcmEncoder, parseRtcMessage, rtcMessage } from './avatar-protocol.js';
 import { createDialogueCaptions } from './dialogue-text.js';
 import { createNpcVideoCompositor, createNpcVideoPlayback } from './npc-video-compositor.js';
 import { apiURL } from './backend.js';
 import { createNpcSceneReference } from './npc-reference.js';
+import { createDramaDialogueFlow } from './drama-dialogue-flow.js';
+import { createNpcFixedNarration } from './npc-fixed-narration.js';
+import { setNpcCaption, setNpcStatus } from './npc-dialogue-view.js';
+import { dramaTheme } from './config/interactive-drama.js';
 
 async function api(action, body = {}) {
   // Don't abort a creation request: its eventual response must be cleaned up,
@@ -15,22 +19,82 @@ async function api(action, body = {}) {
   return result;
 }
 export function createNpcConversation(root, stream, world, onFailure) {
-  let stopped = false, session, engine, SDK, avatar, expiry, videoDeadline, startPending = false, blockAudio = false;
+  let stopped = false, session, engine, SDK, avatar, expiry, videoDeadline, blockAudio = false;
   let rtcPending = Promise.resolve();
-  let compositor, remoteVideo, resolveFrame, rejectFrame, frameShown = false, speechStarted = false;
+  let shutdown, stopAgentPromise, startCompletion = Promise.resolve(), voiceReady = false;
+  let compositor, remoteVideo, resolveFrame, rejectFrame, frameShown = false, speechStarted = false, fixedSpeaking = false;
+  let fixedCaption = '';
+  let pendingNpcCaption, audibleCaptionRound, npcPlaybackRound;
   const firstFrame = new Promise((resolve, reject) => { resolveFrame = resolve; rejectFrame = reject; });
   // Exit may happen before connect reaches the frame wait.
   firstFrame.catch(() => {});
   const rtcCall = operation => { rtcPending = Promise.resolve(operation()); return rtcPending; };
   const encoder = createPcmEncoder();
   const captions = { player: createDialogueCaptions({ player: true }), npc: createDialogueCaptions() };
-  const status = root.querySelector('.npc-media-status');
   const captionStatus = root.querySelector('.npc-caption-status');
   const note = root.querySelector('.npc-model-note');
   const finishButton = root.querySelector('.npc-finish-dialogue');
   const voicePrintStatus = root.querySelector('.npc-voiceprint-status');
   const alive = () => !stopped && root.isConnected;
-  const setStatus = text => { if (alive()) status.textContent = text; };
+  const emitRoute = (name, detail = {}) => {
+    if (alive()) root.dispatchEvent(new CustomEvent(`amnis:drama-${name}`, {
+      bubbles: true, detail: { themeId: world.themeId, ...detail },
+    }));
+  };
+  const fixedVoice = world.departureBranches ? createNpcFixedNarration({
+    tracks: dramaTheme(world.themeId).narration,
+    onStart: kind => {
+      speechStarted = true; revealFinish();
+      setStatus(kind === 'introduction' ? '正在介绍路线…' : '正在向你问候…');
+      routeFlow.narrationStarted(kind);
+    },
+    onEnd: kind => { setStatus('正在听你说话…'); routeFlow.narrationEnded(kind); },
+    onPcm: data => { if (alive() && !routeFlow.selecting) avatar?.audio(encoder.push(data)); },
+    onInputEnd: () => { if (alive() && !routeFlow.selecting) avatar?.audio(encoder.flush()); },
+    onPrepare: (text, id) => { if (alive()) avatar?.text(10, text, id); },
+    onText: (text, id) => {
+      if (!alive()) return;
+      fixedCaption = id && fixedCaption ? fixedCaption + text : text;
+      pendingNpcCaption = null; audibleCaptionRound = null; npcPlaybackRound = null;
+      setNpcCaption(root, 'npc', fixedCaption);
+    },
+    onState: speaking => {
+      fixedSpeaking = speaking; encoder.reset();
+      if (!speaking) avatar?.interrupt();
+      if (engine && session) {
+        engine.setPlaybackVolume(session.botId, 0, 0);
+        engine.setPlaybackVolume(session.avatarUserId, 0, !routeFlow?.selecting ? 100 : 0);
+      }
+    },
+    onError: error => routeFlow.narrationError(error),
+  }) : null;
+  const routeFlow = world.departureBranches ? createDramaDialogueFlow({
+    branches: world.departureBranches,
+    playNarration: kind => fixedVoice.play(kind),
+    cancelNarration: () => fixedVoice.cancel(),
+    sendToolResult: (id, result) => engine.sendUserBinaryMessage(session.botId, rtcMessage('func', {
+      ToolCallID: id, Content: JSON.stringify(result),
+    })),
+    onOffer: () => emitRoute('routes-offered'),
+    onSelection: branchId => {
+      avatar?.interrupt(); encoder.reset(); blockAudio = true;
+      engine?.setPlaybackVolume(session.botId, 0, 0);
+      engine?.setPlaybackVolume(session.avatarUserId, 0, 0);
+      stream.getAudioTracks().forEach(track => { track.enabled = false; });
+      emitRoute('route-selected', { branchId });
+    },
+    onError: error => {
+      if (!alive()) return;
+      blockAudio = false;
+      if (engine && session) {
+        engine.setPlaybackVolume(session.botId, 0, 0);
+        engine.setPlaybackVolume(session.avatarUserId, 0, 100);
+      }
+      stream.getAudioTracks().forEach(track => { track.enabled = root.dataset.micMuted !== 'true'; });
+      emitRoute('route-error', { error: error.message });
+    },
+  }) : null;
+  const setStatus = text => { if (alive()) setNpcStatus(root, text); };
   function revealFinish() {
     if (!alive() || !frameShown || !speechStarted) return;
     root.classList.add('npc-has-spoken');
@@ -54,11 +118,12 @@ export function createNpcConversation(root, stream, world, onFailure) {
     ].filter(Boolean).join(' · ');
   }
   function stopAgent() {
-    if (session) return api('stop', { ticket: session.ticket }).catch(() => {});
+    if (session) return stopAgentPromise ||= api('stop', { ticket: session.ticket }).catch(() => {});
   }
   function stop() {
-    if (stopped) return;
+    if (stopped) return shutdown;
     stopped = true;
+    routeFlow?.stop();
     clearTimeout(expiry); clearTimeout(videoDeadline);
     avatar?.stop(); compositor?.stop(); encoder.reset();
     if (remoteVideo) { remoteVideo.pause(); remoteVideo.srcObject = null; remoteVideo.remove(); remoteVideo = null; }
@@ -69,12 +134,16 @@ export function createNpcConversation(root, stream, world, onFailure) {
       voicePrintStatus.hidden = true; voicePrintStatus.textContent = ''; voicePrintStatus.title = '';
       delete voicePrintStatus.dataset.state;
     }
-    if (!startPending) void stopAgent();
+    const stoppingAgent = startCompletion.catch(() => {}).then(stopAgent);
+    let leavingRoom;
     if (engine) {
       const current = engine; engine = null;
       current.setAudioFrameCallback(0, session?.botId, undefined);
-      rtcPending.catch(() => {}).then(() => current.leaveRoom()).catch(() => {}).finally(() => SDK.destroyEngine(current));
+      if (routeFlow) current.setAudioFrameCallback(0, session?.avatarUserId, undefined);
+      leavingRoom = rtcPending.catch(() => {}).then(() => current.leaveRoom()).catch(() => {}).finally(() => SDK.destroyEngine(current));
     }
+    shutdown = Promise.allSettled([stoppingAgent, leavingRoom]);
+    return shutdown;
   }
   function fail(error) {
     if (!alive()) return; stop(); onFailure(error);
@@ -82,7 +151,7 @@ export function createNpcConversation(root, stream, world, onFailure) {
   async function connect() {
     try {
       setStatus('正在准备角色与当前地图…');
-      const reference = await createNpcSceneReference(root, world.backgroundSource, alive);
+      const reference = await createNpcSceneReference(root, world.backgroundSource, alive, { includesScene: world.portraitIncludesScene === true });
       if (!alive()) return;
       session = await api('prepare', { world, sceneReferenceDigest: reference.digest });
       if (!alive()) return;
@@ -108,9 +177,9 @@ export function createNpcConversation(root, stream, world, onFailure) {
         if (!alive()) return;
         if (userId === session.botId) {
           // Keep decoding bot PCM for Vidu, but play just one audio source.
-          engine.setPlaybackVolume(userId, 0, session.audioSource === 'voice' ? 100 : 0);
+          engine.setPlaybackVolume(userId, 0, !routeFlow && session.audioSource === 'voice' ? 100 : 0);
         }
-        if (userId === session.avatarUserId) engine.setPlaybackVolume(userId, 0, session.audioSource === 'voice' ? 0 : 100);
+        if (userId === session.avatarUserId) engine.setPlaybackVolume(userId, 0, !routeFlow?.selecting && (routeFlow || session.audioSource !== 'voice') ? 100 : 0);
         if (userId === session.avatarUserId && mediaType !== module.MediaType.AUDIO) {
           compositor?.stop();
           if (remoteVideo) { remoteVideo.pause(); remoteVideo.srcObject = null; remoteVideo.remove(); }
@@ -144,7 +213,9 @@ export function createNpcConversation(root, stream, world, onFailure) {
       engine.on(events.onRoomBinaryMessageReceived, ({ userId, message }) => {
         if (!alive() || userId !== session.botId) return;
         const parsed = parseRtcMessage(message);
-        if (parsed?.type === 'stat' && parsed.data?.event === 'VoicePrintStatus') {
+        if (parsed?.type === 'tool' && routeFlow) {
+          void routeFlow.tools(parsed.data, session.userId);
+        } else if (parsed?.type === 'stat' && parsed.data?.event === 'VoicePrintStatus') {
           updateVoicePrint(parsed.data.status, parsed.data.error_code, parsed.data.error);
         } else if (parsed?.type === 'subv') {
           for (const data of parsed.data.data || []) {
@@ -154,28 +225,59 @@ export function createNpcConversation(root, stream, world, onFailure) {
             // The caption accumulator rejects the interrupted round itself;
             // a new round must remain visible even before Stage 3 arrives.
             const speaker = player ? 'player' : 'npc';
+            routeFlow?.subtitle(speaker, data);
+            if (routeFlow?.selecting) continue;
+            if (!player && fixedSpeaking) continue;
+            if (!alive()) return;
             const update = captions[speaker].push(data);
             if (!update) continue;
-            root.querySelector(`[data-caption="${speaker}"]`).textContent = update.caption.slice(-600) || '…';
+            if (!player) fixedCaption = '';
+            if (!player && routeFlow) {
+              const round = String(data.roundId ?? 'legacy');
+              if (audibleCaptionRound === round) setNpcCaption(root, speaker, update.caption || '…');
+              else pendingNpcCaption = { round, text: update.caption || '…' };
+            } else setNpcCaption(root, speaker, update.caption || '…');
             captionStatus.textContent = '实时对话字幕';
             update.actions.forEach((action, index) => avatar?.text(9, `角色动作：${action}`, `${update.id}_action_${index}`));
             if (update.speech) avatar?.text(player ? 9 : 10, update.speech, update.id);
           }
         } else if (parsed?.type === 'conv') {
+          routeFlow?.stage(parsed.data);
+          if (!alive() || fixedSpeaking) return;
           const stage = parsed.data.Stage;
-          if (stage?.Code === 4) { blockAudio = true; encoder.reset(); captions.npc.interrupt(); avatar?.interrupt(); }
-          if (stage?.Code === 3) {
+          if (stage?.Code === 4) {
+            blockAudio = true; encoder.reset(); captions.npc.interrupt(); avatar?.interrupt();
+            pendingNpcCaption = null; audibleCaptionRound = null; npcPlaybackRound = null;
+          }
+          if (stage?.Code === 3 && !routeFlow?.selecting) {
             blockAudio = false; speechStarted = true;
+            npcPlaybackRound = String(parsed.data.RoundID ?? parsed.data.RoundId ?? 'legacy');
             setStatus('正在回应你…'); revealFinish();
           }
           if (stage?.Code === 2) setStatus('正在思考…');
-          if (stage?.Code === 1) setStatus('正在听你说话…');
-          if (stage?.Code === 5) setStatus('正在听你说话…');
+          if ([1, 5].includes(stage?.Code) && !root.dataset.departingRoute) setStatus('正在听你说话…');
           if (/error|fail|失败|错误/i.test(stage?.Description || '')) fail(new Error('角色语音服务暂不可用，请检查模型与语音配置'));
         }
       });
       engine.setAudioFrameCallback(module.StreamIndex.STREAM_INDEX_MAIN, session.botId, data => {
-        if (alive() && !blockAudio) avatar?.audio(encoder.push(data));
+        if (alive() && !blockAudio && !fixedSpeaking && !routeFlow?.narrating) avatar?.audio(encoder.push(data));
+      }, 1024);
+      if (routeFlow) engine.setAudioFrameCallback(module.StreamIndex.STREAM_INDEX_MAIN, session.avatarUserId, data => {
+        if (!alive()) return;
+        if (fixedVoice.observeAudio(data) || blockAudio || routeFlow.selecting || !pendingNpcCaption && !npcPlaybackRound) return;
+        if (pendingNpcCaption && npcPlaybackRound && pendingNpcCaption.round !== npcPlaybackRound) return;
+        let sum = 0, count = 0;
+        for (const channel of data.channels || []) for (let i = 0; i < channel.length; i += 8) {
+          sum += channel[i] ** 2; count++;
+        }
+        if (!count || Math.sqrt(sum / count) <= .008) return;
+        // Text can arrive before the avatar has generated its matching sound.
+        // Preserve the prior turn until the returned audio starts this turn.
+        audibleCaptionRound = pendingNpcCaption?.round ?? npcPlaybackRound;
+        if (pendingNpcCaption) {
+          setNpcCaption(root, 'npc', pendingNpcCaption.text);
+          pendingNpcCaption = null;
+        }
       }, 1024);
       await rtcCall(() => engine.setAudioSourceType(module.StreamIndex.STREAM_INDEX_MAIN, module.AudioSourceType.AUDIO_SOURCE_TYPE_EXTERNAL));
       if (!alive()) return;
@@ -198,19 +300,25 @@ export function createNpcConversation(root, stream, world, onFailure) {
       if (!frameShown) videoDeadline = setTimeout(() => fail(new Error('数字人未返回画面，请检查 RTC 推流配置')), 30000);
       await firstFrame;
       if (!alive()) return;
+      await fixedVoice?.prepare();
+      if (!alive()) return;
       setStatus('正在唤醒角色…');
       // Set waiting before start; an enrollment event can arrive before the API response.
       updateVoicePrint('Waiting');
       captionStatus.textContent = '实时对话字幕';
-      root.querySelector('[data-caption="player"]').textContent = '正在听你说话…';
-      root.querySelector('[data-caption="npc"]').textContent = '…';
-      startPending = true;
-      try { await api('start', { ticket: session.ticket }); }
-      finally { startPending = false; if (!alive()) void stopAgent(); }
+      if (!root.classList.contains('npc-route-dialogue')) {
+        root.querySelector('[data-caption="player"]').textContent = '正在听你说话…';
+        root.querySelector('[data-caption="npc"]').textContent = '…';
+      }
+      voiceReady = true;
+      startCompletion = api('start', { ticket: session.ticket });
+      try { await startCompletion; }
+      finally { if (!alive()) void stopAgent(); }
       if (!alive()) return;
+      routeFlow?.start();
       note.textContent = '';
     } catch (error) { fail(error); }
   }
   void connect();
-  return { stop };
+  return { stop, selectRoute: id => alive() && voiceReady && routeFlow ? routeFlow.selectRoute(id) : Promise.resolve(false) };
 }

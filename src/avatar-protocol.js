@@ -4,6 +4,15 @@ import { liveSocketURL } from './backend.js';
 export function createPcmEncoder() {
   let samples = [], position = 0, rate = 0, pending = [];
   function reset() { samples = []; position = 0; rate = 0; pending = []; }
+  function drain() {
+    const frames = [];
+    while (pending.length >= 480) {
+      const buffer = new ArrayBuffer(960), view = new DataView(buffer);
+      pending.splice(0, 480).forEach((value, i) => view.setInt16(i * 2, value, true));
+      frames.push(buffer);
+    }
+    return frames;
+  }
   function push({ channels, sampleRate }) {
     if (!channels?.length || !Number.isFinite(sampleRate) || sampleRate < 8000) return [];
     if (rate && rate !== sampleRate) reset();
@@ -20,15 +29,19 @@ export function createPcmEncoder() {
     }
     const consumed = Math.min(Math.floor(position), samples.length);
     samples = samples.slice(consumed); position -= consumed;
-    const frames = [];
-    while (pending.length >= 480) {
-      const buffer = new ArrayBuffer(960), view = new DataView(buffer);
-      pending.splice(0, 480).forEach((value, i) => view.setInt16(i * 2, value, true));
-      frames.push(buffer);
-    }
-    return frames;
+    return drain();
   }
-  return { push, reset };
+  function flush() {
+    while (position < samples.length && rate) {
+      const index = Math.floor(position), fraction = position - index;
+      const value = Math.max(-1, Math.min(1, samples[index] * (1 - fraction) + (samples[index + 1] ?? samples[index]) * fraction));
+      pending.push(Math.round(value * (value < 0 ? 32768 : 32767)));
+      position += rate / 24000;
+    }
+    if (pending.length % 480) pending.push(...Array(480 - pending.length % 480).fill(0));
+    const frames = drain(); reset(); return frames;
+  }
+  return { push, flush, reset };
 }
 export function parseRtcMessage(buffer) {
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 8) return null;
@@ -39,6 +52,15 @@ export function parseRtcMessage(buffer) {
     return { type: decoder.decode(new Uint8Array(buffer, 0, 4)),
       data: JSON.parse(decoder.decode(new Uint8Array(buffer, 8, length))) };
   } catch { return null; }
+}
+export function rtcMessage(type, data) {
+  if (!/^[a-z]{4}$/.test(type)) throw new Error('RTC message type must contain four letters');
+  const payload = new TextEncoder().encode(JSON.stringify(data));
+  const buffer = new ArrayBuffer(8 + payload.byteLength);
+  new Uint8Array(buffer, 0, 4).set(new TextEncoder().encode(type));
+  new DataView(buffer).setUint32(4, payload.byteLength, false);
+  new Uint8Array(buffer, 8).set(payload);
+  return buffer;
 }
 export function createAvatarSocket({ liveId, clientSecret, socketTicket, socketMode, onError, WebSocketClass = WebSocket }) {
   const connId = crypto.randomUUID();

@@ -2,15 +2,15 @@
 .hud-world-column .map-story-hud { position: static; width: 250px; max-width: 100%; padding: 14px 17px; }
 .map-story-hud h2 { margin: 8px 0 6px; font-size: 14px; line-height: 1.6; }
 .map-story-hud > p { margin: 0; font-size: 11px; line-height: 1.85; color: #f2eddbd9; }
-.npc-easter-egg { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-height: 44px; max-width: 100%; padding: 3px 0; border: 0; background: transparent; color: #fff0cc; text-align: left; text-shadow: 0 1px 5px #142c27, 0 2px 12px #142c2766; transition: color .18s; }
-.npc-easter-egg > small { font-size: 9px; line-height: 1.4; letter-spacing: 2px; color: #fff0cca6; }
-.npc-easter-egg > span { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.6; letter-spacing: .5px; }
-.npc-easter-egg .icon { width: 16px; height: 16px; flex-shrink: 0; }
-.npc-easter-egg .icon:last-child { width: 13px; height: 13px; opacity: .7; transition: transform .18s; }
-.npc-easter-egg:hover:not(:disabled) { color: #ffdda0; }
-.npc-easter-egg:hover:not(:disabled) .icon:last-child { transform: translateX(3px); }
-.npc-easter-egg:focus-visible { outline: 1px solid #fff0cc; outline-offset: 5px; border-radius: 3px; }
-.npc-easter-egg:disabled { opacity: .5; cursor: default; }
+.npc-conversation-entry { display: flex; align-items: center; gap: 12px; min-height: 54px; max-width: 100%; margin-left: 53px; padding: 9px 12px; border: 1px solid #e9cf9a28; border-radius: 7px; background: #cfb78812; color: #f4ddb2; backdrop-filter: blur(7px); text-align: left; text-shadow: 0 1px 5px #142c2799; transition: color .18s, background .18s, border-color .18s; }
+.npc-conversation-entry > .icon { width: 22px; height: 22px; flex: 0 0 22px; }
+.npc-conversation-copy { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.npc-conversation-copy > strong { font: 400 14px/1.6 var(--serif); letter-spacing: .4px; }
+.npc-conversation-copy > small { font: 400 11px/1.6 var(--serif); color: #f3e4c5b5; }
+.npc-conversation-entry > kbd { flex-shrink: 0; margin-left: 8px; padding: 2px 6px; border: 1px solid #e9cf9a38; border-radius: 4px; color: #f3e4c5b5; font-size: 10px; line-height: 1.6; }
+.npc-conversation-entry:hover:not(:disabled) { color: #ffe5b4; background: #cfb78825; border-color: #e9cf9a65; }
+.npc-conversation-entry:focus-visible { outline: 1px solid #efd4a2; outline-offset: 4px; }
+.npc-conversation-entry:disabled { opacity: .5; cursor: default; }
 .exploration-end { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 36px; padding: 6px 11px; border: 0; border-radius: 100px; background: transparent; color: #fff1d6db; font-size: 12px; line-height: 1.5; letter-spacing: .5px; white-space: nowrap; transition: color .18s, background .18s; }
 .exploration-end .icon { width: 13px; height: 13px; flex-shrink: 0; opacity: .75; }
 .exploration-end:hover { color: #ffdda0; background: #fff7e810; }
@@ -41,6 +41,16 @@
 .surface-arrive .world-exploration-entry { animation: world-home-appear .55s .2s both; }
 @keyframes world-home-appear { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 .map-entry-layer { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 28px; color: #fcf3da; background: #142d2bb8; backdrop-filter: blur(18px); outline: none; }
+.map-entry-layer.is-expired, .guide-exploration-ended { background: #07110f66; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.guide-exploration-ended { position: fixed; inset: 0; z-index: 70; outline: none; color: #f8f2de; }
+.game-stage[data-exploration-ended] > .game-hud-top { visibility: hidden; }
+.guide-exploration-actions { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 28px; width: min(420px, calc(100% - 40px)); text-align: center; }
+.guide-journey-prompt { margin: 0; color: #f4ead2d9; font: 400 14px/1.8 var(--serif); letter-spacing: .6px; text-shadow: 0 1px 8px #07110fcc; text-wrap: pretty; }
+.guide-exploration-actions .map-entry-primary { font-family: var(--serif); font-size: 14px; letter-spacing: 1px; }
+.guide-exploration-actions .story-choice-arrow { flex-shrink: 0; font-size: 22px; line-height: 1; }
+.exploration-last-frame { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.game-stage[data-exploration-phase="expired"], .game-stage[data-exploration-phase="expired"] * { animation-play-state: paused !important; transition: none !important; }
+.game-stage[data-exploration-phase="expired"] :is(.exploration-controls, .exploration-recorder, .seed-world-controls, .npc-conversation-entry, .world-command-bubble, .game-bottom-meta) { display: none !important; }
 .map-entry-content { display: flex; flex-direction: column; align-items: center; width: min(100%, 440px); text-align: center; animation: map-entry-appear .45s ease-out both; }
 .map-entry-eyebrow { margin: 28px 0 14px; font-size: 11px; line-height: 1.8; letter-spacing: 1.5px; color: #f3e5c4bb; }
 .map-entry-content h2 { margin: 0; font-family: var(--serif); font-size: clamp(23px, 3vw, 32px); font-weight: 500; line-height: 1.5; letter-spacing: 1px; }
@@ -64,6 +74,7 @@
   .story-hud { top: 165px; }
 }
 @media (max-width: 600px) {
+  .npc-conversation-entry { margin-left: 38px; max-width: calc(100% - 38px); }
   .hud-world-column .map-story-hud { width: 235px; padding: 12px 15px; }
   .map-story-hud > p { font-size: 10px; }
   .game-stage[data-exploration-phase=preview] .game-hud-top { top: 20px; }
@@ -81,7 +92,7 @@
   .game-stage:not([data-exploration-phase=preview]) .hud-world-column { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: start; gap: 12px 24px; width: 100%; }
   .game-stage:not([data-exploration-phase=preview]) .hud-world { grid-column: 1; grid-row: 1; }
   .game-stage:not([data-exploration-phase=preview]) .map-story-hud { grid-column: 2; grid-row: 1 / 3; width: 230px; }
-  .game-stage:not([data-exploration-phase=preview]) .npc-easter-egg { grid-column: 1; grid-row: 2; }
+  .game-stage:not([data-exploration-phase=preview]) .npc-conversation-entry { grid-column: 1; grid-row: 2; justify-self: start; }
   .map-story-hud > p { display: block; }
   .game-stage[data-exploration-phase=preview] .game-hud-top { top: 16px; }
   .game-stage[data-exploration-phase=preview] .story-hud { top: 172px; }
