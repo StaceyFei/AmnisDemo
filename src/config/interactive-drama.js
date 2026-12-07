@@ -54,7 +54,7 @@ const authoredThemes = [
   },
 ];
 
-const themeOrder = ['shanhai', 'fantasy', 'wuxia', 'qing', 'apocalypse', 'extreme'];
+const themeOrder = ['fantasy', 'shanhai', 'wuxia', 'qing', 'apocalypse', 'extreme'];
 export const dramaThemes = themeOrder.map((id, index) => {
   const authored = authoredThemes.find(theme => theme.id === id);
   const [choiceHeading, ...choices] = authored.choiceCopy.split('\n');
