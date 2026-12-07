@@ -10,6 +10,8 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     if (!current) return;
     clearTimeout(current.wait);
     clearTimeout(current.arrival);
+    clearTimeout(current.revealWait);
+    cancelAnimationFrame(current.revealFrame);
     clearInterval(current.clock);
     current.image?.removeEventListener('load', current.checkImage);
     current.image?.removeEventListener('error', current.checkImage);
@@ -59,6 +61,10 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
   function arrive(record, expiresAt) {
     if (!valid(record) || record.phase !== 'loading') return;
     clearTimeout(record.wait);
+    if (!record.revealComplete) {
+      record.ready = true; record.readyExpiresAt = expiresAt;
+      return;
+    }
     // Returning from dialogue needs a fresh world frame, not another entrance.
     if (record.resuming) { activate(record, expiresAt); return; }
     if (record.immediateEntry) { activate(record, expiresAt); return; }
@@ -95,18 +101,40 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     notify(record);
     return true;
   }
-  function mount(stage, { worldId, scene, immediateEntry = false, ended = false }) {
+  function mount(stage, { worldId, scene, immediateEntry = false, revealEntry = false, ended = false }) {
     if (!stage) { leave(); return; }
     const key = `${worldId}:${scene}`;
     if (current?.key !== key) {
       leave();
       current = { key, phase: ended ? 'expired' : 'preview', source: ended ? 'local' : 'checking',
-        remaining: ended ? 0 : 60, immediateEntry, endReason: ended ? 'manual' : null,
+        remaining: ended ? 0 : 60, immediateEntry, revealComplete: !revealEntry, endReason: ended ? 'manual' : null,
         message: ended ? '本次探索已结束，继续下一段旅程吧。' : '正在铺开这段梦境…',
         expiresAt: null, requested: false };
     }
     watchImage(current, stage);
     notify(current);
+  }
+  function revealEntry(surface) {
+    const record = current;
+    if (!record || record.revealComplete) return;
+    cancelAnimationFrame(record.revealFrame);
+    clearTimeout(record.revealWait);
+    // Start the presentation window after the new surface has actually painted.
+    record.revealFrame = requestAnimationFrame(() => {
+      record.revealFrame = requestAnimationFrame(async () => {
+        if (!valid(record) || !surface.isConnected) return;
+        const paintedAt = performance.now();
+        const copy = surface.querySelector('.story-world-first-copy');
+        await Promise.all((copy?.getAnimations({ subtree: true }) || [])
+          .map(animation => animation.finished.catch(() => {})));
+        if (!valid(record) || !surface.isConnected) return;
+        record.revealWait = setTimeout(() => {
+          if (!valid(record) || !surface.isConnected || record.phase !== 'loading') return;
+          record.revealComplete = true;
+          if (record.ready) arrive(record, record.readyExpiresAt);
+        }, Math.max(0, 2000 - (performance.now() - paintedAt)));
+      });
+    });
   }
   function updateSeed(state) {
     const record = current;
@@ -158,7 +186,7 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
   window.addEventListener('focus', () => { if (current) tick(current); });
   window.addEventListener('pagehide', leave);
   return {
-    mount, leave, start, finish, updateSeed, pauseForDialogue, resumeAfterDialogue,
+    mount, leave, start, finish, updateSeed, revealEntry, pauseForDialogue, resumeAfterDialogue,
     get active() { return current?.phase === 'active'; },
     get started() { return !!current && current.phase !== 'preview'; },
     get blocking() { return !current || !['preview', 'active', 'dialogue'].includes(current.phase); },

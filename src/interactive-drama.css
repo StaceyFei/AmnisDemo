@@ -43,10 +43,9 @@
 .story-video { width: 100%; height: 100%; object-fit: cover; }
 .story-background { object-fit: cover; }
 .story-world-first-shade { background: linear-gradient(0deg, #07110f88, transparent 55%, #07110f70); }
-.story-world-first-copy { position: absolute; top: 39%; left: 50%; transform: translateX(-50%); width: min(660px, calc(100% - 48px)); text-align: center; }
+.story-world-first-copy { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: min(660px, calc(100% - 48px)); text-align: center; }
 .story-world-first-copy p { margin: 0; color: #f4efe1; font: 400 clamp(18px, 2vw, 26px)/1.9 var(--serif); white-space: pre-line; text-shadow: 0 2px 12px #000; }
-.story-world-first .story-loading-bar { top: 58%; }
-.story-loading-status { position: absolute; top: calc(58% + 18px); left: 50%; transform: translateX(-50%); width: min(360px, calc(100% - 48px)); margin: 0; color: var(--drama-gold); font: 400 13px/1.6 var(--serif); letter-spacing: .04em; text-align: center; text-shadow: 0 1px 8px #07110f99; pointer-events: none; }
+.story-world-first .story-loading-bar { top: max(58%, calc(45% + 72px)); }
 .drama-outpost-caption { display: block; margin-top: 6px; font: 400 12px/1.6 var(--serif); color: #fff5e4; }
 .npc-outpost-choices { padding: 10px 24px; color: #f4efe1; font: 400 14px/1.6 var(--serif); letter-spacing: .08em; }
 .npc-outpost-choices[hidden] { display: none; }
@@ -395,6 +394,11 @@
 .story-decision { left: auto; right: auto; bottom: auto; }
 .story-world-preparation { position: fixed; inset: 0; z-index: 70; outline: none; }
 .story-world-preparation, .story-world-preparation * { animation: none; transition: none; }
+.story-world-preparation .story-loading-line { animation: story-loading-copy-in 900ms ease-out both; animation-delay: calc(150ms + var(--loading-line) * 250ms); }
+@keyframes story-loading-copy-in { from { opacity: 0; } to { opacity: 1; } }
+.drama-world-preload { position: fixed; inset: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
+.drama-world-preload > [data-seed-world-slot] { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) { .story-world-preparation .story-loading-line { animation: none; } }
 .story-world-preparation .story-mission-actions > button:disabled { opacity: 1; cursor: default; color: inherit; background: transparent; }
 .story-world-preparation .story-mission-actions > button:disabled .story-choice-arrow { transform: none; }
 @media (min-width: 761px) and (max-width: 1150px) {
@@ -478,6 +482,3 @@
   .story-rechoose { margin-top: 4px; }
 }
 .npc-face-view:has(.npc-outpost-choices) .npc-avatar-waiting .npc-art-realistic { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-@media (max-width: 760px) and (orientation: portrait) {
-  .story-world-first-copy { top: 35%; }
-}

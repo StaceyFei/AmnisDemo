@@ -212,6 +212,7 @@ const conversationWorld = () => {
 };
 const sceneImage = (index = scene) => selected.sceneImages?.[index] || selected.image;
 const generatedCamera = () => (selected.sceneCameraModes?.[scene] || selected.defaultCamera) === 'first' ? 'first' : 'follow';
+let dramaWorldPreparation = null, dramaEntryReveal = false, directDramaEntry = false;
 const seedWorld = createSeedWorld({
   onChange: updateSeedWorldUI, onMessage: message => toast(message),
   onBeforeEnd: () => freezeExplorationFrame(document.querySelector('.game-stage')),
@@ -250,7 +251,50 @@ const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 function seedWorldPaused() {
   return page !== 'explore' || !exploration.active || !!dialog || !!overlayPanel || !!document.querySelector('.personal-menu[open]') || travelMedia.pending || document.hidden || !document.hasFocus();
 }
+function discardDramaWorldPreparation() {
+  const record = dramaWorldPreparation;
+  if (!record) return;
+  dramaWorldPreparation = null;
+  record.stage.remove();
+  void seedWorld.leave();
+}
+function prepareDramaWorld(branch) {
+  if (!selected.worldFirst || !branch) return;
+  const worldId = selected.providerWorldId || selected.id;
+  const key = `${worldId}:${branch.startScene}`;
+  if (dramaWorldPreparation?.key === key) return;
+  discardDramaWorldPreparation();
+  const stage = document.createElement('div');
+  stage.className = 'drama-world-preload';
+  stage.setAttribute('aria-hidden', 'true');
+  stage.inert = true;
+  const slot = document.createElement('div');
+  slot.setAttribute('data-seed-world-slot', '');
+  stage.append(slot);
+  document.body.append(stage);
+  const image = new Image();
+  const record = dramaWorldPreparation = { key, stage, image, imageReady: false, requested: false };
+  image.src = branch.poster;
+  void image.decode().then(() => {
+    if (dramaWorldPreparation === record) record.imageReady = true;
+  }).catch(() => {});
+  seedWorld.mount(stage, { worldId, scene: branch.startScene, paused: true });
+}
+function preparedDramaWorldReady(record) {
+  if (!record) return false;
+  const state = seedWorld.snapshot();
+  if (!state || state.status === 'checking') return false;
+  return state.bound ? state.status === 'connected' && state.hasFrame : record.imageReady;
+}
 function updateSeedWorldUI() {
+  if (dramaWorldPreparation) {
+    const record = dramaWorldPreparation, state = seedWorld.snapshot();
+    if (state?.bound && state.status === 'ready' && !record.requested) {
+      record.requested = true;
+      void seedWorld.start();
+    }
+    return;
+  }
   const stage = document.querySelector('.game-stage');
   if (!stage) return;
   const state = selected.localDrama ? { bound: false, status: 'ready' } : seedWorld.snapshot();
@@ -327,6 +371,8 @@ function updateExplorationUI() {
           <button class="map-entry-primary" data-drama-choices aria-describedby="guide-journey-prompt">${escapeHTML(dramaTheme(selected.themeId).journeyAction)}<span class="story-choice-arrow" aria-hidden="true">↗</span></button>
         </div></section>`;
       root.querySelector('[data-drama-choices]')?.focus({ preventScroll: true });
+    } else if (waiting && directDramaEntry) {
+      root.replaceChildren();
     } else if (waiting && selected.interactiveDrama) {
       const existingHomepage = root.querySelector('.story-world-preparation');
       if (!existingHomepage || existingHomepage.dataset.mapKey !== state.key) {
@@ -334,6 +380,7 @@ function updateExplorationUI() {
         const homepage = root.querySelector('.story-world-preparation');
         homepage.dataset.mapKey = state.key;
         homepage.focus({ preventScroll: true });
+        exploration.revealEntry(homepage);
       }
     } else if (waiting && existingEntry && existingEntry.dataset.mapKey === state.key) {
       existingEntry.classList.toggle('is-arriving', state.phase === 'arriving');
@@ -589,15 +636,24 @@ function enterThemeExploration(branch, progress) {
     ...session, scene: progress.scene ?? branch?.startScene ?? theme.introWorld.startScene,
     gender: theme.playerCharacter?.gender || session?.gender || 'female', questState: progress.questState,
   });
-  enterWorld(theme.id, { explore: true });
+  const record = dramaWorldPreparation;
+  const state = seedWorld.snapshot();
+  const keepPrepared = !!branch && record?.key === `${theme.worldId}:${branch.startScene}` &&
+    !['failed', 'ended'].includes(state?.status);
+  const ready = keepPrepared && preparedDramaWorldReady(record);
+  dramaEntryReveal = theme.worldFirst && (!branch || progress.entryReason === 'skipped' || !ready);
+  directDramaEntry = theme.worldFirst && !!branch && !dramaEntryReveal;
+  enterWorld(theme.id, { explore: true, keepPrepared });
 }
 
-function enterWorld(id, { explore = false, ended = false } = {}) {
+function enterWorld(id, { explore = false, ended = false, keepPrepared = false } = {}) {
   const world = worlds.find(w => w.id === id);
   if (!world) return;
   worldVoice.cancel();
   exploration.leave();
-  void seedWorld.leave();
+  const preparation = keepPrepared ? dramaWorldPreparation : null;
+  if (preparation) dramaWorldPreparation = null;
+  else { discardDramaWorldPreparation(); void seedWorld.leave(); }
   if (world.conversationFirstFrameSource) {
     const firstFrame = new Image();
     firstFrame.src = world.conversationFirstFrameSource;
@@ -625,9 +681,11 @@ function enterWorld(id, { explore = false, ended = false } = {}) {
   overlayPanel = null;
   page = 'explore';
   persistSession();
-  render({ endedExploration: ended });
+  if (explore && !selected.playerCharacter && !playerChoices.get(activeWorldId)) playerChoices.set(activeWorldId, gender);
+  render({ endedExploration: ended, autoStartExploration: explore });
   window.scrollTo(0, 0);
-  if (explore) startExploration();
+  preparation?.stage.remove();
+  directDramaEntry = false;
 }
 function startExploration() {
   if (page !== 'explore' || !activeWorldId || dialog || overlayPanel || !exploration.start()) return;
@@ -732,8 +790,8 @@ function characterPicker() {
   </div>`;
 }
 
-function explorePage({ ended = false } = {}) {
-  const exploring = ended || exploration.started;
+function explorePage({ ended = false, autoStartExploration = false } = {}) {
+  const exploring = ended || autoStartExploration || exploration.started;
   const outpost = atDramaOutpost();
   const npcName = outpost ? dramaTheme(selected.themeId).warden.displayName : currentNpc().npc;
   const npcInvitation = outpost ? dramaTheme(selected.themeId).npcInvitation : '听取指引，寻找任务与线索';
@@ -991,7 +1049,7 @@ function closePhoto() {
   photoPriorFocus = null;
 }
 
-function render({ endedExploration = false } = {}) {
+function render({ endedExploration = false, autoStartExploration = false } = {}) {
   if (!loggedIn) return;
   worldVoice.cancel();
   closePhoto();
@@ -1000,16 +1058,23 @@ function render({ endedExploration = false } = {}) {
   studioMedia.stop();
   movement.stop();
   if (page === 'story') {
-    exploration.leave(); void seedWorld.leave();
+    const progress = drama.snapshot();
+    const warmingBranch = selected.worldFirst && progress.phase === 'branch'
+      ? dramaBranch(progress.branchId, selected.themeId) : null;
+    if (!warmingBranch) discardDramaWorldPreparation();
+    exploration.leave();
+    if (!dramaWorldPreparation) void seedWorld.leave();
     const options = { brand: brandMark, account: personalMenu(), poster: selected.sceneImages?.[2] || selected.image };
     const stage = document.querySelector('.game-app > .story-stage');
     if (stage) drama.updateStage(stage, options);
     else app.innerHTML = `<div class="game-app">${drama.render(options)}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
     lastSurface = 'story'; lastPanel = null;
     drama.mount(document.querySelector('.story-stage'), selected.sceneImages?.[2] || selected.image);
+    if (warmingBranch) prepareDramaWorld(warmingBranch);
     if (dialog) showDialog(dialog);
     return;
   }
+  discardDramaWorldPreparation();
   drama.leave();
   document.documentElement.style.setProperty('--accent', activeWorldId?selected.color:'#31584b');
   document.documentElement.style.setProperty('--accent-soft', activeWorldId?selected.light:'#e8eee8');
@@ -1018,7 +1083,7 @@ function render({ endedExploration = false } = {}) {
   const panelChanged = overlayPanel !== lastPanel;
   const scroll = document.querySelector('.game-panel-scroll')?.scrollTop || 0;
   const focusedGender = document.activeElement?.dataset?.playerGender;
-  app.innerHTML = `<div class="game-app ${changed && !(selected.interactiveDrama && activeWorldId) ? 'surface-arrive' : ''}">${page === 'memories' ? memorySurface() : `${activeWorldId?explorePage({ ended: endedExploration }):worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
+  app.innerHTML = `<div class="game-app ${changed && !(selected.interactiveDrama && activeWorldId) ? 'surface-arrive' : ''}">${page === 'memories' ? memorySurface() : `${activeWorldId?explorePage({ ended: endedExploration, autoStartExploration }):worldHome()}${gamePanel()}`}</div><div id="modal-root"></div><div id="exploration-root"></div><div class="toast" role="status" id="toast"></div>`;
   updateImmersionUI();
   const themeSelector = document.querySelector('.theme-selector');
   if (themeSelector && themeSelector.scrollWidth > themeSelector.clientWidth) {
@@ -1027,8 +1092,10 @@ function render({ endedExploration = false } = {}) {
   lastSurface = surface;
   lastPanel = overlayPanel;
   updateTravelUI();
-  exploration.mount(document.querySelector('.game-stage'), { worldId: activeWorldId, scene, immediateEntry: selected.worldFirst === true, ended: endedExploration });
+  exploration.mount(document.querySelector('.game-stage'), { worldId: activeWorldId, scene,
+    immediateEntry: selected.worldFirst === true, revealEntry: selected.worldFirst && dramaEntryReveal, ended: endedExploration });
   movement.mount(document.querySelector('.game-stage'));
+  if (autoStartExploration) exploration.start();
   seedWorld.mount(exploration.started && !selected.localDrama && !endedExploration ? document.querySelector('.game-stage') : null, {
     worldId: selected.providerWorldId || activeWorldId, scene, replaySource: selected.sceneReplaySources?.[scene], paused: seedWorldPaused(),
   });

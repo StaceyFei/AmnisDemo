@@ -98,7 +98,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
     state = { ...fresh(), phase: 'intro-world', scene: theme.introWorld.startScene };
     save();
   }
-  function advance() {
+  function advance({ skipped = false } = {}) {
     if (theme.local) {
       if (state.phase === 'opening') state.phase = 'monty-pick';
       else if (state.phase === 'monty-result') state.phase = 'task';
@@ -108,7 +108,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
     if (!['opening', 'branch'].includes(state.phase)) return;
     state.phase = state.phase === 'opening' ? 'choice' : 'task';
     media?.video.pause();
-    if (state.phase === 'task' && theme.autoExploreBranch) { explore(); return; }
+    if (state.phase === 'task' && theme.autoExploreBranch) { explore(skipped ? 'skipped' : 'completed'); return; }
     save(); onChange();
   }
   function choose(id) {
@@ -124,10 +124,10 @@ export function createInteractiveDrama({ onChange, onExplore }) {
     if (state.phase === 'task' && theme.autoExploreBranch) { explore(); return; }
     save(); onChange();
   }
-  function explore() {
+  function explore(entryReason = 'direct') {
     const branch = branchFor(state.branchId);
     if (!branch || state.phase !== 'task') return;
-    state.phase = 'explore'; state.scene = branch.startScene;
+    state.phase = 'explore'; state.scene = branch.startScene; state.entryReason = entryReason;
     save(); onExplore(branch, snapshot());
   }
   function updateExploration(scene, questState) {
@@ -192,9 +192,8 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         <img class="story-background" src="${escapeHTML(destination.poster)}" alt="${escapeHTML(destination.title)}" fetchpriority="high"/>
         <div class="story-shade story-world-first-shade"></div>
         <header class="drama-header"><div class="story-heading"><button class="drama-back" data-drama-back aria-label="${branch ? '返回分支选项' : '返回主题'}">←</button><div><span>${escapeHTML(theme.title)}</span>${branch ? branchCaption(branch) : `<small>${escapeHTML(destination.title)}</small>`}</div></div><div>${account}</div></header>
-        <div class="story-world-first-copy"><p role="status" aria-live="polite">${escapeHTML(destination.entryCopy)}</p></div>
+        <div class="story-world-first-copy" role="status" aria-live="polite" aria-atomic="true">${destination.entryCopy.split('\n').map((line, index) => `<p class="story-loading-line" style="--loading-line:${index}">${escapeHTML(line)}</p>`).join('')}</div>
         <div class="story-loading-bar" role="progressbar" aria-label="正在准备探索世界" aria-valuetext="正在加载" aria-busy="true"></div>
-        ${branch ? '' : '<p class="story-loading-status" role="status" aria-live="polite">正在准备世界…</p>'}
       </main>`;
     }
     const branch = preparing ? theme.branches.find(item => item.startScene === scene) || branchFor(state.branchId) : branchFor(state.branchId);
@@ -374,7 +373,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
       updateSoundButton(target, media.video.muted); return true;
     }
     if (target.hasAttribute('data-story-skip')) {
-      advance(); return true;
+      advance({ skipped: true }); return true;
     }
     if (target.hasAttribute('data-monty-door')) { pickDoor(Number(target.dataset.montyDoor)); return true; }
     if (target.dataset.dramaBranch) { choose(target.dataset.dramaBranch); return true; }
