@@ -20,6 +20,8 @@ const authoredThemes = [
   cultivationV2,
   {
     id: 'wuxia', baseWorldId: 'shanhai', title: '快意江湖', genre: '武侠', color: '#c7d4a0',
+    cover: image('wuxia-cover'),
+    coverPosition: 'center', coverMobilePosition: '63% center', thumbnailPosition: '64% center',
     coverLabel: '江湖武侠 · 互动冒险',
     role: '江湖中的引路人',
     premise: '一支镖队离奇失踪，一封密信将你卷入江湖疑局。\n竹海中有人候剑，大漠里镖踪未远，孤城灯下暗藏玄机。',
