@@ -41,7 +41,7 @@ export const cultivationV2 = {
   },
   premise: authored.premise, coverCopy: authored.coverCopy,
   cover: image('cover'), choicePoster: image('outpost'),
-  coverPosition: 'center', coverMobilePosition: '81% center', thumbnailPosition: '70% center',
+  coverPosition: 'left center', coverMobilePosition: '40% center', thumbnailPosition: '48% center',
   coverLabel: '东方修仙 · 互动冒险',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   journeyPrompt: authored.choiceHeading, journeyAction: '开启我的仙途',
