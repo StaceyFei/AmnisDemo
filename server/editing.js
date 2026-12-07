@@ -70,7 +70,7 @@ async function hangup(session) {
 }
 export async function editing(body) {
   if (body.action === 'reference') {
-    if (body.theme === 'custom') return { image: validReference(body.referenceImage) };
+    if (body.referenceImage !== undefined || body.theme === 'custom') return { image: validReference(body.referenceImage) };
     if (!['female', 'male'].includes(body.gender)) throw fail('请选择男或女角色');
     // Shanhe shares the approved practical outdoor outfits with the expedition theme.
     const referenceTheme = body.theme === 'shanhe' ? 'wild' : body.theme;

@@ -67,7 +67,7 @@ async function sceneBackground(root, source) {
   throw new Error('地图图片加载失败，请重试');
 }
 
-export async function createNpcSceneReference(root, backgroundSource, alive) {
+export async function createNpcSceneReference(root, backgroundSource, alive, { includesScene = false } = {}) {
   if (references.has(root)) return alive() ? references.get(root) : null;
   const waiting = root.querySelector('.npc-avatar-waiting');
   const portrait = waiting.querySelector('.npc-art');
@@ -76,19 +76,31 @@ export async function createNpcSceneReference(root, backgroundSource, alive) {
   if (portrait instanceof HTMLImageElement) portraitSource = portrait.src;
   else portraitSource = await svgSource(portrait);
   const [background, character] = await Promise.all([
-    sceneBackground(root, backgroundSource), loadImage(portraitSource),
+    includesScene ? Promise.resolve(null) : sceneBackground(root, backgroundSource), loadImage(portraitSource),
   ]);
   if (!alive()) return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 640; canvas.height = 480;
+  if (includesScene) {
+    // A scene portrait is already composed. Preserve its full frame instead
+    // of cropping to 4:3 and cropping again in the dialogue's video surface.
+    const scale = Math.min(1, 640 / Math.max(character.width, character.height));
+    canvas.width = Math.max(1, Math.round(character.width * scale));
+    canvas.height = Math.max(1, Math.round(character.height * scale));
+  } else {
+    canvas.width = 640; canvas.height = 480;
+  }
   const context = canvas.getContext('2d');
-  const backgroundWidth = background.naturalWidth, backgroundHeight = background.naturalHeight;
-  const backgroundScale = Math.max(640 / backgroundWidth, 480 / backgroundHeight);
-  context.drawImage(background, (640 - backgroundWidth * backgroundScale) / 2,
-    (480 - backgroundHeight * backgroundScale) / 2, backgroundWidth * backgroundScale, backgroundHeight * backgroundScale);
-  const characterScale = Math.min(640 / character.width, 480 / character.height);
-  context.drawImage(character, (640 - character.width * characterScale) / 2,
-    480 - character.height * characterScale, character.width * characterScale, character.height * characterScale);
+  if (includesScene) {
+    context.drawImage(character, 0, 0, canvas.width, canvas.height);
+  } else {
+    const backgroundWidth = background.naturalWidth, backgroundHeight = background.naturalHeight;
+    const backgroundScale = Math.max(640 / backgroundWidth, 480 / backgroundHeight);
+    context.drawImage(background, (640 - backgroundWidth * backgroundScale) / 2,
+      (480 - backgroundHeight * backgroundScale) / 2, backgroundWidth * backgroundScale, backgroundHeight * backgroundScale);
+    const characterScale = Math.min(640 / character.width, 480 / character.height);
+    context.drawImage(character, (640 - character.width * characterScale) / 2,
+      480 - character.height * characterScale, character.width * characterScale, character.height * characterScale);
+  }
   const image = canvas.toDataURL('image/jpeg', .9);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(image));
   if (!alive()) return null;

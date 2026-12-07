@@ -1,13 +1,5 @@
 import { raphaelSchoolOfAthensSource, escherEndlessStaircaseSource, monetPoppyFieldSource } from './artwork-sources.js';
 import { realisticScenes, realisticWorldCovers, realisticPrompt } from './realistic-assets.js';
-import documentScenes from '../assets/lark-scene-sources.json' with { type: 'json' };
-
-// Scene names remain stable even when world groupings or spot order change.
-const documentSceneSources = new Map(
-  Object.values(documentScenes.scenes).flat().map(scene => [
-    scene.name, new URL(`../assets/${scene.file}`, import.meta.url).href,
-  ]),
-);
 
 const prehistoric = 'Cinematic realistic prehistoric expedition landscape, majestic anatomically accurate Brachiosaurus with an extremely long upright neck browsing tall trees beside a luminous turquoise lake, smaller dinosaur herd in the distance, lush tree ferns and palms, hazy volcanic peaks and waterfalls, warm golden sunlight, open grassy observation path in foreground, emerald sand and lake blue palette, premium adventure film environment, no modern park gates, no people, no text, no watermark, no gore';
 const mars = 'Photorealistic live action Lonely Mars expedition landscape, vast silent rust red rocky plain and layered ochre canyon cliffs beneath a pale dusty peach sky, small practical ivory research habitat with airlock antenna and solar panels, six wheeled Mars rover with paired wheel tracks, spacious rocky foreground for exploration, believable iron oxide dust basalt and sedimentary geology, long amber low sun shadows, restrained red ochre and ivory palette, isolated frontier atmosphere, eye level cinematic wide shot, no ringed planet, no space station deck, no ocean, no plants, no people, no text, no watermark';
@@ -51,10 +43,10 @@ export const worldConfig = [
     prompt: 'Cinematic hand painted tomb exploration game environment, vast ancient underground burial chamber inside a snowy mountain, monumental weathered bronze tomb gate with intricate beast reliefs, massive stone pillars carved with funerary patterns, narrow cracked stone walkway with mechanical floor traps, expedition rope and an abandoned lantern in foreground, cold snow light entering from an ice crevasse on left, dim warm flashlight beams and dust in darkness, oxidized bronze charcoal stone and muted amber palette, suspenseful archaeological expedition atmosphere, eye level wide composition, no floating palaces, no celestial fantasy, no people, no gore, no text, no watermark',
   },
   {
-    id: 'shanhai', title: '云海仙途', english: 'ASCEND INTO THE MOUNTAINS AND SEAS', short: '仙踪问道', tag: '仙踪问道', color: '#427f73', light: '#e2efe4', number: '03',
+    id: 'shanhai', title: '云海仙途', english: 'ASCEND INTO THE MOUNTAINS AND SEAS', short: '仙门问道', tag: '仙门问道', color: '#427f73', light: '#e2efe4', number: '03',
     line: '御剑入云，踏上你的第一段仙途。', description: '长安仙门悬于云海，灵兽在青绿山峦间游走。<br>从一卷入门心法开始，寻找属于你的本命灵剑。',
-    location: '长安仙域 · 仙踪问道', weather: '灵风 · 22°C',
-    spots: ['仙踪问道', '秘境寻仙', '御剑凌云'], outfit: ['青绿仙袍', '月白剑修服', '朱砂灵纹衣'], vignette: '初醒的灵息与本命灵剑',
+    location: '长安仙域 · 仙门问道', weather: '灵风 · 22°C',
+    spots: ['仙门问道', '秘境寻仙', '御剑凌云'], outfit: ['青绿仙袍', '月白剑修服', '朱砂灵纹衣'], vignette: '初醒的灵息与本命灵剑',
     sceneReplaySources: [
       new URL('../assets/shanhai-sect-exploration.mp4', import.meta.url).href,
       new URL('../assets/shanhai-valley-exploration.mp4', import.meta.url).href,
@@ -235,17 +227,5 @@ export const worldConfig = [
     sceneSource: sources[0],
     otherSceneSources: sources.slice(1),
     ...(realisticWorldCovers[world.id] ? { coverSource: realisticWorldCovers[world.id] } : {}),
-  };
-}).map(world => {
-  if (world.id === 'baker') return world;
-  const previousSources = [world.sceneSource, ...(world.otherSceneSources || [])];
-  const sources = world.spots.map((name, index) =>
-    documentSceneSources.get(name) || previousSources[index],
-  );
-  return {
-    ...world,
-    coverSource: world.coverSource || world.sceneSource,
-    sceneSource: sources[0],
-    otherSceneSources: sources.slice(1),
   };
 });

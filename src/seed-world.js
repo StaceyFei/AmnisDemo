@@ -32,7 +32,7 @@ const bounded = (operation, milliseconds, message) => {
   })]).finally(() => clearTimeout(timer));
 };
 
-function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {}) {
+function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {}, onBeforeEnd = () => {} } = {}) {
   let current = null;
   let retiring = Promise.resolve();
   const notify = record => { if (current === record) onChange(); };
@@ -206,6 +206,7 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
         session.on('output_chunk.done', () => { if (activeSession()) record.checkFrame?.(); }),
         session.on('session.closed', event => {
           if (!activeSession()) return;
+          onBeforeEnd();
           record.status = 'ended'; record.hasFrame = false;
           record.message = event.finish_reason ? `本次体验已结束（${String(event.finish_reason).slice(0, 80)}）` : '本次体验已结束';
           release(record, false).finally(() => notify(record));
@@ -232,6 +233,7 @@ function createLiveSeedWorld({ onChange = () => {}, onMessage = () => {} } = {})
   async function stop(message = '已退出实时世界') {
     const record = current;
     if (!record || record.busy || record.status !== 'connected') return;
+    onBeforeEnd();
     record.busy = true; record.status = 'ended'; record.message = message; record.hasFrame = false; notify(record);
     await release(record);
     record.busy = false; notify(record);

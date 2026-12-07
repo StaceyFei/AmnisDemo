@@ -37,8 +37,8 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     onExpired();
     notify(record);
   }
-  function finish() {
-    if (!current || current.phase !== 'active') return false;
+  function finish({ fromDialogue = false } = {}) {
+    if (!current || current.phase !== 'active' && !(fromDialogue && current.phase === 'dialogue')) return false;
     expire(current, 'manual');
     return true;
   }
@@ -61,6 +61,7 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     clearTimeout(record.wait);
     // Returning from dialogue needs a fresh world frame, not another entrance.
     if (record.resuming) { activate(record, expiresAt); return; }
+    if (record.immediateEntry) { activate(record, expiresAt); return; }
     record.phase = 'arriving'; record.message = '循着蝶影，走进梦里';
     notify(record);
     record.arrival = setTimeout(() => {
@@ -94,13 +95,15 @@ export function createMapExploration({ onChange, onExpired, onFailed, startWorld
     notify(record);
     return true;
   }
-  function mount(stage, { worldId, scene }) {
+  function mount(stage, { worldId, scene, immediateEntry = false, ended = false }) {
     if (!stage) { leave(); return; }
     const key = `${worldId}:${scene}`;
     if (current?.key !== key) {
       leave();
-      current = { key, phase: 'preview', source: 'checking', remaining: 60,
-        message: '正在铺开这段梦境…', expiresAt: null, requested: false };
+      current = { key, phase: ended ? 'expired' : 'preview', source: ended ? 'local' : 'checking',
+        remaining: ended ? 0 : 60, immediateEntry, endReason: ended ? 'manual' : null,
+        message: ended ? '本次探索已结束，继续下一段旅程吧。' : '正在铺开这段梦境…',
+        expiresAt: null, requested: false };
     }
     watchImage(current, stage);
     notify(current);

@@ -6,7 +6,7 @@ import { captureScenePhoto } from './scene-photo.js';
 // Replace only the incoming camera background. Vidu performs the actual
 // subject replacement, preserving this world scene behind the generated role.
 export async function startStudioBackground(video, stage, alive, onError, { frameRate = 20, segmentationRate = 10, backgroundSource } = {}) {
-  // Dialogue and the appearance studio both use the current map, without NPCs.
+  // An authored rendering background takes priority over the current map.
   let blob;
   if (backgroundSource) {
     const response = await fetch(backgroundSource, { signal: AbortSignal.timeout(15000) });

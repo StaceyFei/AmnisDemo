@@ -39,7 +39,7 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
   const layoutObserver = new ResizeObserver(() => { updateProjection(); paint(); });
 
   function paint(now = performance.now()) {
-    if (!stage) return;
+    if (!stage || stage.dataset.explorationPhase === 'expired') return;
     const baseCamera = generatedCamera();
     const progress = action ? Math.min(1, (now - action.start) / durations[action.kind]) : 0;
     const wave = Math.sin(progress * Math.PI);
@@ -48,7 +48,9 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     const dodgeOffset = !reducedMotion.matches && action?.kind === 'dodge' ? wave * action.side * 1.5 : 0;
     const scale = { first: 1.24, follow: 1.16 }[baseCamera];
     const offset = -look.x * 2;
-    const firstPerson = baseCamera === 'first';
+    // Authored frames already contain the player; move the view instead of
+    // drawing and moving a second character over that frame.
+    const firstPerson = baseCamera === 'first' || stage.dataset.embeddedPlayer === 'true';
     stage.style.setProperty('--camera-x', `${Math.max(-4.5, Math.min(4.5, (firstPerson ? -position.x * 3 + dodgeOffset : 0) + offset))}vw`);
     stage.style.setProperty('--camera-scale', String(scale + (firstPerson ? position.z * .025 : 0)));
     stage.style.setProperty('--camera-jump', `${(firstPerson ? height - (crouched ? 22 : 0) : -8) + look.y * 12}px`);

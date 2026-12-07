@@ -11,7 +11,7 @@
 .npc-presence:focus-visible { outline: 1px solid #ffedc980; outline-offset: 8px; border-radius: 45%; }
 .npc-face-view { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; padding: 30px 42px; background: #253b36; color: #fff7e8; isolation: isolate; overflow: auto; animation: npc-face-arrive .45s ease both; }
 .npc-face-view::after { content: ''; position: absolute; inset: 63% 0 0; z-index: 1; background: linear-gradient(0deg, #102524ed, #10252400); pointer-events: none; }
-.npc-face-header, .npc-face-footer, .npc-context { z-index: 2; }
+.npc-face-header, .npc-face-footer { z-index: 2; }
 .npc-face-view button:focus-visible { outline: 1px solid #f4e1b280; outline-offset: 6px; }
 .npc-face-scene { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .npc-face-scene img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); filter: blur(6px) brightness(.72); }
@@ -54,25 +54,6 @@
 .npc-has-spoken .npc-finish-dialogue { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
 .npc-finish-dialogue:hover { background: #fff2d7; }
 .npc-finish-dialogue .icon { width: 15px; height: 15px; }
-.npc-context { position: relative; width: min(310px, 100%); min-height: 42px; align-self: start; }
-.npc-profile { position: relative; width: 185px; border: 1px solid #efdfbb28; border-radius: 12px; background: #18342f70; backdrop-filter: blur(24px); box-shadow: 0 7px 30px #101f2320; overflow: hidden; }
-.npc-profile[open] { width: min(310px, calc(100vw - 84px)); background: #18342fde; }
-.npc-profile summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 12px 14px; color: #e9dec4; font-size: 11px; letter-spacing: 1px; }
-.npc-profile summary::-webkit-details-marker { display: none; }
-.npc-profile summary .icon { width: 15px; height: 15px; }
-.npc-profile summary > .icon:last-child { margin-left: auto; width: 12px; transition: transform .2s; }
-.npc-profile[open] summary > .icon:last-child { transform: rotate(90deg); }
-.npc-profile-body { padding: 4px 14px 16px; max-height: min(46dvh, 360px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #dfd2af44 transparent; }
-.npc-background { font-size: 11px; line-height: 1.9; color: #f2eadad6; margin: 0; }
-.npc-traits { display: block; font-size: 9px; letter-spacing: .5px; color: #d2c29dc9; margin-top: 11px; }
-.npc-quest { border-top: 1px solid #e1d1aa28; margin-top: 16px; padding-top: 14px; }
-.npc-quest-heading { display: flex; justify-content: space-between; align-items: center; font-size: 9px; letter-spacing: 1px; color: #ddc89d; }
-.npc-quest-heading small { font-size: 9px; letter-spacing: 0; opacity: .8; }
-.npc-quest h3 { margin: 9px 0 7px; font: 16px var(--serif); color: #fff3d9; letter-spacing: .5px; }
-.npc-quest p { margin: 0; font-size: 10px; color: #e6e2d3c4; line-height: 1.8; }
-.npc-quest button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 12px; padding: 8px 0 0; font-size: 10px; color: #f3dbab; }
-.npc-quest button:disabled { color: #d2dcc4; cursor: default; }
-.npc-quest button .icon { width: 14px; height: 14px; }
 .npc-audio-meter { display: none; align-items: center; justify-content: center; gap: 4px; height: 28px; }
 .media-active .npc-audio-meter { display: flex; }
 .npc-audio-meter i { display: block; width: 3px; height: calc(3px + var(--voice-level, 0) * 22px); background: #e1cfaa; border-radius: 3px; }
@@ -131,16 +112,11 @@
 @keyframes npc-face-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 1000px) and (min-height: 541px) {
   .npc-face-view { grid-template-rows: auto minmax(max-content, 1fr) auto; gap: 24px; }
-  .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto max-content max-content max-content; column-gap: 22px; row-gap: 0; width: min(1400px, 100%, calc(max(160px, 100dvh - 380px) * 2.52381 + 324px)); }
-  .npc-face-view:not(.player-view-expanded) .npc-dialogue-layout { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); width: min(920px, 100%, calc(max(160px, 100dvh - 380px) * 1.33333 + 302px)); }
-  .npc-context { grid-column: 1; grid-row: 1; width: 100%; min-height: 0; align-self: stretch; }
-  .npc-profile[open] { width: 100%; }
-  .npc-profile[open] { display: grid; grid-template-rows: max-content minmax(0, 1fr); height: 100%; }
-  .npc-profile[open]::details-content { display: contents; }
-  .npc-profile-body { max-height: none; min-height: 0; contain: size; }
+  .npc-dialogue-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto max-content max-content max-content; column-gap: 22px; row-gap: 0; width: min(1120px, 100%, calc(max(160px, 100dvh - 380px) * 2.52381 + 22px)); }
+  .npc-face-view:not(.player-view-expanded) .npc-dialogue-layout { grid-template-columns: minmax(0, 1fr); width: min(620px, 100%, calc(max(160px, 100dvh - 380px) * 1.33333)); }
   .npc-dialogue-stage, .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { display: contents; }
-  .npc-character-preview { grid-column: 2; }
-  .player-view-expanded .npc-player-preview { grid-column: 3; }
+  .npc-character-preview { grid-column: 1; }
+  .player-view-expanded .npc-player-preview { grid-column: 2; }
 }
 @media (max-width: 700px) {
   .npc-presence { left: calc(var(--npc-x, 60%) + 15%); width: 103px; height: 265px; bottom: calc(36% + var(--npc-depth, 10%)); }
@@ -150,9 +126,6 @@
   .npc-face-header { gap: 15px; }
   .npc-face-header button { font-size: 11px; white-space: nowrap; }
   .npc-face-footer { width: 100%; padding-bottom: 0; }
-  .npc-context { width: min(310px, 100%); min-height: min-content; }
-  .npc-profile { position: relative; width: 160px; }
-  .npc-profile[open] { width: 100%; }
   .npc-dialogue-layout { gap: 14px; }
   .npc-dialogue-stage { column-gap: 12px; width: 100%; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { width: min(calc(100% - 48px), calc(max(120px, 100dvh - 490px) * 1.33333)); margin-left: 48px; }
@@ -170,22 +143,17 @@
   .npc-subtitles { gap: 8px; margin-bottom: 7px; }
   .npc-media-status { margin-top: 5px; font-size: 10px; }
   .npc-audio-meter { height: 22px; }
-  .npc-profile summary { padding: 12px 14px; font-size: 10px; }
-  .npc-profile-body { max-height: min(32dvh, 240px); }
 }
 @media (max-height: 540px) and (min-width: 560px) {
-  .npc-face-view { padding: 14px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); grid-template-rows: max-content max-content max-content; align-content: start; gap: 16px 24px; }
+  .npc-face-view { padding: 14px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); grid-template-rows: max-content minmax(0, 1fr); align-content: start; gap: 16px 24px; }
   .npc-dialogue-layout { display: contents; }
   .npc-face-header { grid-column: 1 / -1; grid-row: 1; align-items: center; min-height: 40px; }
-  .npc-context { grid-column: 2; grid-row: 2; width: 100%; }
-  .npc-profile { position: relative; width: 160px; }
-  .npc-profile[open] { width: 100%; }
-  .npc-dialogue-stage { grid-column: 1; grid-row: 2 / 4; align-self: start; width: min(100%, calc(max(80px, 100dvh - 172px) * 2.66667 + 12px)); column-gap: 12px; }
+  .npc-dialogue-stage { grid-column: 1; grid-row: 2; align-self: center; width: min(100%, calc(max(80px, 100dvh - 172px) * 2.66667 + 12px)); column-gap: 12px; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { width: min(calc(100% - 54px), calc(max(80px, 100dvh - 178px) * 1.33333)); margin-left: 54px; }
   .npc-face-view:not(.player-view-expanded) .npc-dialogue-stage { grid-template-columns: minmax(0, 1fr); }
   .npc-face-view:not(.player-view-expanded) .npc-player-preview { width: 48vw; height: 90dvh; left: -24vw; bottom: 0; }
   .npc-player-hint { left: calc(24vw + 18px); bottom: 28%; max-width: 140px; font-size: 10px; }
-  .npc-face-footer { grid-column: 2; grid-row: 3; align-self: start; min-width: 0; padding-bottom: 0; }
+  .npc-face-footer { grid-column: 2; grid-row: 2; align-self: center; min-width: 0; padding-bottom: 0; }
   .npc-player-name { font-size: 11px; margin-top: 8px; }
   .npc-subtitle-line { grid-template-columns: 1fr; gap: 2px; }
   .npc-subtitle-line > p { font-size: 12px; line-height: 1.6; max-height: 64px; }

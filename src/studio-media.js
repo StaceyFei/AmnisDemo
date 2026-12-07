@@ -18,6 +18,19 @@ export function createStudioMedia({
   fillVideo = false,
 } = {}) {
   let active = null;
+  async function reference(settings) {
+    if (!settings.referenceImage || settings.referenceImage.startsWith('data:')) return api('reference', settings);
+    const response = await fetch(settings.referenceImage, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('角色参考图加载失败');
+    const image = await createImageBitmap(await response.blob());
+    try {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+      canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale);
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      return api('reference', { ...settings, referenceImage: canvas.toDataURL('image/jpeg', .9) });
+    } finally { image.close(); }
+  }
   function stop() { active?.stop(); active = null; }
   async function enable(root, settings) {
     if (!root) return;
@@ -66,7 +79,7 @@ export function createStudioMedia({
     async function updateImage() {
       const version = ++updateVersion;
       try {
-        const { image } = await api('reference', currentSettings);
+        const { image } = await reference(currentSettings);
         if (!alive() || version !== updateVersion || !ready || image === sentImage) return;
         if (socket.switchImage(image)) {
           sentImage = image; hint.textContent = '正在切换角色，画面将在数秒内更新…';
@@ -139,7 +152,7 @@ export function createStudioMedia({
       if (!alive()) return;
       await rtcCall(() => engine.publishStream(module.MediaType.VIDEO));
       if (!alive()) return;
-      ({ image: sentImage } = await api('reference', currentSettings));
+      ({ image: sentImage } = await reference(currentSettings));
       if (!alive()) return;
       live = await api('create', { ticket: session.ticket, image: sentImage });
       if (!alive()) { await api('stop', { ticket: live.ticket }).catch(() => {}); return; }
