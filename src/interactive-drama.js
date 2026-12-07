@@ -174,7 +174,14 @@ export function createInteractiveDrama({ onChange, onExplore }) {
           <span class="theme-selector-copy"><strong>${escapeHTML(item.title)}</strong></span>
         </button>`;
       }).join('')}</nav>
-      <footer class="theme-footer"><span>你的选择，续写下一幕。</span><span>POWERED BY AMNIS</span><button data-action="help" aria-label="使用说明">使用说明</button></footer>
+      <footer class="theme-footer">
+        <span>你的选择，续写下一幕。</span>
+        <div class="theme-powered">
+          <span>POWERED BY AMNIS</span>
+          <small>世界模型、语音模型、数字人等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small>
+        </div>
+        <button data-action="help" aria-label="使用说明">使用说明</button>
+      </footer>
     </main>`;
   }
   function render({ brand, account, poster, preparing = false, scene }) {
