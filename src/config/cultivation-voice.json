@@ -60,22 +60,43 @@
       "audioSha256": "762a9b3cd635c0d3be578632a956a488882f384f40951f436809f91a2a5c77f5",
       "duration": 7.056,
       "sourceVideoSha256": "2cbbde3ef8dd455b2e6494e1859b19289025e9ece8a02848f9da3eb2b7f66560",
-      "videoSha256": "f7da65becce50fccd67d8eae9ea7a8b8be255a6403196147811dd27ec783da5d"
+      "videoSha256": "ac1610cca590fabd8c76f13d3e5e34d458f95f97248cdeb7bc9d755d8b88b1bc",
+      "playbackEncoding": {
+        "codec": "h264",
+        "profile": "High",
+        "pixelFormat": "yuv420p",
+        "sourcePixelFormat": "yuv420p10le",
+        "audio": "unchanged"
+      }
     },
     "spirit": {
       "textSha256": "651ce2c9899e96fdca1c54f837b6b5330b200af730a74148cbe9dd418be48fed",
       "audioSha256": "8bb314718dafb0d9dbcd2ece036cf27572a376eccfcbf120641c22a0e190c4a1",
       "duration": 5.64,
       "sourceVideoSha256": "bcac9220fc466cec759ee86be60ea0c7548da6be305c6412d4d9a32ef2b13d27",
-      "videoSha256": "b8ff4aa7cd3b9173bd5ba2c638c276cecedaf89ca1f745aeb20def26a0cd0556"
+      "videoSha256": "c7edc41238b3b71e0eaf10b5d01c274da32f6fe9234c3fbec9325d483ce142fe",
+      "playbackEncoding": {
+        "codec": "h264",
+        "profile": "High",
+        "pixelFormat": "yuv420p",
+        "sourcePixelFormat": "yuv420p10le",
+        "audio": "unchanged"
+      }
     },
     "sword": {
       "textSha256": "91cd9ddceb204e92184c8389fe9d262cd98e03b9a8c23bdb56ac2f61b8fe85f3",
       "audioSha256": "7d32221d6d7a4eb08102b5cef8062e13768cdc5b3e7f6c07025a977cb65dca4b",
       "duration": 7.272,
       "sourceVideoSha256": "37004f978a22a9d552c9c20bc4d77691299ce2da5829bf55b2ba555cdac45ba1",
-      "videoSha256": "c3c7bbc9df38848c3c3dcb3689a67d3b9517dd97712a1c6fd270ca2bf940f690"
+      "videoSha256": "5e06aea74fbdccf69799a130c041d90b7ffadff494337fb6631e1148edaa461f",
+      "playbackEncoding": {
+        "codec": "h264",
+        "profile": "High",
+        "pixelFormat": "yuv420p",
+        "sourcePixelFormat": "yuv420p10le",
+        "audio": "unchanged"
+      }
     }
   },
-  "blessingRevision": "54fc99f1ad3f07b3"
+  "blessingRevision": "c8ae4ef9763254c0"
 }

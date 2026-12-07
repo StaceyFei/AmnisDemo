@@ -12,6 +12,10 @@ async function decode(track) {
   return buffers.get(track.source);
 }
 
+export function prepareNpcFixedNarration(tracks) {
+  return Promise.all(Object.values(tracks).map(decode));
+}
+
 // Feed complete, ordered PCM into Vidu. Its returned RTC audio and video share
 // the playback clock; local MP3 playback would lead the generated mouth motion.
 export function createNpcFixedNarration({ tracks, onStart, onEnd, onPcm, onInputEnd, onPrepare, onText, onState, onError }) {
@@ -93,5 +97,5 @@ export function createNpcFixedNarration({ tracks, onStart, onEnd, onPcm, onInput
     }
     return true;
   }
-  return { play, cancel, observeAudio, prepare: () => Promise.all(Object.values(tracks).map(decode)), get playing() { return !!current; } };
+  return { play, cancel, observeAudio, prepare: () => prepareNpcFixedNarration(tracks), get playing() { return !!current; } };
 }

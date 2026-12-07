@@ -1,10 +1,12 @@
 import { createNpcConversation } from './npc-conversation.js';
 import { createStudioMedia } from './studio-media.js';
 import { setNpcStatus } from './npc-dialogue-view.js';
+import { preloadNpcConversation, createNpcStartupTimings } from './npc-startup.js';
 
 export function createNpcMedia() {
   let generation = 0, stream = null, audio = null, source = null, frame = 0, conversation = null;
   let activeRoot = null, backgroundSource;
+  let startupTimings;
   const playerMedia = createStudioMedia({
     enableAction: 'enable-npc-player-media', retryAction: 'retry-npc-player-media',
     enableText: '开启角色化身', liveText: '角色化身已开启', fillVideo: true,
@@ -12,6 +14,7 @@ export function createNpcMedia() {
   });
   function stop() {
     generation++;
+    startupTimings?.finish('cancelled'); startupTimings = null;
     playerMedia.stop();
     activeRoot?.querySelectorAll('[data-action="enable-npc-player-media"]').forEach(button => { button.disabled = true; });
     activeRoot?.classList.remove('player-view-expanded');
@@ -31,6 +34,8 @@ export function createNpcMedia() {
     const status = root.querySelector('.npc-media-status');
     if (!button || button.disabled || stream) return;
     const token = ++generation;
+    const timings = startupTimings = createNpcStartupTimings(world);
+    void preloadNpcConversation(world);
     activeRoot = root;
     backgroundSource = world.backgroundSource;
     button.disabled = true; button.hidden = true;
@@ -39,10 +44,10 @@ export function createNpcMedia() {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
       // Preserve speaker features for server-side voiceprint enrollment; retain echo cancellation.
-      acquired = await navigator.mediaDevices.getUserMedia({
+      acquired = await timings.track('microphone', () => navigator.mediaDevices.getUserMedia({
         audio: { noiseSuppression: false, echoCancellation: true },
         video: false,
-      });
+      }));
       if (token !== generation || !root.isConnected) { acquired.getTracks().forEach(track => track.stop()); return; }
       stream = acquired;
       root.dataset.micMuted = 'false';
@@ -63,7 +68,7 @@ export function createNpcMedia() {
         status.textContent = error.message;
         root.querySelector('.npc-caption-status').textContent = '实时对话尚未连接';
         root.querySelector('.npc-model-note').textContent = '重新连入后显示角色实时画面';
-      });
+      }, timings);
       stream.getTracks().forEach(track => track.addEventListener('ended', () => {
         if (token !== generation) return;
         stop(); root.classList.remove('media-active');
@@ -95,6 +100,7 @@ export function createNpcMedia() {
     } catch (error) {
       acquired?.getTracks().forEach(track => track.stop());
       if (token !== generation || !root.isConnected) return;
+      timings.finish('failed');
       stop();
       root.classList.remove('media-active');
       root.querySelector('.npc-caption-status').textContent = '语音字幕等待设备连接';

@@ -44,9 +44,14 @@
 .story-video.story-audio-sendoff { display: none; }
 .story-background { object-fit: cover; }
 .story-world-first-shade { background: linear-gradient(0deg, #07110f88, transparent 55%, #07110f70); }
-.story-world-first-copy { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: min(660px, calc(100% - 48px)); text-align: center; }
-.story-world-first-copy p { margin: 0; color: #f4efe1; font: 400 clamp(18px, 2vw, 26px)/1.9 var(--serif); white-space: pre-line; text-shadow: 0 2px 12px #000; }
-.story-world-first .story-loading-bar { top: max(58%, calc(45% + 72px)); }
+.story-world-first-content { position: absolute; top: 47%; left: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100% - 48px)); text-align: center; }
+.story-world-first-copy p { margin: 0; color: #eee6d6; font: 400 clamp(16px, 1.3vw, 18px)/1.9 var(--serif); letter-spacing: .035em; white-space: pre-line; text-wrap: balance; overflow-wrap: break-word; text-shadow: 0 1px 8px #07110f80; }
+.story-world-first-copy p + p { margin-top: 14px; }
+.story-world-first .story-loading-bar { position: relative; top: auto; left: auto; transform: none; width: min(260px, 68%); margin: 32px auto 0; background: #eee6d61f; }
+@media (max-width: 360px) {
+  .story-world-first-content { width: calc(100% - 32px); }
+  .story-world-first-copy p { font-size: 15px; }
+}
 .drama-outpost-caption { display: block; margin-top: 6px; font: 400 12px/1.6 var(--serif); color: #fff5e4; }
 .npc-outpost-choices { padding: 10px 24px; color: #f4efe1; font: 400 14px/1.6 var(--serif); letter-spacing: .08em; }
 .npc-outpost-choices[hidden] { display: none; }
@@ -395,7 +400,7 @@
 .story-decision { left: auto; right: auto; bottom: auto; }
 .story-world-preparation { position: fixed; inset: 0; z-index: 70; outline: none; }
 .story-world-preparation, .story-world-preparation * { animation: none; transition: none; }
-.story-world-preparation .story-loading-line { animation: story-loading-copy-in 900ms ease-out both; animation-delay: calc(150ms + var(--loading-line) * 250ms); }
+.story-world-preparation .story-loading-line { animation: story-loading-copy-in 900ms ease-out both; animation-delay: 150ms; }
 @keyframes story-loading-copy-in { from { opacity: 0; } to { opacity: 1; } }
 .drama-world-preload { position: fixed; inset: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
 .drama-world-preload > [data-seed-world-slot] { position: absolute; inset: 0; }

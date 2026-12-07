@@ -192,8 +192,10 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         <img class="story-background" src="${escapeHTML(destination.poster)}" alt="${escapeHTML(destination.title)}" fetchpriority="high"/>
         <div class="story-shade story-world-first-shade"></div>
         <header class="drama-header"><div class="story-heading"><button class="drama-back" data-drama-back aria-label="${branch ? '返回分支选项' : '返回主题'}">←</button><div><span>${escapeHTML(theme.title)}</span>${branch ? branchCaption(branch) : `<small>${escapeHTML(destination.title)}</small>`}</div></div><div>${account}</div></header>
-        <div class="story-world-first-copy" role="status" aria-live="polite" aria-atomic="true">${destination.entryCopy.split('\n').map((line, index) => `<p class="story-loading-line" style="--loading-line:${index}">${escapeHTML(line)}</p>`).join('')}</div>
-        <div class="story-loading-bar" role="progressbar" aria-label="正在准备探索世界" aria-valuetext="正在加载" aria-busy="true"></div>
+        <div class="story-world-first-content">
+          <div class="story-world-first-copy" role="status" aria-live="polite" aria-atomic="true">${destination.entryCopy.split('\n').map(line => `<p class="story-loading-line">${escapeHTML(line)}</p>`).join('')}</div>
+          <div class="story-loading-bar" role="progressbar" aria-label="正在准备探索世界" aria-valuetext="正在加载" aria-busy="true"></div>
+        </div>
       </main>`;
     }
     const branch = preparing ? theme.branches.find(item => item.startScene === scene) || branchFor(state.branchId) : branchFor(state.branchId);

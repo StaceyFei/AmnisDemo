@@ -17,6 +17,7 @@ import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
 import { renderRouteDialogue, routeDialogueCards } from './npc-dialogue-view.js';
 import { npcBackgroundSource } from './npc-reference.js';
+import { preloadNpcConversation } from './npc-startup.js';
 import { createWorlds, createCustomWorld, customScenePrompt, imageURL, defaultWorldId, lobbyOrder, npcStory, npcAtScene } from './config/index.js';
 import { charactersFor } from './config/player-characters.js';
 import { createStudioMedia } from './studio-media.js';
@@ -207,6 +208,7 @@ const conversationWorld = () => {
     branchId: selected.branchId, scene, characterId: character.characterId, npc: character.npc, role: character.role, greeting: character.greeting,
     backgroundSource: dialogueSceneSource || npcDialogueBackgroundSource(),
     portraitIncludesScene: character.portraitIncludesScene === true,
+    portraitSource: character.portraitSource,
     ...(atDramaOutpost() ? { departureBranches: dramaTheme(selected.themeId).branches.map(({ id, title, toolId }) => ({ id, title, toolId })) } : {}),
     context: `${selected.title}；当前位置：${selected.spots[scene]}。${story.background}。${story.traits}。${selected.branchId ? `玩家已选择路线：${dramaBranch(selected.branchId, selected.themeId).title}。` : ''}委托：${story.task}。目标：${story.objective}。当前委托状态：${questState}` };
 };
@@ -690,6 +692,7 @@ function enterWorld(id, { explore = false, ended = false, keepPrepared = false }
   persistSession();
   if (explore && !selected.playerCharacter && !playerChoices.get(activeWorldId)) playerChoices.set(activeWorldId, gender);
   render({ endedExploration: ended, autoStartExploration: explore });
+  if (canTalkToNpc()) void preloadNpcConversation(conversationWorld());
   window.scrollTo(0, 0);
   preparation?.stage.remove();
   directDramaEntry = false;
@@ -722,6 +725,7 @@ function changeScene(index, restart = false, explore = false) {
   movement.restore({ camera: sceneCameras[scene] || generatedCamera() });
   if (selected.sceneNpcs) questState = npcQuests[scene] ?? 'offered';
   persistSession(); render();
+  if (canTalkToNpc()) void preloadNpcConversation(conversationWorld());
   if (explore) startExploration();
   else document.querySelector('[data-action="start-exploration"]')?.focus({ preventScroll: true });
 }

@@ -26,6 +26,7 @@ const versioned = (source, revision = voice.revision) => {
 // source in JSON, but use the escort premise for the application invitation.
 const choiceHeading = '城里的灯还在等你。带上核心，你将从哪条路出发？';
 const characterPrompt = authored.warden.prompt
+  .replaceAll('峡谷飞行', '峡谷巡航')
   .replace(/【开场】[\s\S]*?(?=【select_branch】)/, '')
   .replace('只有收到工具或前端选路成功结果，才说对应送行台词。', '选路成功后停止生成语音，确认与送行由应用播放。')
   .replace(/【送行】[\s\S]*?(?=【边界】)/, '');
@@ -82,7 +83,7 @@ export const escortV2 = {
     responseSource: versioned(responses[branch.id]), blessingSource: versioned(blessings[branch.id]),
     blessingDuration: voice.durations[branch.id],
     // A single video clock keeps the mixed farewell, captions and seeking
-    // together. Source picture packets and full 1080p remain unchanged.
+    // together. Browser-compatible H.264 retains the full 1080p picture.
     source: versioned(films[branch.id], voice.filmRevision), sourceKind: 'authored-transition',
     duration: branch.videoDuration, lines: [], worldKey: `extreme:${scene}`,
   })),

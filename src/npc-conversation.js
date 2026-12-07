@@ -7,6 +7,7 @@ import { createDramaDialogueFlow } from './drama-dialogue-flow.js';
 import { createNpcFixedNarration } from './npc-fixed-narration.js';
 import { setNpcCaption, setNpcStatus } from './npc-dialogue-view.js';
 import { dramaTheme } from './config/interactive-drama.js';
+import { loadNpcRtc, createNpcStartupTimings } from './npc-startup.js';
 
 async function api(action, body = {}) {
   // Don't abort a creation request: its eventual response must be cleaned up,
@@ -18,9 +19,10 @@ async function api(action, body = {}) {
   if (!response.ok) throw new Error(result.error || '对话连接失败');
   return result;
 }
-export function createNpcConversation(root, stream, world, onFailure) {
+export function createNpcConversation(root, stream, world, onFailure, timings = createNpcStartupTimings(world)) {
   let stopped = false, session, engine, SDK, avatar, expiry, videoDeadline, blockAudio = false;
   let rtcPending = Promise.resolve();
+  let avatarPending = Promise.resolve();
   let shutdown, stopAgentPromise, startCompletion = Promise.resolve(), voiceReady = false;
   let compositor, remoteVideo, resolveFrame, rejectFrame, frameShown = false, speechStarted = false, fixedSpeaking = false;
   let fixedCaption = '';
@@ -125,6 +127,7 @@ export function createNpcConversation(root, stream, world, onFailure) {
   function stop() {
     if (stopped) return shutdown;
     stopped = true;
+    timings.finish('cancelled');
     routeFlow?.stop();
     clearTimeout(expiry); clearTimeout(videoDeadline);
     avatar?.stop(); compositor?.stop(); encoder.reset();
@@ -144,24 +147,14 @@ export function createNpcConversation(root, stream, world, onFailure) {
       if (routeFlow) current.setAudioFrameCallback(0, session?.avatarUserId, undefined);
       leavingRoom = rtcPending.catch(() => {}).then(() => current.leaveRoom()).catch(() => {}).finally(() => SDK.destroyEngine(current));
     }
-    shutdown = Promise.allSettled([stoppingAgent, leavingRoom]);
+    shutdown = Promise.allSettled([stoppingAgent, leavingRoom, avatarPending]);
     return shutdown;
   }
   function fail(error) {
-    if (!alive()) return; stop(); onFailure(error);
+    if (!alive()) return; timings.finish('failed'); stop(); onFailure(error);
   }
-  async function connect() {
-    try {
-      setStatus('正在准备角色与当前地图…');
-      const reference = await createNpcSceneReference(root, world.backgroundSource, alive, { includesScene: world.portraitIncludesScene === true });
-      if (!alive()) return;
-      session = await api('prepare', { world, sceneReferenceDigest: reference.digest });
-      if (!alive()) return;
-      root.classList.toggle('avatar-scene', session.avatarRenderMode === 'scene');
-      const directVideo = session.avatarRenderMode === 'scene' && session.chromaKey !== '#00ff00';
-      root.classList.toggle('avatar-direct', directVideo);
-      expiry = setTimeout(() => fail(new Error('本次对话已结束，可以重新连入')), Math.max(0, session.expiresAt - Date.now()));
-      const module = await import('@volcengine/rtc');
+  async function joinRtc(sdkReady, directVideo) {
+      const module = await sdkReady;
       if (!alive()) return;
       SDK = module.default;
       engine = SDK.createEngine(session.appId);
@@ -194,6 +187,7 @@ export function createNpcConversation(root, stream, world, onFailure) {
           const revealed = () => {
             if (!alive() || frameShown) return;
             frameShown = true;
+            timings.mark('first-frame');
             clearTimeout(videoDeadline);
             root.classList.add('avatar-live'); note.textContent = '';
             revealFinish();
@@ -288,21 +282,44 @@ export function createNpcConversation(root, stream, world, onFailure) {
       await rtcCall(() => engine.joinRoom(session.token, session.roomId, { userId: session.userId }, {
         isAutoPublish: true, isAutoSubscribeAudio: true, isAutoSubscribeVideo: true, roomProfileType: module.RoomProfileType.chat,
       }));
-      if (!alive()) return;
-      setStatus('正在准备数字人画面…');
-      const live = await api('avatar', { ticket: session.ticket,
-        ...(session.usesSceneReference ? { sceneReference: reference.image } : {}) });
+  }
+  async function connectAvatar(reference) {
+      const live = await timings.track('avatar-create', () => api('avatar', { ticket: session.ticket,
+        ...(session.usesSceneReference ? { sceneReference: reference.image } : {}) }));
       avatar = createAvatarSocket({ ...live, onError: fail });
-      // Always attach rejection handling, including cancellation before readiness.
+      // Late creation results must still connect far enough to hang up.
       const ready = avatar.connected;
       if (!alive()) { avatar.stop(); await ready.catch(() => {}); return; }
-      await ready;
+      await timings.track('avatar-connect', () => ready);
       if (!alive()) return;
       avatar.resetBaseline();
+  }
+  async function connect() {
+    try {
+      // These operations need no session and can overlap reference preparation.
+      const sdkReady = timings.track('rtc-sdk', loadNpcRtc);
+      const narrationReady = timings.track('narration', () => fixedVoice?.prepare());
+      sdkReady.catch(() => {}); narrationReady.catch(() => {});
+      setStatus('正在准备角色与当前地图…');
+      const reference = await timings.track('reference', () => createNpcSceneReference(root, world.backgroundSource, alive, {
+        includesScene: world.portraitIncludesScene === true, identity: world,
+      }));
+      if (!alive()) return;
+      session = await timings.track('session', () => api('prepare', { world, sceneReferenceDigest: reference.digest }));
+      if (!alive()) { await stopAgent(); return; }
+      root.classList.toggle('avatar-scene', session.avatarRenderMode === 'scene');
+      const directVideo = session.avatarRenderMode === 'scene' && session.chromaKey !== '#00ff00';
+      root.classList.toggle('avatar-direct', directVideo);
+      expiry = setTimeout(() => fail(new Error('本次对话已结束，可以重新连入')), Math.max(0, session.expiresAt - Date.now()));
+      setStatus('正在准备数字人画面…');
+      // Subscribe while Vidu creates its live stream; neither needs to wait
+      // for the other. Both remain observed and cleanable on early exit.
+      const roomReady = timings.track('rtc-room', () => joinRtc(sdkReady, directVideo));
+      avatarPending = connectAvatar(reference);
+      await Promise.all([roomReady, avatarPending, narrationReady]);
+      if (!alive()) return;
       if (!frameShown) videoDeadline = setTimeout(() => fail(new Error('数字人未返回画面，请检查 RTC 推流配置')), 30000);
       await firstFrame;
-      if (!alive()) return;
-      await fixedVoice?.prepare();
       if (!alive()) return;
       setStatus('正在唤醒角色…');
       // Set waiting before start; an enrollment event can arrive before the API response.
@@ -313,11 +330,12 @@ export function createNpcConversation(root, stream, world, onFailure) {
         root.querySelector('[data-caption="npc"]').textContent = '…';
       }
       voiceReady = true;
-      startCompletion = api('start', { ticket: session.ticket });
+      startCompletion = timings.track('voice-start', () => api('start', { ticket: session.ticket }));
       try { await startCompletion; }
       finally { if (!alive()) void stopAgent(); }
       if (!alive()) return;
       routeFlow?.start();
+      timings.finish('ready');
       note.textContent = '';
     } catch (error) { fail(error); }
   }

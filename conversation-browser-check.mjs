@@ -7,134 +7,260 @@ await server.listen();
 const loginFixture = { username: 'browser-fixture', password: 'fixture-only-not-a-real-password' };
 Object.assign(process.env, { AUTH_USERNAME: loginFixture.username, AUTH_PASSWORD: loginFixture.password,
   AUTH_SESSION_SECRET: 'browser-fixture-session-signing-only' });
-process.env.VIDU_API_KEY = ''; // Clear after Vite loads local files; never create a real session in this check.
+process.env.VIDU_API_KEY = ''; // Never create a real model session in this check.
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === 'darwin'
+  ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
   headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
-    '--disable-crash-reporter', '--disable-breakpad', '--noerrdialogs', '--disable-features=Crashpad,RLZ'] });
-const context = await browser.newContext({ permissions: ['camera', 'microphone'] });
+    '--autoplay-policy=no-user-gesture-required', '--disable-crash-reporter', '--disable-breakpad'] });
+const context = await browser.newContext({ permissions: ['microphone'] });
 const page = await context.newPage();
-const errors = [];
+page.setDefaultTimeout(10000);
+const errors = [], calls = [], assets = [];
 page.on('pageerror', error => errors.push(error.message));
+page.on('request', request => { if (request.method() === 'GET') assets.push(request.url()); });
 await context.addInitScript(() => {
-  window.__tracks = [];
+  window.__tracks = []; window.__signals = [];
+  window.__holdJoin = false; window.__left = 0; window.__destroyed = 0;
+  window.__compositions = 0;
+  const toDataURL = HTMLCanvasElement.prototype.toDataURL;
+  HTMLCanvasElement.prototype.toDataURL = function(type, quality) {
+    if (type === 'image/jpeg' && quality === .9) window.__compositions++;
+    return toDataURL.call(this, type, quality);
+  };
   const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = async constraints => {
     const stream = await original(constraints); window.__tracks.push(...stream.getTracks()); return stream;
   };
+  class FixtureSocket extends EventTarget {
+    readyState = 0; bufferedAmount = 0;
+    constructor() { super(); setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 0); }
+    send(value) {
+      if (typeof value !== 'string') {
+        window.__signals.push({ pcmBytes: value.byteLength });
+        window.__fakeRtc?.avatarAudio();
+        return;
+      }
+      const message = JSON.parse(value); window.__signals.push(message);
+      if (message.type === 1) queueMicrotask(() => this.dispatchEvent(new MessageEvent('message',
+        { data: JSON.stringify({ type: 2, payload: { conn_init_ack: { success: true } } }) })));
+    }
+    close() { this.readyState = 3; }
+  }
+  window.WebSocket = FixtureSocket;
 });
-const openConversation = async () => {
+await page.route('**/*volcengine*rtc*.js*', route => route.fulfill({ contentType: 'text/javascript', body: `
+  export const MediaType={AUDIO:1,VIDEO:2,AUDIO_AND_VIDEO:3}, StreamIndex={STREAM_INDEX_MAIN:0};
+  export const RoomProfileType={chat:0},VideoRenderMode={RENDER_MODE_FIT:1,RENDER_MODE_HIDDEN:2},
+    AudioSourceType={AUDIO_SOURCE_TYPE_EXTERNAL:0};
+  const events=Object.fromEntries(['onError','onAutoplayFailed','onUserPublishStream',
+    'onUserUnpublishStream','onRoomBinaryMessageReceived'].map(k=>[k,k]));
+  const tlv=(type,data)=>{const p=new TextEncoder().encode(JSON.stringify(data));const b=new ArrayBuffer(8+p.length);
+    new Uint8Array(b).set(new TextEncoder().encode(type));new DataView(b).setUint32(4,p.length);new Uint8Array(b,8).set(p);return b;};
+  export default {events,createEngine(){
+    const listeners={},pcm={}; let frameTimer,video;
+    const emit=(type,data)=>listeners[type]?.(data);
+    const engine={on(type,fn){listeners[type]=fn;},setAudioFrameCallback(index,user,fn){pcm[user]=fn;},
+      setAudioSourceType:async()=>{},setExternalAudioTrack:async()=>{},
+      joinRoom:async()=>{window.__fakeRtc=engine;
+        if(window.__holdJoin)await new Promise(resolve=>{window.__releaseJoin=resolve;});
+        window.__publishFrame=()=>emit(events.onUserPublishStream,{userId:'avatar',mediaType:3});
+        if(!window.__holdJoin)window.__publishFrame();},
+      setPlaybackVolume(){},play:async()=>{},
+      leaveRoom:async()=>{window.__left++;clearInterval(frameTimer);
+        video?.srcObject?.getTracks().forEach(t=>t.stop());},
+      setRemoteVideoPlayer(index,{renderDom}){
+        const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+        const draw=()=>{canvas.getContext('2d').fillStyle='#344b44';canvas.getContext('2d').fillRect(0,0,320,240);};
+        draw();frameTimer=setInterval(draw,40);
+        video=document.createElement('video');video.muted=true;video.autoplay=true;video.playsInline=true;
+        video.srcObject=canvas.captureStream(25);renderDom.append(video);video.play().catch(()=>{});return video;},
+      avatarAudio(){pcm.avatar?.({channels:[new Float32Array(1024).fill(.25)],sampleRate:48000});},
+      reply(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:3},RoundID:'reply'})});
+        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('subv',{data:[
+          {userId:'player',text:'这里是什么地方',definite:true,sequence:1,roundId:'player'},
+          {userId:'voice',text:'这是问道台，云海就在脚下。',definite:true,sequence:2,roundId:'reply'}]})});
+        pcm.voice?.({channels:[new Float32Array(1024).fill(.25)],sampleRate:48000});engine.avatarAudio();},
+      interrupt(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:4}})});},
+      error(){emit(events.onError,{});}
+    };
+    return engine;
+  },destroyEngine(){window.__destroyed++;}};
+` }));
+await context.route('**/*', route => {
+  const url = new URL(route.request().url());
+  if (url.origin !== base) return route.abort();
+  if (url.pathname === '/api/seed-world') return route.fulfill({ json: { bound: false, available: false } });
+  return route.continue();
+});
+const openWorld = async () => {
   await page.goto(base);
-  await page.waitForFunction(() => document.querySelector('.login-form,[data-enter-world="qing"]'));
+  await page.waitForFunction(() => document.querySelector('.login-form,[data-drama-theme="shanhai"]'));
   if (await page.locator('.login-form').count()) {
     await page.locator('#login-username').fill(loginFixture.username);
     await page.locator('#login-password').fill(loginFixture.password);
     await page.locator('.login-submit').click();
   }
-  await page.locator('[data-enter-world="qing"]').click();
-  if (await page.locator('.character-picker').count()) {
-    await page.locator('[data-entry-gender="female"]').click();
-    await page.locator('[data-action="confirm-character"]').click();
-  }
-  await page.keyboard.press('e');
-  await page.locator('.npc-face-view').waitFor();
+  await page.locator('[data-drama-theme="shanhai"]').click();
+  await page.locator('[data-drama-enter]').click();
+  await page.locator('.game-stage[data-exploration-phase="active"]').waitFor();
 };
+const openChat = async () => { await page.keyboard.press('e'); await page.locator('.npc-face-view').waitFor(); };
+const closeChat = async () => {
+  await page.locator('.npc-face-header [data-action="exit-npc-dialogue"]').click();
+  await page.locator('.route-choice-close').click();
+};
+const transport = async route => {
+  const body = route.request().postDataJSON(); calls.push(body.action);
+  const result = body.action === 'prepare' ? { ticket: 'fixture', appId: 'fixture', roomId: 'room',
+    userId: 'player', botId: 'voice', avatarUserId: 'avatar', token: 'fixture', expiresAt: Date.now() + 600000,
+    avatarRenderMode: 'scene', usesSceneReference: true }
+    : body.action === 'avatar' ? { liveId: '9007199254740993123', clientSecret: 'fixture' } : { started: true };
+  if (body.action === 'start') {
+    assert.equal(await page.locator('.npc-face-view.avatar-live').count(), 1, 'Voice must wait for a decoded avatar frame');
+  }
+  await route.fulfill({ json: result });
+};
+const waitCleanup = () => page.waitForFunction(() => window.__destroyed === window.__left
+  && window.__tracks.every(track => track.readyState === 'ended'));
 try {
-  // All external HTTP requests are blocked; the missing-config path uses the real local API.
-  await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
-  await openConversation();
+  // Current theme UI, with the actual local missing-config response.
+  await openWorld(); await openChat();
   await page.getByText(/对话服务尚未配置：.*VIDU_API_KEY/).waitFor();
   assert.equal(await page.locator('[data-action="enable-npc-media"]').isVisible(), true);
-  assert.equal(await page.evaluate(() => window.__tracks.every(track => track.readyState === 'ended')), true);
-  await page.locator('.npc-face-header [data-action="close"]').click();
-  assert.equal(await page.locator('.npc-face-view').count(), 0);
-
-  // Fixture transports return a decoded video frame and real-format RTC messages.
-  await context.addInitScript(() => {
-    window.__signals = [];
-    class FixtureSocket extends EventTarget {
-      readyState = 0; bufferedAmount = 0;
-      constructor() { super(); setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 0); }
-      send(value) {
-        if (typeof value !== 'string') { window.__signals.push({ pcmBytes: value.byteLength }); return; }
-        const message = JSON.parse(value); window.__signals.push(message);
-        if (message.type === 1) queueMicrotask(() => this.dispatchEvent(new MessageEvent('message',
-          { data: JSON.stringify({ type: 2, payload: { conn_init_ack: { success: true } } }) })));
-      }
-      close() { this.readyState = 3; }
-    }
-    window.WebSocket = FixtureSocket;
-  });
-  const calls = [];
-  await page.route('**/api/conversation', async route => {
-    const body = route.request().postDataJSON(); calls.push(body.action);
-    const result = body.action === 'prepare' ? { ticket: 'fixture', appId: 'fixture', roomId: 'room',
-      userId: 'player', botId: 'voice', avatarUserId: 'avatar', token: 'fixture', expiresAt: Date.now() + 600000 }
-      : body.action === 'avatar' ? { liveId: '9007199254740993123', clientSecret: 'fixture' } : { started: true };
-    await route.fulfill({ json: result });
-  });
-  await page.route('**/*volcengine*rtc*.js*', route => route.fulfill({ contentType: 'text/javascript', body: `
-    export const MediaType={AUDIO:1,VIDEO:2,AUDIO_AND_VIDEO:3}, StreamIndex={STREAM_INDEX_MAIN:0};
-    export const RoomProfileType={chat:0},VideoRenderMode={RENDER_MODE_FIT:1},AudioSourceType={AUDIO_SOURCE_TYPE_EXTERNAL:0};
-    const listeners={}, events=Object.fromEntries(['onError','onAutoplayFailed','onUserPublishStream','onUserUnpublishStream','onRoomBinaryMessageReceived'].map(k=>[k,k]));
-    const emit=(type,data)=>listeners[type]?.(data);
-    const tlv=(type,data)=>{const p=new TextEncoder().encode(JSON.stringify(data));const b=new ArrayBuffer(8+p.length);
-      new Uint8Array(b).set(new TextEncoder().encode(type));new DataView(b).setUint32(4,p.length);new Uint8Array(b,8).set(p);return b;};
-    let pcm;
-    const engine={on(type,fn){listeners[type]=fn;},setAudioFrameCallback(index,user,fn){pcm=fn;},
-      setAudioSourceType:async()=>{},setExternalAudioTrack:async()=>{},joinRoom:async()=>{
-        window.__fakeRtc=engine;setTimeout(()=>emit(events.onUserPublishStream,{userId:'avatar',mediaType:3}),50);},
-      setPlaybackVolume(){},play:async()=>{},leaveRoom:async()=>{window.__left=true;},
-      setRemoteVideoPlayer(index,{renderDom}){const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
-        canvas.getContext('2d').fillRect(0,0,320,240);const video=document.createElement('video');video.muted=true;video.autoplay=true;
-        video.srcObject=canvas.captureStream(10);renderDom.append(video);video.play();return video;},
-      reply(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:3}})});
-        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('subv',{data:[
-          {userId:'player',text:'带我去御花园',definite:true,sequence:1},{userId:'voice',text:'随我来，海棠正开着。',definite:true,sequence:2}]})});
-        pcm?.({channels:[new Float32Array(1024).fill(.25)],sampleRate:48000});},
-      interrupt(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:4}})});}
-    };
-    export default {events,createEngine:()=>engine,destroyEngine(){window.__destroyed=true;}};
-  ` }));
-  await openConversation();
-  await page.locator('.npc-face-view.avatar-live').waitFor();
-  await page.waitForFunction(() => window.__signals.some(s => s.type === 1));
-  await page.locator('.npc-caption-status').filter({ hasText: '实时对话字幕' }).waitFor();
-  await page.evaluate(() => window.__fakeRtc.reply());
-  assert.equal(await page.locator('[data-caption="npc"]').textContent(), '随我来，海棠正开着。');
-  assert.equal(await page.locator('[data-caption="player"]').textContent(), '带我去御花园');
-  await page.waitForFunction(() => window.__signals.some(s => s.pcmBytes === 960));
-  await page.evaluate(() => window.__fakeRtc.interrupt());
-  assert.equal(await page.evaluate(() => window.__signals.some(s => s.type === 7)), true);
-  await page.locator('.npc-face-header [data-action="close"]').click();
-  await page.waitForFunction(() => window.__destroyed && window.__tracks.every(t => t.readyState === 'ended'));
-  assert.equal(await page.evaluate(() => window.__signals.some(s => s.type === 5)), true);
-  assert.ok(calls.includes('stop'));
-
-  // Leave while Vidu creation is in flight. Its late result must still hang up,
-  // and must never start the voice agent.
-  let releaseAvatar, avatarRequested;
-  const requested = new Promise(resolve => { avatarRequested = resolve; });
-  const held = new Promise(resolve => { releaseAvatar = resolve; });
-  const delayed = async route => {
-    const body = route.request().postDataJSON();
-    if (body.action !== 'avatar') return route.fallback();
-    avatarRequested();
-    await held;
-    await route.fulfill({ json: { liveId: 'late-live', clientSecret: 'fixture' } });
-  };
-  await page.route('**/api/conversation', delayed);
-  const startsBefore = calls.filter(c => c === 'start').length;
-  await openConversation();
-  await requested;
-  await page.locator('.npc-face-header [data-action="close"]').click();
-  releaseAvatar();
-  await page.waitForFunction(() => window.__signals.some(s => s.live_id === 'late-live' && s.type === 5));
-  assert.equal(calls.filter(c => c === 'start').length, startsBefore);
   assert.equal(await page.evaluate(() => window.__tracks.every(t => t.readyState === 'ended')), true);
-  await page.unroute('**/api/conversation', delayed);
+  await closeChat();
+
+  await page.route('**/api/conversation', transport);
+  assets.length = 0;
+  const narrationLoaded = page.waitForResponse(response => response.url().includes('cultivation-v2-introduction.mp3'));
+  await openWorld();
+  await narrationLoaded;
+  assert.equal(calls.length, 0, 'Prewarming must not create live sessions');
+  assert(assets.some(url => /volcengine.*rtc/.test(url)), 'RTC code warms before chat');
+  assert(assets.some(url => url.includes('cultivation-v2-warden-full.webp')), 'NPC portrait warms before chat');
+
+  // Hold room entry. Vidu must create and handshake independently, and neither
+  // the voice agent nor fixed PCM may start before the actual first frame.
+  await page.evaluate(() => { window.__holdJoin = true; });
+  await openChat();
+  await page.waitForFunction(() => window.__signals.some(s => s.type === 15) && window.__releaseJoin);
+  assert(calls.includes('avatar'), 'Vidu creation must overlap RTC join');
+  assert(!calls.includes('start'));
+  assert.equal(await page.evaluate(() => window.__signals.some(s => s.pcmBytes)), false);
+  await page.evaluate(() => window.__releaseJoin());
+  await page.waitForFunction(() => !!window.__publishFrame);
+  assert(!calls.includes('start'), 'Joined room alone is insufficient to start speech');
+  await page.evaluate(() => window.__publishFrame());
+  await page.locator('.npc-face-view.avatar-live').waitFor();
+  await page.waitForFunction(() => window.__signals.some(s => s.pcmBytes === 960));
+  await page.locator('[data-caption="npc"]').filter({ hasText: '修行' }).waitFor();
+  const timing = await page.evaluate(() => {
+    const entry = performance.getEntriesByName('amnis:npc:startup').find(entry => entry.detail.outcome === 'ready');
+    return entry ? { duration: entry.duration, detail: entry.detail } : null;
+  });
+  assert(timing?.detail.stages['first-frame']);
+  assert(timing.detail.stages['voice-start'].startMs >= timing.detail.stages['first-frame'].startMs);
+  const avatarStage = timing.detail.stages['avatar-create'], roomStage = timing.detail.stages['rtc-room'];
+  assert(avatarStage.startMs < roomStage.startMs + roomStage.durationMs, 'Creation and room join overlap');
+  await page.evaluate(() => { window.__fakeRtc.interrupt(); window.__fakeRtc.reply(); });
+  assert.equal(await page.locator('[data-caption="npc"]').textContent(), '这是问道台，云海就在脚下。');
+  assert.equal(await page.locator('[data-caption="player"]').textContent(), '这里是什么地方');
+  assert.equal(await page.evaluate(() => window.__signals.some(s => s.type === 7)), true);
+  await closeChat(); await waitCleanup();
+  assert.equal(await page.evaluate(() => window.__signals.some(s => s.type === 5)), true);
+  assert(calls.includes('stop'));
+
+  // Same world, fresh dialog DOM: reuse composed JPEG and decoded audio.
+  const resourcesBefore = assets.filter(url => /cultivation-v2-(opening|introduction)\.mp3/.test(url)).length;
+  const compositionsBefore = await page.evaluate(() => window.__compositions);
+  await page.evaluate(() => { window.__holdJoin = false; window.__signals = []; });
+  await openChat();
+  await page.waitForFunction(() => performance.getEntriesByName('amnis:npc:startup')
+    .filter(entry => entry.detail.outcome === 'ready').length === 2);
+  assert.equal(assets.filter(url => /cultivation-v2-(opening|introduction)\.mp3/.test(url)).length, resourcesBefore);
+  assert.equal(await page.evaluate(() => window.__compositions), compositionsBefore, 'Reopening must reuse the composed reference');
+  await closeChat(); await waitCleanup();
+
+  // Cancellation during room entry: defer leave/destroy until join settles.
+  await page.evaluate(() => { window.__holdJoin = true; window.__releaseJoin = null; });
+  const startsBefore = calls.filter(action => action === 'start').length;
+  await openChat();
+  await page.waitForFunction(() => !!window.__releaseJoin);
+  const leftBefore = await page.evaluate(() => window.__left);
+  await closeChat();
+  assert.equal(await page.evaluate(() => window.__left), leftBefore);
+  await page.evaluate(() => window.__releaseJoin());
+  await page.waitForFunction(count => window.__left > count, leftBefore);
+  await waitCleanup();
+  assert.equal(calls.filter(action => action === 'start').length, startsBefore);
+
+  // User exit and RTC failure during creation must both hang up the late live.
+  for (const reason of ['exit', 'rtc-error']) {
+    let releaseAvatar, requestedAvatar;
+    const requested = new Promise(resolve => { requestedAvatar = resolve; });
+    const held = new Promise(resolve => { releaseAvatar = resolve; });
+    const liveId = `late-${reason}`;
+    const delayed = async route => {
+      if (route.request().postDataJSON().action !== 'avatar') return route.fallback();
+      requestedAvatar(); await held;
+      await route.fulfill({ json: { liveId, clientSecret: 'fixture' } });
+    };
+    await page.route('**/api/conversation', delayed);
+    await page.evaluate(() => { window.__holdJoin = false; });
+    await openChat(); await requested;
+    if (reason === 'exit') await closeChat();
+    else {
+      await page.evaluate(() => window.__fakeRtc.error());
+      await page.getByText('语音连接发生错误，请重新连接').waitFor();
+    }
+    releaseAvatar();
+    await page.waitForFunction(id => window.__signals.some(s => s.live_id === id && s.type === 5), liveId);
+    await waitCleanup();
+    assert.equal(calls.filter(action => action === 'start').length, startsBefore);
+    if (reason !== 'exit') await closeChat();
+    await page.unroute('**/api/conversation', delayed);
+  }
+
+  // Reference cache uses actual picture contents, including new snapshot URLs.
+  const references = await page.evaluate(async () => {
+    const { createNpcSceneReference } = await import('/src/npc-reference.js');
+    const canvas = document.createElement('canvas'); canvas.width = 80; canvas.height = 60;
+    const context = canvas.getContext('2d');
+    const picture = async color => {
+      context.fillStyle = color; context.fillRect(0, 0, 80, 60);
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    };
+    const first = await picture('#345'), changed = await picture('#abc');
+    const sources = [first, first, changed].map(blob => URL.createObjectURL(blob));
+    const build = async (source, scene = 0) => {
+      const root = document.createElement('div');
+      const waiting = document.createElement('div'); waiting.className = 'npc-avatar-waiting';
+      const portrait = new Image(); portrait.className = 'npc-art'; portrait.src = source;
+      waiting.append(portrait); root.append(waiting); document.body.append(root);
+      try { return await createNpcSceneReference(root, '', () => root.isConnected, {
+        includesScene: true, identity: { id: 'fixture', characterId: 'fixture', scene },
+      }); } finally { root.remove(); }
+    };
+    try {
+      const a = await build(sources[0]), b = await build(sources[1]), c = await build(sources[2]);
+      const anotherScene = await build(sources[0], 1);
+      return { identicalSnapshot: a === b, changedPicture: a.digest !== c.digest, separateScene: a !== anotherScene };
+    } finally { sources.forEach(source => URL.revokeObjectURL(source)); }
+  });
+  assert.deepEqual(references, { identicalSnapshot: true, changedPicture: true, separateScene: true });
   assert.deepEqual(errors, []);
-  console.log('PASS: real UI missing-config/retry, decoded avatar frame, both speakers, PCM forwarding, interruption, device/RTC/Vidu cleanup and late-session cancellation');
+  console.log('PASS: world prewarming, parallel RTC/Vidu, decoded-frame voice gate, captions/PCM, warm reopening, content/scene cache invalidation, cancellation during join and late-avatar cleanup');
+  console.log('Fixture startup stages (ms):', JSON.stringify(timing.detail.stages));
+} catch (error) {
+  console.error('Browser check state:', await page.evaluate(() => ({
+    phase: document.querySelector('.game-stage')?.dataset.explorationPhase,
+    status: document.querySelector('.npc-media-status')?.textContent,
+    timing: performance.getEntriesByName('amnis:npc:startup').map(entry => entry.detail.outcome),
+  })));
+  console.error('Fixture calls:', calls, 'Warm assets:', [...new Set(assets.filter(url =>
+    /volcengine|cultivation-v2-(opening|introduction|warden)/.test(url)).map(url => new URL(url).pathname))], 'Page errors:', errors);
+  throw error;
 } finally {
   await browser.close(); await server.close();
 }

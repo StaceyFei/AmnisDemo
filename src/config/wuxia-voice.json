@@ -54,21 +54,35 @@
       "duration": 13.248
     }
   },
-  "blessingRevision": "319f49e84fbb6d1e",
+  "blessingRevision": "70c3c39a94e4ff18",
   "blessingAssets": {
     "bamboo": {
       "textSha256": "847423876c3c8eeb6efe5c38ed5d7bbe81eae7afd1dcc8be2398a48aa7227fc5",
       "audioSha256": "2e0c1eefa4094e543e576c61d80a0fb9d4ab9bd9e8fa23c40a09574f0e9e0f86",
       "duration": 14.424,
       "sourceVideoSha256": "7638dc204b5a8fc67aab8c8021e8340bfb622cda1545cbf791fc588ece3ba9d0",
-      "videoSha256": "0b558d2eb531ea0eb1299f3ccdda6b621c07cdb74212ff6be598bb54272bbcfc"
+      "videoSha256": "5ec13e7e2a7b3c2407122ef2d359a2559f4c7bf9d95f89b3d1408bea5729d8dd",
+      "playbackEncoding": {
+        "codec": "h264",
+        "profile": "High",
+        "pixelFormat": "yuv420p",
+        "sourcePixelFormat": "yuv420p10le",
+        "audio": "unchanged"
+      }
     },
     "desert": {
       "textSha256": "0fc02e258b5705809ef0b4d0fd1cd99ecab2720359a9175e8d25c72c8d2adcca",
       "audioSha256": "496899ff6a0f7eda6bafe61f4a684a243f2f6b3a182ddfbc9bb994150ef27150",
       "duration": 11.88,
       "sourceVideoSha256": "2190b4643b50cf2c2ba7ce16c549e04e61fd089bbd631ab955b2361fcf657dc8",
-      "videoSha256": "881e643e7f28d8fdca11d9c3c8527b58228c15342c21ce689bdcdc5ba02349a7"
+      "videoSha256": "0f8c04556490d8cb9e3d5321e6aa070f7df7736a5cbedfa5559853439512413e",
+      "playbackEncoding": {
+        "codec": "h264",
+        "profile": "High",
+        "pixelFormat": "yuv420p",
+        "sourcePixelFormat": "yuv420p10le",
+        "audio": "unchanged"
+      }
     },
     "city": {
       "textSha256": "cd087e99fe1ed40995f7f141089535eb48aed2c56124ef24ff1abcd3fd535878",
