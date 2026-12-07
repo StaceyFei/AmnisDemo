@@ -10,14 +10,14 @@
 .game-stage[data-player-theme="fairytale"] .follow-player { --player-cloth: #b9cdd7; --player-cloth-light: #d5e2e6; --player-cloth-dark: #849bb3; --player-trim: #dbc79c; }
 .game-stage[data-player-theme="fairytale"] .game-scene-shade { background: linear-gradient(180deg, #52455d66, transparent 33%), linear-gradient(0deg, #51415f88, transparent 44%); }
 .game-stage[data-player-theme="fairytale"] .story-hud { background: #4e425b78; }
-.game-stage[data-player-theme="fairytale"] :is([data-move], .jump-control, .motion-control) { background: #5b4e656b; }
+.game-stage[data-player-theme="fairytale"] [data-move] { background: #5b4e656b; }
 .character-fairytale { background: #b9adc3; }
 .character-fairytale .character-coat { background: #d7c3dc; }
 .portal-card[data-world-card="jurassic"] .portal-shade { background: linear-gradient(0deg, #243e29f5, #425e3780 40%, transparent 78%); }
 .game-stage[data-player-theme="jurassic"] .follow-player { --player-cloth: #aab18a; --player-cloth-light: #d3c7a2; --player-cloth-dark: #6c7951; --player-trim: #b8a16d; }
 .game-stage[data-player-theme="jurassic"] .game-scene-shade { background: linear-gradient(180deg, #23472c77, transparent 33%), linear-gradient(0deg, #213d2999, transparent 44%); }
 .game-stage[data-player-theme="jurassic"] .story-hud { background: #28473178; }
-.game-stage[data-player-theme="jurassic"] :is([data-move], .jump-control, .motion-control) { background: #2b4c366b; }
+.game-stage[data-player-theme="jurassic"] [data-move] { background: #2b4c366b; }
 .character-jurassic { background: #6e8966; }
 .character-jurassic .character-coat { background: #c5c09a; }
 .character-jurassic .character-hair { height: 21%; }
@@ -52,7 +52,7 @@
 .game-stage[data-player-theme="art"] .game-scene-shade { background: linear-gradient(180deg, #303b3f80, transparent 33%), linear-gradient(0deg, #34434799, transparent 44%); }
 .game-stage[data-player-theme="extreme"] .game-scene-shade { background: linear-gradient(180deg, #224c6280, transparent 33%), linear-gradient(0deg, #285666a6, transparent 44%); }
 .game-stage:is([data-player-theme="wild"], [data-player-theme="fantasy"], [data-player-theme="art"], [data-player-theme="extreme"]) .story-hud { background: #203c4478; }
-.game-stage:is([data-player-theme="wild"], [data-player-theme="fantasy"], [data-player-theme="art"], [data-player-theme="extreme"]) :is([data-move], .jump-control, .motion-control) { background: #294b566b; }
+.game-stage:is([data-player-theme="wild"], [data-player-theme="fantasy"], [data-player-theme="art"], [data-player-theme="extreme"]) [data-move] { background: #294b566b; }
 .game-stage:is([data-player-theme="wild"], [data-player-theme="fantasy"], [data-player-theme="art"], [data-player-theme="extreme"]) :is(.hud-world, .npc-name, .minimap-label) { text-shadow: 0 1px 6px #183a39; }
 .character-wild { background: #879a78; }
 .character-fantasy { background: #638477; }

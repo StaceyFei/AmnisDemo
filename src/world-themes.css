@@ -8,7 +8,7 @@
 .game-stage[data-player-theme="museum"] .follow-player { --player-cloth: #b9b496; --player-cloth-light: #d5c9ae; --player-cloth-dark: #6b7563; --player-trim: #c4ad7b; }
 .game-stage[data-player-theme="museum"] .game-scene-shade { background: linear-gradient(180deg, #3b392f77, transparent 34%), linear-gradient(0deg, #273b3399, transparent 44%); }
 .game-stage[data-player-theme="museum"] .story-hud { background: #3c403278; }
-.game-stage[data-player-theme="museum"] :is([data-move], .jump-control, .motion-control) { background: #3c40326b; }
+.game-stage[data-player-theme="museum"] [data-move] { background: #3c40326b; }
 .game-stage[data-player-theme="museum"] :is(.hud-world, .npc-name, .minimap-label) { text-shadow: 0 1px 6px #2e352b; }
 .portal-card[data-world-card="space"] .portal-image { object-position: 50% center; }
 .portal-card[data-world-card="wild"] .portal-image { object-position: 50% top; }
@@ -24,9 +24,7 @@
 .game-stage[data-player-theme="shanhai"] .hud-world,
 .game-stage[data-player-theme="shanhai"] .minimap-label,
 .game-stage[data-player-theme="shanhai"] .npc-name { text-shadow: 0 1px 6px #173a31; }
-.game-stage[data-player-theme="shanhai"] [data-move],
-.game-stage[data-player-theme="shanhai"] .jump-control,
-.game-stage[data-player-theme="shanhai"] .motion-control { background: #244e466b; }
+.game-stage[data-player-theme="shanhai"] [data-move] { background: #244e466b; }
 .character-space { background: linear-gradient(145deg, #6d99a5, #19344c); }
 .character-space .character-hair { height: 21%; background: #263545; }
 .character-space .character-coat { background: #d8e4e1; }

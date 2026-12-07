@@ -24,7 +24,7 @@ export function mockRecommendedCommands(world, scene) {
 
 export function explorationCommands(world, scene, icon) {
   return `<section class="world-command-panel" aria-label="探索指令">
-    <div class="world-command-recommendations" role="group" aria-label="推荐指令">
+    <div class="world-command-recommendations" role="group" aria-label="推荐指令" hidden>
       <span class="world-command-label">推荐</span>
       ${mockRecommendedCommands(world, scene).map(command =>
         `<button type="button" class="world-command-message world-command-recommendation" data-recommended-command="${escapeHTML(command)}" aria-pressed="false" title="${escapeHTML(command)}"><span>${escapeHTML(command)}</span>${icon('arrow')}</button>`,
