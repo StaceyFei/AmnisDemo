@@ -155,7 +155,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
     save();
   }
   function lobby({ account }) {
-    return `<main class="theme-lobby theme-gallery" data-selected-theme="${theme.id}" aria-label="主题选择" style="--drama-gold:${theme.color}">
+    return `<main class="theme-lobby theme-gallery" data-selected-theme="${theme.id}" aria-label="主题选择" style="--drama-gold:${theme.color};--theme-count:${dramaThemes.length}">
       ${theme.local ? `<div class="monty-lobby-art">${montyRoom()}</div>` : `<img class="theme-key-art" src="${escapeHTML(theme.cover)}" alt="${escapeHTML(theme.title)}主题场景" fetchpriority="high" style="--cover-position:${escapeHTML(theme.coverPosition || '65% center')};--cover-mobile-position:${escapeHTML(theme.coverMobilePosition || '68% center')}"/>`}
       <div class="theme-art-shade"></div>
       <header class="drama-header"><div class="game-brand brand-title">${appWordmark}</div><div>${account}</div></header>
@@ -207,7 +207,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
     const background = choosing ? theme.choicePoster || theme.opening.poster || poster : film?.poster || poster;
     const choices = theme.choiceBranchIds?.map(branchFor) || theme.branches;
     return `<main class="story-stage${preparing ? ' story-world-preparation' : ''}${choosing && theme.worldFirst ? ' branch-choice-surface' : ''}" data-story-phase="${phase}" data-story-theme="${theme.id}" ${preparing ? 'tabindex="-1"' : ''} aria-label="${escapeHTML(theme.title)}互动剧情" style="--drama-gold:${theme.color}">
-      ${choosing && theme.worldFirst ? branchChoiceBackdrop(theme) : `${theme.local ? `<div class="monty-story-art">${montyRoom({ round: state.round, interactive: state.phase === 'monty-pick' })}</div>` : withVideo ? `<div class="story-film-slot" data-story-film></div>` : `<img class="story-background" src="${escapeHTML(background)}" alt="${escapeHTML(film?.posterAlt || theme.title)}场景" fetchpriority="high"/>`}
+      ${choosing && theme.worldFirst ? branchChoiceBackdrop(theme) : `${theme.local ? `<div class="monty-story-art">${montyRoom({ round: state.round, interactive: state.phase === 'monty-pick' })}</div>` : withVideo ? `<div class="story-film-slot" data-story-film>${film.sourceKind === 'audio-sendoff' ? `<img class="story-background" src="${escapeHTML(film.departurePoster || film.poster)}" alt="${escapeHTML(theme.warden.displayName)}为你送行" fetchpriority="high"/>` : ''}</div>` : `<img class="story-background" src="${escapeHTML(background)}" alt="${escapeHTML(film?.posterAlt || theme.title)}场景" fetchpriority="high"/>`}
       <div class="story-shade ${withVideo ? 'story-film-shade' : ''}"></div>`}
       <header class="drama-header"><div class="story-heading"><button class="drama-back" data-drama-back aria-label="${theme.worldFirst && currentBranch ? '返回分支选项' : '返回主题'}">←</button><div><span>${escapeHTML(theme.title)}</span>${currentBranch ? branchCaption(currentBranch) : `<small>${escapeHTML(theme.chapter)}</small>`}</div></div><div>${account}</div></header>
       ${theme.local && ['opening', 'monty-pick', 'monty-result'].includes(state.phase) ? `<section class="monty-story-copy" aria-live="polite">
@@ -220,7 +220,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         <footer class="story-player" ${ending ? 'inert aria-hidden="true"' : ''}><div class="story-player-status" data-story-status role="status"></div><div class="story-player-controls">
           <button data-story-play aria-label="暂停剧情">Ⅱ</button><span data-story-clock>00:00 / --:--</span>
           <input data-story-seek type="range" min="0" max="100" step=".1" value="0" aria-label="剧情播放进度"/>
-          <button data-story-sound aria-label="静音剧情" title="静音剧情" aria-pressed="false">${storyIcon('sound')}</button><button data-story-skip title="跳过动画">跳过动画 →</button>
+          <button data-story-sound aria-label="静音剧情" title="静音剧情" aria-pressed="false">${storyIcon('sound')}</button><button data-story-skip title="${film.sourceKind === 'audio-sendoff' ? '立即出发' : '跳过动画'}">${film.sourceKind === 'audio-sendoff' ? '立即出发' : '跳过动画'} →</button>
         </div></footer>` : ''}
       ${choosing ? `<section class="story-decision${theme.worldFirst ? ' branch-choice-panel' : ''}" aria-labelledby="story-choice-heading"><h1 id="story-choice-heading" tabindex="-1" data-story-focus>${escapeHTML(theme.choiceHeading)}</h1>${theme.local || theme.choicePrompt ? `<p>${theme.local ? `你初选 ${state.round.picked + 1} 号门，主持人打开了 ${state.round.opened + 1} 号空门。` : escapeHTML(theme.choicePrompt)}</p>` : ''}
           ${branchChoiceCards(theme, choices)}
@@ -267,11 +267,14 @@ export function createInteractiveDrama({ onChange, onExplore }) {
       const video = film.responseSource ? dramaPlayback() : document.createElement('video');
       video.volume = 1;
       video.className = 'story-video'; video.playsInline = true;
+      // Audio-only departures keep an independent image visible throughout
+      // playback; video.poster can disappear as soon as audio starts.
+      video.classList.toggle('story-audio-sendoff', film.sourceKind === 'audio-sendoff');
       video.preload = 'auto';
       if (film.responseSource) video.removeAttribute('poster');
       else video.poster = film.poster || poster;
       video.src = film.source;
-      video.setAttribute('aria-label', `${theme.title} · ${film.title}剧情视频`);
+      video.setAttribute('aria-label', `${theme.title} · ${film.title}${film.sourceKind === 'audio-sendoff' ? '送行语音' : '剧情视频'}`);
       const record = media = { video, source: film.source, off: [], stage, resumeAfterPause: false, userPaused: false };
       const listen = (event, handler) => {
         video.addEventListener(event, handler);
@@ -317,7 +320,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
       listen('canplay', () => { if (valid() && record.waitingToPlay && !record.userPaused) { record.waitingToPlay = false; void play(); } });
       listen('error', () => {
         const status = record.stage.querySelector('[data-story-status]');
-        if (valid() && status) status.textContent = '剧情视频未能加载，请重试播放。';
+        if (valid() && status) status.textContent = film.sourceKind === 'audio-sendoff' ? '送行语音未能加载，请重试播放或立即出发。' : '剧情视频未能加载，请重试播放。';
       });
       stage.querySelector('[data-story-film]').append(video);
       playbackUI();

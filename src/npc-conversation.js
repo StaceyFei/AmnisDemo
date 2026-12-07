@@ -70,6 +70,8 @@ export function createNpcConversation(root, stream, world, onFailure) {
   }) : null;
   const routeFlow = world.departureBranches ? createDramaDialogueFlow({
     branches: world.departureBranches,
+    revealRoutesOnIntroductionStart: dramaTheme(world.themeId).revealRoutesOnIntroductionStart,
+    autoIntroduceAfterOpening: dramaTheme(world.themeId).autoIntroduceAfterOpening,
     playNarration: kind => fixedVoice.play(kind),
     cancelNarration: () => fixedVoice.cancel(),
     sendToolResult: (id, result) => engine.sendUserBinaryMessage(session.botId, rtcMessage('func', {
@@ -225,9 +227,9 @@ export function createNpcConversation(root, stream, world, onFailure) {
             // The caption accumulator rejects the interrupted round itself;
             // a new round must remain visible even before Stage 3 arrives.
             const speaker = player ? 'player' : 'npc';
+            if (!player && (fixedSpeaking || routeFlow?.narrating)) continue;
             routeFlow?.subtitle(speaker, data);
             if (routeFlow?.selecting) continue;
-            if (!player && fixedSpeaking) continue;
             if (!alive()) return;
             const update = captions[speaker].push(data);
             if (!update) continue;

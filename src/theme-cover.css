@@ -142,7 +142,7 @@
   position: relative;
   inset: auto;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--theme-count, 5), minmax(0, 1fr));
   justify-self: start;
   width: min(780px, calc(72% - var(--cover-gutter)));
   gap: 10px;
@@ -304,7 +304,7 @@
   .theme-gallery .theme-enter-button { min-width: 164px; min-height: 40px; padding: 7px 20px; }
   .theme-gallery .theme-enter-button > span { font-size: 14px; }
   .theme-gallery .theme-experience { font-size: 9px; }
-  .theme-gallery .theme-selector { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; gap: 8px; padding: 8px 0 0; }
+  .theme-gallery .theme-selector { grid-template-columns: repeat(var(--theme-count, 5), minmax(0, 1fr)); grid-auto-flow: row; gap: 8px; padding: 8px 0 0; }
   .theme-gallery .theme-selector > button { gap: 4px; padding: 4px; }
   .theme-gallery .theme-selector-art { display: block; aspect-ratio: 16 / 9; max-height: 36px; }
   .theme-gallery .theme-selector-copy strong { font-size: 11px; }

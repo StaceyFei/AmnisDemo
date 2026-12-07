@@ -1,0 +1,81 @@
+{
+  "speaker": "ICL_uranus_zh_male_youmodaye_tob",
+  "resource": "seed-tts-2.0",
+  "sourceRevision": 4043,
+  "durations": {
+    "bamboo": 14.424,
+    "desert": 11.88,
+    "city": 13.248
+  },
+  "responseDurations": {
+    "bamboo": 2.424,
+    "desert": 2.832,
+    "city": 2.832
+  },
+  "narration": {
+    "opening": {
+      "textSha256": "721a922998f723ea3d3cbd9b52ae3a7a31368c078e63709f4334bcc38e4ac960",
+      "audioSha256": "27103898e8dc253c90fab01f87ab643286d578ad2a2891a307b1c1086f6f9567",
+      "duration": 9.216
+    },
+    "introduction": {
+      "textSha256": "31af81c75340df565e7fece4875ed36bbcd0db0a231b5f600a5dfcf96091bb77",
+      "audioSha256": "7b3de4b15ca3cf2e67a92c0195a10155478d521dd7fe4772b3e07822ca16c940",
+      "duration": 22.728
+    },
+    "bamboo-response": {
+      "textSha256": "fcfd849240221f6f0fa82d793a17dcc8843d75cb79c787615e4bf5c371252154",
+      "audioSha256": "d465fd4736bf6255deb7ab8572772e14faad6f0b5fdb756f340e9d13adc5c09e",
+      "duration": 2.424
+    },
+    "bamboo-blessing": {
+      "textSha256": "847423876c3c8eeb6efe5c38ed5d7bbe81eae7afd1dcc8be2398a48aa7227fc5",
+      "audioSha256": "2e0c1eefa4094e543e576c61d80a0fb9d4ab9bd9e8fa23c40a09574f0e9e0f86",
+      "duration": 14.424
+    },
+    "desert-response": {
+      "textSha256": "52f0e1e9b5ceabc29f9fa992f7ec20de6fe8f3725a95a56151d3ce1b74b3047b",
+      "audioSha256": "ffebf26a60de008043e95efd33ba3b22c918a38e38495f370eb8fdd75822670c",
+      "duration": 2.832
+    },
+    "desert-blessing": {
+      "textSha256": "0fc02e258b5705809ef0b4d0fd1cd99ecab2720359a9175e8d25c72c8d2adcca",
+      "audioSha256": "496899ff6a0f7eda6bafe61f4a684a243f2f6b3a182ddfbc9bb994150ef27150",
+      "duration": 11.88
+    },
+    "city-response": {
+      "textSha256": "77d49a3de385f3748897f5a5cebe2491578b6064b85bfa083db8a48fda9d9737",
+      "audioSha256": "c8ad07c14afb5b77d462b98e18671962696868108bd2e851379b3685a430b006",
+      "duration": 2.832
+    },
+    "city-blessing": {
+      "textSha256": "cd087e99fe1ed40995f7f141089535eb48aed2c56124ef24ff1abcd3fd535878",
+      "audioSha256": "e1dd07f01d8451bcff965440c4153d0e485d067ed95c5143b18294666a3424ad",
+      "duration": 13.248
+    }
+  },
+  "blessingRevision": "319f49e84fbb6d1e",
+  "blessingAssets": {
+    "bamboo": {
+      "textSha256": "847423876c3c8eeb6efe5c38ed5d7bbe81eae7afd1dcc8be2398a48aa7227fc5",
+      "audioSha256": "2e0c1eefa4094e543e576c61d80a0fb9d4ab9bd9e8fa23c40a09574f0e9e0f86",
+      "duration": 14.424,
+      "sourceVideoSha256": "7638dc204b5a8fc67aab8c8021e8340bfb622cda1545cbf791fc588ece3ba9d0",
+      "videoSha256": "0b558d2eb531ea0eb1299f3ccdda6b621c07cdb74212ff6be598bb54272bbcfc"
+    },
+    "desert": {
+      "textSha256": "0fc02e258b5705809ef0b4d0fd1cd99ecab2720359a9175e8d25c72c8d2adcca",
+      "audioSha256": "496899ff6a0f7eda6bafe61f4a684a243f2f6b3a182ddfbc9bb994150ef27150",
+      "duration": 11.88,
+      "sourceVideoSha256": "2190b4643b50cf2c2ba7ce16c549e04e61fd089bbd631ab955b2361fcf657dc8",
+      "videoSha256": "881e643e7f28d8fdca11d9c3c8527b58228c15342c21ce689bdcdc5ba02349a7"
+    },
+    "city": {
+      "textSha256": "cd087e99fe1ed40995f7f141089535eb48aed2c56124ef24ff1abcd3fd535878",
+      "audioSha256": "e1dd07f01d8451bcff965440c4153d0e485d067ed95c5143b18294666a3424ad",
+      "duration": 13.248,
+      "sourceVideoSha256": "b435da96018b42116746cde3271692e60a4d1cbd6de8276556fe8cc9cdd4fcea",
+      "videoSha256": "35a140a0d3c10bcba9a4f3d3b156397a4a81f55d121846694a8fd09aeaba8237"
+    }
+  }
+}

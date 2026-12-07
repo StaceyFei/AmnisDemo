@@ -41,6 +41,7 @@
 .theme-intro > :nth-child(5) { animation-delay: .24s; }
 .story-stage { background: #091210; }
 .story-video { width: 100%; height: 100%; object-fit: cover; }
+.story-video.story-audio-sendoff { display: none; }
 .story-background { object-fit: cover; }
 .story-world-first-shade { background: linear-gradient(0deg, #07110f88, transparent 55%, #07110f70); }
 .story-world-first-copy { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: min(660px, calc(100% - 48px)); text-align: center; }

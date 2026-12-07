@@ -8,7 +8,10 @@ export function avatarPersona({ npc, role, context, avatar }) {
   const currentScene = avatar?.sceneReferenceDigest
     ? '。始终使用当前地图背景与参考图中的同一名角色，保持半身构图，不补画全身，不改变写实或绘画风格'
     : '';
-  return `你是${npc}，${role}。${context}。收到“角色动作：”开头的指令时，以当前角色自然执行对应动作或表情${composition}${currentScene}。`;
+  return `你是${npc}，${role}。${context}。收到“角色动作：”开头的指令时，以当前角色自然执行对应动作或表情${composition}${currentScene}。
+【画面文字限制】
+输出干净的人物与场景视频，不生成或叠加任何字幕、对白文字、姓名标签、标题、说明、标志或水印，包括中文、英文、数字和伪文字。
+收到的台词和文字仅用于理解语气、口型、表情与动作，绝不能把内容写进画面。画面底部、人物衣服与背景均不得新增文字；字幕由应用在视频画面外单独显示。`;
 }
 
 export function conversationPrompt({ npc, role, context }) {

@@ -1,0 +1,87 @@
+{
+  "speaker": "zh_female_wenroumama_uranus_bigtts",
+  "resource": "seed-tts-2.0",
+  "sourceRevision": 4375,
+  "responseDurations": {
+    "summons": 2.04,
+    "archive": 1.848,
+    "plum": 1.872
+  },
+  "durations": {
+    "summons": 5.832,
+    "archive": 6.816,
+    "plum": 7.464
+  },
+  "narration": {
+    "opening": {
+      "textSha256": "95a7d467936f5c855245b86916a2ae52f224a0e401781ffd7812e114fe103ae6",
+      "audioSha256": "9ec7a6204d6a69c229f7e039fa838b9a451c4f5d1f04729d1059dbcda5e79b70",
+      "duration": 10.44
+    },
+    "introduction": {
+      "textSha256": "04b0fe4d60cc78cab469fab25c5dc2e010dfe1f26cafb302be27ec40e38da5ee",
+      "audioSha256": "d9912e0511a97583083a9872f316c082e94d9d1b57c31b8706d7383bfd516b68",
+      "duration": 16.824
+    },
+    "summons-response": {
+      "textSha256": "708ac4d8b0d48bfa88bccfea4dbf9203a61ced63cc342a1f3a9257c1396742a3",
+      "audioSha256": "6f0e411bba4ebd78a7738f15131df4e0b4eb47871e2bbc4fe90c5d5de170c3c2",
+      "duration": 2.04
+    },
+    "summons-blessing": {
+      "textSha256": "df11cd1b7d1ee034384eeaa58406cd144cad8ca9bc869129f3cf1e4bf2af86c6",
+      "audioSha256": "c3a1c6e837c7a56be05b2e24c14b33db76fa01264fbd8486ab56837de554aa3f",
+      "duration": 5.832
+    },
+    "archive-response": {
+      "textSha256": "4a9d405d6f21d314fd29bda11253cc30e9a973ea4e49d239957b4097ab189619",
+      "audioSha256": "4bc4ffd4e3380345a79f3605cb1bdb88a583a4d05a6caaf6aa1b138fe8cc4198",
+      "duration": 1.848
+    },
+    "archive-blessing": {
+      "textSha256": "ee0bbf51068c1d846d9d7f18177ec06db532dfb8aca789f3bee3230346f5bebf",
+      "audioSha256": "e27ca9d1b539468272b743d8da419b43d384a15d5b651869f13bb1823bac874b",
+      "duration": 6.816
+    },
+    "plum-response": {
+      "textSha256": "27d37d6b26d1aa7b4a310d4703b606f4c6b49c02eed544625d97f402a1a4b9d8",
+      "audioSha256": "384f69725f6f66058bfcf3e893c75f7148da697d748723296d41887fe3ebf1a2",
+      "duration": 1.872
+    },
+    "plum-blessing": {
+      "textSha256": "a47d60f81d7b2fe4ff93807d166dd95c9a37ee9170d133ac0ffe96c5c3fcb88c",
+      "audioSha256": "8bb7310ea52e112db4311cc441789f9356c5ea48c1857c27c7bbe2d21331eb50",
+      "duration": 7.464
+    }
+  },
+  "revision": "8731247ee902c8e9",
+  "blessingAssets": {
+    "summons": {
+      "textSha256": "df11cd1b7d1ee034384eeaa58406cd144cad8ca9bc869129f3cf1e4bf2af86c6",
+      "audioSha256": "c3a1c6e837c7a56be05b2e24c14b33db76fa01264fbd8486ab56837de554aa3f",
+      "duration": 5.832,
+      "sourceVideoSha256": "0e3233491e31e0788b4b4d0e765f1879e3a54b2865d6a351755c6e7a9afd2930",
+      "videoSha256": "aa7c4cd0a79334931058de44bcd27e3e54c02f8d99106b14310b7cb564e76571",
+      "originalVolumeDuringBlessing": 0.12,
+      "originalVolumeRestoreSeconds": 0.3
+    },
+    "archive": {
+      "textSha256": "ee0bbf51068c1d846d9d7f18177ec06db532dfb8aca789f3bee3230346f5bebf",
+      "audioSha256": "e27ca9d1b539468272b743d8da419b43d384a15d5b651869f13bb1823bac874b",
+      "duration": 6.816,
+      "sourceVideoSha256": "566a2727b8926be909678dad72fd4b52e93e69f4e81517dfc4dc123908ab1f48",
+      "videoSha256": "276519f8a17b1121ffaf3a8af7d239f647e52110b1128a5c534fda9503cb7ea0",
+      "originalVolumeDuringBlessing": 0.12,
+      "originalVolumeRestoreSeconds": 0.3
+    },
+    "plum": {
+      "textSha256": "a47d60f81d7b2fe4ff93807d166dd95c9a37ee9170d133ac0ffe96c5c3fcb88c",
+      "audioSha256": "8bb7310ea52e112db4311cc441789f9356c5ea48c1857c27c7bbe2d21331eb50",
+      "duration": 7.464,
+      "sourceVideoSha256": "9ed5058620d55d87234b85077f39f2020613c675099593fbbb973765c880f255",
+      "videoSha256": "1deee04f2486a9f51608ba05cf53583687437bca49bfd7f158e76e3c57992594",
+      "originalVolumeDuringBlessing": 0.12,
+      "originalVolumeRestoreSeconds": 0.3
+    }
+  }
+}

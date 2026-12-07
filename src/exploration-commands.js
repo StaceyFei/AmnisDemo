@@ -4,6 +4,8 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, char =>
 // Scene examples for the recommendation UI until model recommendations arrive.
 export function mockRecommendedCommands(world, scene) {
   if (world.worldFirst && !world.branchId) {
+    if (world.themeId === 'wuxia') return ['沿石板路走向茶棚', '靠近老船夫听听江湖奇闻', '走上栈桥观察江面'];
+    if (world.themeId === 'extreme') return ['走向检修台旁的老周', '观察机库里的运输装备', '沿通道望向远处的城市'];
     return world.themeId === 'shanhai'
       ? ['沿问道台向前探索', '靠近仙师听取指引', '转动视角观察云海']
       : ['沿哨站小径向前走', '靠近艾德林交谈', '抬头观察远处烽火'];
@@ -11,10 +13,17 @@ export function mockRecommendedCommands(world, scene) {
   const examples = {
     shanhai: ['沿山间小径向前探索', '抬头观察云海群山', '放慢脚步环顾四周'],
     fantasy: ['沿前方道路继续探索', '靠近观察远处建筑', '转动视角寻找新线索'],
-    wuxia: ['沿旧道探寻镖队踪迹', '放轻脚步靠近前方', '环顾四周寻找线索'],
-    qing: ['沿宫道继续向前', '靠近观察门前动静', '环顾四周寻找来声'],
-    apocalypse: ['放轻脚步避开尸群', '靠近观察前方入口', '环顾四周确认退路'],
-    extreme: ['沿赛道向前加速', '压低重心通过弯道', '转动视角观察前路'],
+    wuxia: [
+      ['沿石阶寻访试剑坪', '留意剑声与石上热茶', '观察瀑布旁的隐秘山径'],
+      ['策马循车辙追寻驼铃', '靠近客栈打听古关旧事', '放慢马步观察前方商队'],
+      ['乘舟驶向前方石桥', '留意带红穗的河灯', '转入水巷探寻传信之人'],
+    ][scene],
+    qing: ['沿前方通路慢慢走', '停下欣赏宫中风景', '环顾四周寻找前路'],
+    extreme: [
+      ['驾驶重卡沿雪原货运线前进', '循路标缓慢转弯', '观察远处能源塔的方向'],
+      ['踩稳滑板沿维护通道前进', '减速通过结冰路面', '留意前方通往能源塔的道路'],
+      ['驾驶飞行器沿谷口前进', '保持高度平稳转向', '观察峡谷尽头的城市'],
+    ][scene],
   };
   return examples[world.themeId] || [
     `向${world.spots?.[scene] || world.location || '前方'}继续探索`,

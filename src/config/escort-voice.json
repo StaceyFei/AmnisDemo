@@ -1,0 +1,82 @@
+{
+  "speaker": "ICL_uranus_zh_male_cuishoutixing_dongbei_tob",
+  "resource": "seed-tts-2.0",
+  "sourceRevision": 4436,
+  "durations": {
+    "truck": 5.448,
+    "board": 6.264,
+    "flight": 6.264
+  },
+  "responseDurations": {
+    "truck": 2.256,
+    "board": 2.04,
+    "flight": 2.256
+  },
+  "narration": {
+    "opening": {
+      "textSha256": "0c6f3cb175ced916e125af373f2c82f35d1d753091caf8afc906d2caf04f4efb",
+      "audioSha256": "0eea2b606391584672ae36b2c3e408f91a3de7a83cd371e9eaa7c7e8aab56cf7",
+      "duration": 10.44
+    },
+    "introduction": {
+      "textSha256": "44670ae428352fac7d388e8577558429d172f6abfc54ac53b1adca0c2cb5bfe8",
+      "audioSha256": "d406bbd5e968e8cc7d797917c730833be66dcfd5b9731c40e85a41b029854d1e",
+      "duration": 8.832
+    },
+    "truck-response": {
+      "textSha256": "1c620a85aef0f35babb66e6c24971aeb28f1066fe280009453d89ffd0c77150e",
+      "audioSha256": "21e214ae29b0cf860a59632e64b8a9a82ab9c681b12f6961b28e6ae0f016a714",
+      "duration": 2.256
+    },
+    "truck-blessing": {
+      "textSha256": "0b1da5e66b884171a79efea91eeaa5768a11063a733b4a81093c284bec5af645",
+      "audioSha256": "b2a803690c0d9b628d68215da1c6d7d1a9adcc17f98ca2ce5dbc6ff0d2aeffeb",
+      "duration": 5.448
+    },
+    "board-response": {
+      "textSha256": "8180502e4f2ce81c87496a03a3cde9cc10f4f653e690d7545f83dd7ecbe69971",
+      "audioSha256": "b79d6dafb16c9facf458dc95f311784acfa90c675437797d515cdf66bb525ce3",
+      "duration": 2.04
+    },
+    "board-blessing": {
+      "textSha256": "d4046c7b492a7f1e59325a1dffc1661433005f5e0e15ce18c8ffd2f229d6ce57",
+      "audioSha256": "b2cf5e4385892691afc457676a771b41d731a17accd78aafa3510801748c87d3",
+      "duration": 6.264
+    },
+    "flight-response": {
+      "textSha256": "d55166c38055e914cc8621553dc0d06d9afed160a172eb43f8efa74e0a80e48a",
+      "audioSha256": "56e70fc0a1602f49e3fe566169ce75e9e6d680c25aadc158c4d296adffc9fc8a",
+      "duration": 2.256
+    },
+    "flight-blessing": {
+      "textSha256": "496d97b922c7f02352864c61916e2bbd6dc73c1621584c54f9b5ef1451259a8e",
+      "audioSha256": "53a31ba275dccb359792a8fe7a9033d2b4b0325bb5b9f5b8ad7938105392e288",
+      "duration": 6.264
+    }
+  },
+  "revision": "10aad2426476f4d7",
+  "blessingAssets": {
+    "truck": {
+      "textSha256": "0b1da5e66b884171a79efea91eeaa5768a11063a733b4a81093c284bec5af645",
+      "audioSha256": "b2a803690c0d9b628d68215da1c6d7d1a9adcc17f98ca2ce5dbc6ff0d2aeffeb",
+      "duration": 5.448,
+      "sourceVideoSha256": "0625c839d8fb7308b489d493f37fe286b266fa639d32e6bc427220e286c04e77",
+      "videoSha256": "6826c76485a40f2285bdbec21efb60cfe214192f60b6ba52b5f90c8b51a7a160"
+    },
+    "board": {
+      "textSha256": "d4046c7b492a7f1e59325a1dffc1661433005f5e0e15ce18c8ffd2f229d6ce57",
+      "audioSha256": "b2cf5e4385892691afc457676a771b41d731a17accd78aafa3510801748c87d3",
+      "duration": 6.264,
+      "sourceVideoSha256": "94b0004d4284e496b2f27102022522c1daa5e4ee057490ba6fb317c47581ff6b",
+      "videoSha256": "daf828f292b3a8737ebf58011d2dcc9346c45f83802e134f0684d89070cb635c"
+    },
+    "flight": {
+      "textSha256": "496d97b922c7f02352864c61916e2bbd6dc73c1621584c54f9b5ef1451259a8e",
+      "audioSha256": "53a31ba275dccb359792a8fe7a9033d2b4b0325bb5b9f5b8ad7938105392e288",
+      "duration": 6.264,
+      "sourceVideoSha256": "b7b079a184e86e887763221dd3b3f64555d7698c75a7441f505532d114a2cd53",
+      "videoSha256": "08e88e2d394e0a8fb5b658798989b4eaa5409f1e5418050ed60e03160ab33248"
+    }
+  },
+  "filmRevision": "792df1c1d919670d"
+}

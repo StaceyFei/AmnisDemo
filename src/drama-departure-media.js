@@ -1,10 +1,11 @@
 const loaded = new Map();
 // Prepare independently while selection feedback and its response play.
 export function prepareDramaDeparture(branch) {
-  if (!branch?.source || !branch?.blessingSource || !branch?.poster) return Promise.reject(new Error('路线素材尚未准备好'));
+  if (!branch?.source || !(branch?.responseSource || branch?.blessingSource) || !branch?.poster) return Promise.reject(new Error('路线素材尚未准备好'));
   const key = branch.source;
   if (loaded.has(key)) return loaded.get(key);
-  const assets = [[branch.source, 'video/'], [branch.poster, 'image/'],
+  const assets = [[branch.source, branch.sourceKind === 'audio-sendoff' ? 'audio/' : 'video/'], [branch.poster, 'image/'],
+    ...branch.departurePoster ? [[branch.departurePoster, 'image/']] : [],
     ...branch.responseSource ? [[branch.responseSource, 'audio/']] : []];
   const preparation = Promise.all(assets.map(async ([url, type]) => {
     const response = await fetch(url, { cache: 'force-cache', signal: AbortSignal.timeout(30000) });

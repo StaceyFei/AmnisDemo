@@ -37,7 +37,7 @@ export const fantasyV2 = {
   sceneWeathers: ['晨光钟声', '古林微光', '山谷长风', '烽火初燃'],
   worldFirst: true, autoExploreBranch: true, thumbnailPosition: '76% center',
   premise: authored.premise,
-  cover: image('cover'), choicePoster: image('outpost'),
+  cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '86% center',
   coverLabel: '史诗奇幻 · 互动冒险',
   coverCopy: '百年烽火重燃，古老盟约等待回应。\n与守望者交谈，选择你的路，亲自走入传说。',

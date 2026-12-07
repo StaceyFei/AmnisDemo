@@ -1,62 +1,21 @@
 // Authored source: https://bytedance.larkoffice.com/wiki/AwS8wyKQEi6veIklHcvcXOwJngf
 import { fantasyV2 } from './fantasy-v2.js';
 import { cultivationV2 } from './cultivation-v2.js';
+import { wuxiaV2 } from './wuxia-v2.js';
+import { palaceV2 } from './palace-v2.js';
+import { escortV2 } from './escort-v2.js';
 const image = name => new URL(`../assets/drama-authored/${name}.webp`, import.meta.url).href;
 const numerals = ['壹', '贰', '叁'];
 
 const authoredThemes = [
-  {
-    id: 'extreme', title: '极速狂飙', genre: '竞技', color: '#a7d6e8', thumbnailPosition: '20% center',
-    coverLabel: '极限竞技 · 互动冒险',
-    premise: '海风掠过弯道，雪峰铺开坡线，浮空古塔点亮赛道。\n三种装备，三片天地，同一次心跳加速。',
-    choiceCopy: '选择你的起点，把接下来的路交给自己。\n海岸追风：拧动油门，沿海岸弯道一路追风。\n雪域速降：踏上雪板，向群峰之间俯冲而下。\n浮空竞速：启动悬浮板，驶向云瀑之间的古塔。',
-    branches: [
-      { id: 'coast', title: '海岸追风', entryCopy: '引擎已热，海岸公路在前方展开。\n左侧是闪着金光的海面，前方是沿山转折的连续弯道。\n握稳车把，找准入弯的节奏，从这里开始加速。' },
-      { id: 'snow', title: '雪域速降', entryCopy: '雪板划过坡顶，整片山谷在脚下展开。\n彩色旗门沿雪坡延伸，松林与冰瀑从两侧掠过。\n压低重心，选择你的滑行路线，迎着雪风出发。' },
-      { id: 'hover', title: '浮空竞速', entryCopy: '悬浮引擎亮起，脚下的滑板轻轻离地。\n云瀑奔流，浮岛环绕，远方古塔正泛起蓝色光环。\n调整重心，沿宽阔赛道向前，让速度带你看见这个世界。' },
-    ],
-  },
+  escortV2,
   fantasyV2,
   cultivationV2,
-  {
-    id: 'wuxia', baseWorldId: 'shanhai', title: '快意江湖', genre: '武侠', color: '#c7d4a0',
-    cover: image('wuxia-cover'),
-    coverPosition: 'center', coverMobilePosition: '63% center', thumbnailPosition: '64% center',
-    coverLabel: '江湖武侠 · 互动冒险',
-    role: '江湖中的引路人',
-    premise: '一支镖队离奇失踪，一封密信将你卷入江湖疑局。\n竹海中有人候剑，大漠里镖踪未远，孤城灯下暗藏玄机。',
-    choiceCopy: '剑在身侧，这一程，你往何处去？\n竹海剑影：赴竹海之约，探神秘剑客的口风。\n大漠歌行：循失镖旧道，策马追踪出关之人。\n灯火孤城：趁夜入孤城，查灯火深处的隐情。',
-    branches: [
-      { id: 'bamboo', title: '竹海剑影', entryCopy: '竹叶微动，候你的人已立在林间。\n他认得失踪镖队的镖牌，却不肯轻易开口。\n走近些，听听这场邀约背后，究竟藏着什么。' },
-      { id: 'desert', title: '大漠歌行', entryCopy: '风沙未歇，旧辙犹存。\n客栈中的旅人说，失踪镖队曾从这里出关。\n策马前行，循着古道，找回被风沙掩埋的线索。' },
-      { id: 'city', title: '灯火孤城', entryCopy: '雨停了，城中的灯还亮着。\n密信中的一句告诫犹在耳边：“别信镖局的人。”\n沿长街查探，这座看似平静的城里，谁在等你，谁又在躲你？' },
-    ],
-  },
-  {
-    id: 'qing', title: '宫阙惊梦', genre: '宫廷', color: '#d8be8a', thumbnailPosition: '30% center',
-    coverLabel: '古风宫廷 · 互动冒险',
-    premise: '一觉醒来，你已身在深宫，腕上的手表成了唯一熟悉的东西。\n殿前传召、红墙密约、御苑遗物——所有人都记得你的昨夜，唯独你不记得。',
-    choiceCopy: '这重身份背后，究竟藏着谁的秘密？\n丹陛传召：赴殿前之召，听一听他们究竟要问什么。\n红墙密语：赴无人之约，寻找认得你秘密的人。\n御苑遗香：循香囊旧迹，拼起昨夜遗失的记忆。',
-    branches: [
-      { id: 'summons', title: '丹陛传召', entryCopy: '宫门层层敞开，众人的目光落在你身上。\n一封昨夜呈上的书信，让你成了今日被传召的人。\n沿丹陛前行，先弄清楚，他们口中的“你”究竟做过什么。' },
-      { id: 'whispers', title: '红墙密语', entryCopy: '红墙深处，有人认出了你腕上的手表。\n她只留下一句提醒，便退入宫道转角。\n循着来声查探，这宫里，或许不止你一个人知道另一个世界。' },
-      { id: 'garden', title: '御苑遗香', entryCopy: '春花如旧，石阶上却落着一只与你衣纹相同的香囊。\n宫女说，这是你昨夜遗失的东西。\n走近看看，御苑中的一草一木，或许都见过那个你不记得的自己。' },
-    ],
-  },
-  {
-    id: 'apocalypse', title: '末世余声', genre: '末世', color: '#d7bc8b', thumbnailPosition: '0% center',
-    coverLabel: '末世求生 · 互动冒险',
-    premise: '丧尸游荡在街头，城市早已失去回应。\n直到今天，对讲机里突然传来七号避难所的呼叫，紧接着，却有人低声警告：“别去那里。”',
-    choiceCopy: '废街、山岗、地下车站——哪里还有活人，哪里又藏着陷阱？\n死寂长街：避开游荡尸群，寻找商业街里的接应。\n七号避难所：循着广播上山，确认围栏后的安全承诺。\n末班回响：深入废弃车站，追查黑暗中的异常信号。',
-    branches: [
-      { id: 'street', title: '死寂长街', entryCopy: '丧尸在废车之间游荡，横倒的公交挡住了视线。\n你刚发出呼叫，街边商店的灯便闪了三下，一只丧尸随即转过头。\n放轻脚步，观察街巷。那道回应，究竟是在求救，还是在引你过去？' },
-      { id: 'shelter', title: '七号避难所', entryCopy: '铁门虚掩，门框留着抓痕，避难广播仍在循环。\n你喊了一声，楼内回应的却是拖拽声与低吼。\n先看清院内的动静，再决定是否深入。这里的危险，或许早已越过围栏。' },
-      { id: 'subway', title: '末班回响', entryCopy: '停运的车站突然响起乘车广播。\n列车灯亮起，一道僵硬的人影立在车窗之后，缓缓转向你的手电。\n停下来，辨清声音与退路。这座车站里，仍有什么在等待乘客。' },
-    ],
-  },
+  wuxiaV2,
+  palaceV2,
 ];
 
-const themeOrder = ['fantasy', 'shanhai', 'wuxia', 'qing', 'apocalypse', 'extreme'];
+const themeOrder = ['shanhai', 'qing', 'wuxia', 'fantasy', 'extreme'];
 export const dramaThemes = themeOrder.map((id, index) => {
   const authored = authoredThemes.find(theme => theme.id === id);
   const [choiceHeading, ...choices] = authored.choiceCopy.split('\n');
@@ -119,9 +78,10 @@ export function createThemeWorld(base, branchId, themeId = defaultDramaTheme.id)
     // Reuse existing characters and transports, with authored scene images.
     // Wuxia has its own provider identity; no live World ID was supplied.
     sceneReplaySources: undefined, sceneNpcs: undefined,
-    ...(theme.id === 'wuxia' ? {
-      sceneThemes: undefined, sceneWeathers: ['竹林微风', '大漠风沙', '雨后灯火'],
+    ...(['wuxia', 'qing', 'extreme'].includes(theme.id) ? {
+      sceneThemes: undefined,
       conversationFirstFrameSource: undefined,
+      conversationBackgroundSource: undefined,
     } : {}),
     ...(theme.worldFirst ? {
       worldFirst: true, introScene: theme.introWorld.startScene,

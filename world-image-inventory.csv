@@ -84,10 +84,20 @@
 指尖童话,fairytale,NPC,露米,src/assets/styled-npc-lumi-portrait.webp,角色 ID：lumi；守护手作童话的仙子；沿用现有头像与透明图 src/assets/styled-npc-lumi-map.webp；开场白、背景与委托已同步,保留现有动画角色形象,2026-11-17：身份与手作故事同步
 指尖童话,fairytale,玩家形象（女）,星光公主,server/character-fairytale-female.jpg,沿用已确认的角色替换参考图,保留现有蓝白童话礼服与星光细节,2026-11-17：玩家形象保留
 指尖童话,fairytale,玩家形象（男）,童话王子,server/character-fairytale-male.jpg,沿用已确认的角色替换参考图,保留现有蓝白童话礼服与星光细节,2026-11-17：玩家形象保留
-极速狂飙,extreme,互动剧情·开篇与选择,极速狂飙,src/assets/drama-authored/extreme-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
-极速狂飙,extreme,互动剧情·分支 1,海岸追风,src/assets/drama-authored/extreme-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-极速狂飙,extreme,互动剧情·分支 2,雪域速降,src/assets/drama-authored/extreme-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-极速狂飙,extreme,互动剧情·分支 3,浮空竞速,src/assets/drama-authored/extreme-branch-03.webp,选择与分支名称统一为浮空竞速,保留文档原图,2026-12-03：按用户要求统一名称
+极限护送,extreme,互动剧情·封面,极限护送,src/assets/drama-authored/escort-v2-cover.webp,文档版本2修订4436；冰封未来与能源护送,文档原图转WebP,2026-12-07：替换极速狂飙
+极限护送,extreme,互动剧情·分支 1,雪原重卡,src/assets/drama-authored/escort-v2-truck.webp,八轮重卡；snow_truck；extreme:0；World ID待提供,文档世界首帧与完整提示词,2026-12-07：已同步
+极限护送,extreme,互动剧情·分支 2,城市滑板,src/assets/drama-authored/escort-v2-board.webp,动力悬浮滑板；city_board；extreme:1；World ID待提供,文档世界首帧与完整提示词,2026-12-07：已同步
+极限护送,extreme,互动剧情·分支 3,峡谷飞行,src/assets/drama-authored/escort-v2-flight.webp,单人双旋翼飞行器；canyon_flight；extreme:2；World ID待提供,文档世界首帧与完整提示词,2026-12-07：已同步
+极限护送,extreme,互动剧情·开场世界,北山转运站,src/assets/drama-authored/escort-v2-outpost.webp,extreme:3；World ID待提供,工业转运站冷蓝风雪与暖黄检修灯,2026-12-07：已同步
+极限护送,extreme,互动剧情·选路与送行背景,老周送行,src/assets/drama-authored/escort-v2-transition-first.webp,三条转场共同首帧；视频与祝福同步开始,结束页与选路页共用同一背景,2026-12-07：视频已接入
+极限护送,extreme,互动剧情·玩家参考,信使,src/assets/drama-authored/escort-v2-player-scene.webp,场景肖像；对话与实时重绘参考共用,米白橙色防寒服与救援头盔,2026-12-07：已同步
+极限护送,extreme,互动剧情·玩家三视图,信使,src/assets/drama-authored/escort-v2-player-turnaround.webp,文档角色三视图；不误作单独背面图,服装与金属核心保护架一致,2026-12-07：已同步
+极限护送,extreme,互动剧情·道具参考,曙光核心,src/assets/drama-authored/escort-v2-core.webp,单枚蓝光能源核心；不用于玩家形象,文档独立道具设计图,2026-12-07：已同步
+极限护送,extreme,互动剧情·NPC参考,老周,src/assets/drama-authored/escort-v2-warden-scene.webp,全身图warden-full；角色beishan-laozhou；指定东北男声音色,灰短发胡茬深灰橙色工装与围巾,2026-12-07：已同步
+极限护送,extreme,互动剧情·对话背景,转运站空景,src/assets/drama-authored/escort-v2-dialogue-a.webp,不含人物；对话与玩家重绘背景,暖黄检修灯与通往雪地的出口,2026-12-07：已同步
+极限护送,extreme,互动剧情·分支视频1,雪原重卡,src/assets/drama-authored/escort-v2-truck-transition.mp4,文档修订4445；1918×1080；约15秒；原画面编码保留；混入老周送行语音,可定位可跳过；播完自动探索,2026-12-07：已同步
+极限护送,extreme,互动剧情·分支视频2,城市滑板,src/assets/drama-authored/escort-v2-board-transition.mp4,文档修订4445；1918×1080；约15秒；原配乐环境声在祝福后恢复,语音字幕跟随视频进度,2026-12-07：已同步
+极限护送,extreme,互动剧情·分支视频3,峡谷飞行,src/assets/drama-authored/escort-v2-flight-transition.mp4,用户提供新视频；1918×1080；约15秒；转换为兼容浏览器的8位H.264；保留原配乐环境声,转场与祝福同起；自动进入峡谷,2026-12-07：已替换
 黎明誓约,fantasy,互动剧情·独立封面,黎明誓约,src/assets/drama-authored/fantasy-v2-cover.webp,用户上传封面图；左侧留白；右侧旅者与王城；烽火与远空巨龙,保留用户原图构图与色彩；压缩WebP,2026-12-04：按用户指定图片替换；独立于探索首帧
 黎明誓约,fantasy,互动剧情·首站,烽火哨站,src/assets/drama-authored/fantasy-v2-outpost.webp,版本2修订1967；哨站首帧与选项背景；入口直接探索；未提供World ID,文档原图压缩WebP,2026-12-04：保留文档首帧
 黎明誓约,fantasy,互动剧情·分支 1,白石王城,src/assets/drama-authored/fantasy-v2-city.webp,版本2分支视频尾帧与世界首帧相同；文案与提示词同步,文档原图压缩WebP,2026-12-03：分支影片结束自动探索
@@ -105,19 +115,32 @@
 一念仙途,shanhai,互动剧情·分支 1,仙门问道,src/assets/drama-authored/cultivation-v2-sect.webp,世界首帧与提示词按文档；immortal_sect；shanhai:0,保留文档原图,2026-12-06：场景与顺序已同步
 一念仙途,shanhai,互动剧情·分支 2,秘境寻仙,src/assets/drama-authored/cultivation-v2-spirit.webp,世界首帧与提示词按文档；hidden_realm；shanhai:1,保留文档原图,2026-12-06：场景与顺序已同步
 一念仙途,shanhai,互动剧情·分支 3,御剑凌云,src/assets/drama-authored/cultivation-v2-sword.webp,世界首帧与提示词按文档；sword_flight；shanhai:2,保留文档原图,2026-12-06：场景与顺序已同步
-快意江湖,wuxia,互动剧情·开篇与选择,快意江湖,src/assets/drama-authored/wuxia-choice.webp,主题文档版本 1261；原图压缩 WebP；独立世界身份无实时绑定,保留文档原图,2026-12-02：新增主题与三条分支
-快意江湖,wuxia,互动剧情·分支 1,竹海剑影,src/assets/drama-authored/wuxia-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-快意江湖,wuxia,互动剧情·分支 2,大漠歌行,src/assets/drama-authored/wuxia-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-快意江湖,wuxia,互动剧情·分支 3,灯火孤城,src/assets/drama-authored/wuxia-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-宫阙惊梦,qing,互动剧情·开篇,宫阙惊梦,src/assets/drama-authored/qing-opening.webp,文档第一张主题图；腕上手表开篇,保留文档原图,2026-12-02：与选择图分别绑定
-宫阙惊梦,qing,互动剧情·选择,宫阙惊梦,src/assets/drama-authored/qing-choice.webp,文档第二张主题图；三分支选择节点,保留文档原图,2026-12-02：与开篇图分别绑定
-宫阙惊梦,qing,互动剧情·分支 1,丹陛传召,src/assets/drama-authored/qing-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-宫阙惊梦,qing,互动剧情·分支 2,红墙密语,src/assets/drama-authored/qing-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-宫阙惊梦,qing,互动剧情·分支 3,御苑遗香,src/assets/drama-authored/qing-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-末世余声,apocalypse,互动剧情·开篇与选择,末世余声,src/assets/drama-authored/apocalypse-choice.webp,主题文档版本 1261；原图压缩 WebP；视频与 World ID 未提供,保留文档原图,2026-12-02：主题与三条分支同步
-末世余声,apocalypse,互动剧情·分支 1,死寂长街,src/assets/drama-authored/apocalypse-branch-01.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-末世余声,apocalypse,互动剧情·分支 2,七号避难所,src/assets/drama-authored/apocalypse-branch-02.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
-末世余声,apocalypse,互动剧情·分支 3,末班回响,src/assets/drama-authored/apocalypse-branch-03.webp,文档分支原图与入口文案；开放世界与小地图共用,保留文档原图,2026-12-02：已替换
+快意江湖,wuxia,互动剧情·封面,快意江湖,src/assets/drama-authored/wuxia-cover.webp,版本2武侠修订4043；最新提亮版；一顶斗笠一柄长剑,保留文档原图,2026-12-07：本地更新
+快意江湖,wuxia,互动剧情·开场世界,听雨渡,src/assets/drama-authored/wuxia-v2-outpost.webp,文档世界首帧与完整提示词；wuxia:3；World ID待提供,独行剑客与老船夫；写实中国武侠,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·选路背景,听雨渡茶棚,src/assets/drama-authored/wuxia-v2-transition-first.webp,三段转场共同首帧；结束页与选路页统一,取自文档转场视频首帧,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支 1,竹海剑影,src/assets/drama-authored/wuxia-v2-bamboo.webp,世界首帧与完整提示词；bamboo；wuxia:0,保留文档原图,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支 2,大漠歌行,src/assets/drama-authored/wuxia-v2-desert.webp,世界首帧与完整提示词；desert；wuxia:1,骑马追寻驼铃；无仙侠法术,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支 3,孤城行舟,src/assets/drama-authored/wuxia-v2-city.webp,世界首帧与完整提示词；boat_city；wuxia:2,乘舟循河灯探访水巷,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·玩家参考,独行剑客,src/assets/drama-authored/wuxia-v2-player-half.webp,用户提供的半身形象；1672×941；对话预览与实时重绘参考共用；正面与背面全身图为player-portrait和player-full,斗笠靛蓝短衣深褐短褂；石径柳树背景,2026-12-07：已替换
+快意江湖,wuxia,互动剧情·NPC参考,老船夫,src/assets/drama-authored/wuxia-v2-warden-scene.webp,文档NPC场景肖像；全身图为warden-full；音色ICL_uranus_zh_male_youmodaye_tob,旧斗笠粗布衣；不佩剑,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·对话背景,听雨渡空景,src/assets/drama-authored/wuxia-v2-dialogue-player.webp,文档无人物场景；对话与实时重绘共用,保留文档原图,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支视频1,竹海剑影,src/assets/drama-authored/wuxia-v2-bamboo-transition.mp4,文档1080p原视频；保留视频流与环境音配乐；混入老船夫送别语,视频结束自动探索；可拖动跳过,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支视频2,大漠歌行,src/assets/drama-authored/wuxia-v2-desert-transition.mp4,文档1080p原视频；保留视频流与环境音配乐；混入老船夫送别语,视频结束自动探索；可拖动跳过,2026-12-07：已同步
+快意江湖,wuxia,互动剧情·分支视频3,孤城行舟,src/assets/drama-authored/wuxia-v2-city-transition.mp4,文档1080p原视频；保留视频流与环境音配乐；混入老船夫送别语,视频结束自动探索；可拖动跳过,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·封面,宫阙旧梦,src/assets/drama-authored/palace-v2-cover.webp,用户提供的新封面；1670×942；封面与主题缩略图共用,宫墙雪景与背负画筒的画师；原图转WebP,2026-12-07：已替换
+宫阙旧梦,qing,互动剧情·开场世界,候雪宫门,src/assets/drama-authored/palace-v2-outpost.webp,世界首帧与完整提示词；qing:3；World ID待提供,初冬宫道与等候的苏姑姑,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·选路背景,廊下送行,src/assets/drama-authored/palace-v2-transition-first.webp,三段转场共同首帧；结束页与选路页统一,取自文档转场视频首帧,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·对话背景,宫门长廊,src/assets/drama-authored/palace-v2-dialogue-b.webp,文档无人物场景；对话与实时重绘共用,朱红宫墙与暖灯木廊,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支 1,丹陛传召,src/assets/drama-authored/palace-v2-summons.webp,世界首帧与完整提示词；danbi_summons；qing:0,御道白玉宽阶金顶正殿,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支 2,星阁藏书,src/assets/drama-authored/palace-v2-archive.webp,世界首帧与完整提示词；star_archive；qing:1,书架星图楼梯与暖金灯火,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支 3,雪苑寻梅,src/assets/drama-authored/palace-v2-plum.webp,世界首帧与完整提示词；snow_plum；qing:2,梅林雪径与亮灯水榭,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·玩家参考,沈知微,src/assets/drama-authored/palace-v2-player-scene.webp,文档场景肖像；全身正面player-portrait与背面player-back,雾青衣米白裙灰斗篷；右后背唯一画筒,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·NPC参考,苏姑姑,src/assets/drama-authored/palace-v2-warden-scene.webp,文档场景肖像与warden-full全身图；角色su-gugu；指定女声音色,约五十岁的掌事女官；深黛蓝衣灰紫裙,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支视频1,丹陛传召,src/assets/drama-authored/palace-v2-summons-transition.mp4,1920×1080；祝福与视频同起；原声在祝福期间压低后恢复,可定位可跳过；播完自动探索,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支视频2,星阁藏书,src/assets/drama-authored/palace-v2-archive-transition.mp4,1920×1080；祝福与视频同起；原声在祝福期间压低后恢复,可定位可跳过；播完自动探索,2026-12-07：已同步
+宫阙旧梦,qing,互动剧情·分支视频3,雪苑寻梅,src/assets/drama-authored/palace-v2-plum-transition.mp4,1920×1080；祝福与视频同起；原声在祝福期间压低后恢复,可定位可跳过；播完自动探索,2026-12-07：已同步
+一念仙途,shanhai,互动剧情·选路背景,云海送行,src/assets/drama-authored/cultivation-v2-transition-first.webp,三段转场共同首帧；结束页与选路页统一,取自文档转场视频首帧,2026-12-07：已同步
+黎明誓约,fantasy,互动剧情·选路背景,前哨送行,src/assets/drama-authored/fantasy-v2-transition-first.webp,三段转场共同首帧；结束页与选路页统一,取自文档转场视频首帧,2026-12-07：已同步
 一念仙途,shanhai,互动剧情·开场世界,云岫问道台,src/assets/drama-authored/cultivation-v2-outpost.webp,文档开场首帧；shanhai:3；玩家可自由探索或与云岚仙师交谈,保留文档原图,2026-12-06：代替旧开篇视频
 一念仙途,shanhai,互动剧情·分支视频1,仙门问道,src/assets/drama-authored/cultivation-v2-sect-transition.mp4,文档原片1918×1080约15秒；视频流复制；保留环境音和配乐并混入指定女声音色祝福,保留文档视频原画质,2026-12-06：回应及选中停留后直接播放；结束自动探索
 一念仙途,shanhai,互动剧情·分支视频2,秘境寻仙,src/assets/drama-authored/cultivation-v2-spirit-transition.mp4,文档原片1920×1080约15秒；视频流复制；保留环境音和配乐并混入指定女声音色祝福,保留文档视频原画质,2026-12-06：第二个选择；可自由拖动或跳过

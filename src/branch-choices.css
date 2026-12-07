@@ -9,7 +9,6 @@
   --choice-heading-size: 18px;
   --choice-title-size: 17px;
   --choice-copy-size: 12px;
-  --choice-action-size: 11px;
   --choice-arrow-size: 20px;
   --choice-text-gap: 5px;
   --choice-card-gap: 14px;
@@ -112,13 +111,6 @@
   line-height: 1.65;
   min-height: 0;
 }
-.branch-choice-cards .story-choice-copy small {
-  display: block;
-  color: #e4c998;
-  margin-top: 2px;
-  font-size: 10px;
-  line-height: 1.7;
-}
 .branch-choice-cards .story-choice-arrow {
   position: absolute;
   right: 10px;
@@ -139,7 +131,6 @@
 .branch-choice-cards > button:disabled { opacity: .45; cursor: default; }
 .branch-choice-cards > button[aria-pressed="true"]:disabled { opacity: 1; }
 .branch-choice-cards > button[aria-pressed="true"] .story-choice-art { box-shadow: 0 0 0 1px var(--drama-gold); }
-.branch-choice-cards > button[aria-pressed="true"] .story-choice-copy small { color: #f5e5bd; }
 .branch-choice-cards .story-choice-arrow svg { display: block; width: 18px; height: 18px; margin-top: 3px; }
 .branch-choice-cards .story-choice-arrow svg path { stroke-dasharray: 24; stroke-dashoffset: 0; animation: branch-choice-check .3s ease-out both; }
 @keyframes branch-choice-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
@@ -179,7 +170,6 @@
   }
   .branch-choice-panel .branch-choice-cards > button { height: 214px; align-content: start; align-items: start; }
   .branch-choice-cards .story-choice-copy strong { padding-right: 0; letter-spacing: .01em; }
-  .branch-choice-cards .story-choice-copy small { line-height: 1.6; }
   .branch-choice-cards .story-choice-arrow { right: 7px; }
   .story-decision.branch-choice-panel { width: calc(100% - 40px); margin-bottom: 20px; max-height: calc(100dvh - 130px); }
   .branch-choice-surface > .branch-choice-panel { width: calc(100% - 32px); margin: 0; max-height: calc(100dvh - 144px); }
@@ -189,7 +179,6 @@
     --choice-heading-size: 16px;
     --choice-title-size: 16px;
     --choice-copy-size: 11px;
-    --choice-action-size: 10px;
     --choice-text-gap: 3px;
     --choice-card-gap: 10px;
     --choice-row-gap: 6px;
@@ -207,7 +196,6 @@
     --choice-heading-size: 16px;
     --choice-title-size: 15px;
     --choice-copy-size: 11px;
-    --choice-action-size: 10px;
     --choice-card-gap: 10px;
     --choice-row-gap: 12px;
     --choice-grid-margin: 16px;
@@ -224,7 +212,6 @@
     --choice-image-height: 54px;
     --choice-heading-size: 16px;
     --choice-title-size: 16px;
-    --choice-action-size: 10px;
     --choice-text-gap: 3px;
     --choice-card-gap: 10px;
     --choice-row-gap: 6px;

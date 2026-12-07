@@ -366,6 +366,7 @@ function updateExplorationUI() {
     const existingEntry = root.querySelector('.map-entry-layer.is-waiting');
     if (guideEnding) {
       root.innerHTML = `<section class="guide-exploration-ended" style="--drama-gold:${dramaTheme(selected.themeId).color}" aria-label="引导世界探索已结束" tabindex="-1">
+        ${branchChoiceBackdrop(dramaTheme(selected.themeId))}
         <div class="guide-exploration-actions">
           <p id="guide-journey-prompt" class="guide-journey-prompt">${escapeHTML(dramaTheme(selected.themeId).journeyPrompt)}</p>
           <button class="map-entry-primary" data-drama-choices aria-describedby="guide-journey-prompt">${escapeHTML(dramaTheme(selected.themeId).journeyAction)}<span class="story-choice-arrow" aria-hidden="true">↗</span></button>
@@ -657,6 +658,12 @@ function enterWorld(id, { explore = false, ended = false, keepPrepared = false }
   if (world.conversationFirstFrameSource) {
     const firstFrame = new Image();
     firstFrame.src = world.conversationFirstFrameSource;
+  }
+  if (world.worldFirst && !world.branchId) {
+    // Cache the departure still during exploration so finishing can show it immediately.
+    const departureFrame = new Image();
+    departureFrame.src = dramaTheme(world.themeId).choicePoster;
+    void departureFrame.decode().catch(() => {});
   }
   travelMedia.leave();
   persistSession();

@@ -40,7 +40,7 @@ export const cultivationV2 = {
     introduction: { source: new URL('../assets/drama-authored/cultivation-v2-introduction.mp3', import.meta.url).href, text: authored.warden.introduction },
   },
   premise: authored.premise, coverCopy: authored.coverCopy,
-  cover: image('cover'), choicePoster: image('outpost'),
+  cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '53% center', thumbnailPosition: '56% center',
   coverLabel: '东方修仙 · 互动冒险',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,

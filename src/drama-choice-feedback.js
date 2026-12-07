@@ -28,12 +28,6 @@ export function presentBranchChoice(root, branchId) {
       const chosen = button.dataset.dramaBranch === branchId;
       button.setAttribute('aria-pressed', String(chosen));
       if (!chosen) continue;
-      const action = button.querySelector('.story-choice-copy small');
-      if (action) {
-        action.dataset.choiceOriginal = action.textContent;
-        action.textContent = '已选择 · 即将启程';
-        action.setAttribute('role', 'status');
-      }
       const arrow = button.querySelector('.story-choice-arrow');
       if (arrow) { arrow.dataset.choiceOriginal = arrow.innerHTML; arrow.innerHTML = check; }
     }
@@ -59,8 +53,7 @@ export function resetBranchChoice(root) {
     button.removeAttribute('aria-pressed');
   });
   root.querySelectorAll('[data-choice-original]').forEach(element => {
-    if (element.classList.contains('story-choice-arrow')) element.innerHTML = element.dataset.choiceOriginal;
-    else { element.textContent = element.dataset.choiceOriginal; element.removeAttribute('role'); }
+    element.innerHTML = element.dataset.choiceOriginal;
     delete element.dataset.choiceOriginal;
   });
   root.querySelector('.route-choice-close')?.removeAttribute('disabled');
@@ -166,7 +159,9 @@ export async function completeBranchChoice(root, branchId, { stop = async () => 
       void prepared.then(error => {
         if (!error || !stage?.isConnected || !video?.error) return;
         const status = stage.querySelector('[data-story-status]');
-        if (status) status.textContent = '送行视频正在准备，可重试播放或跳过动画。';
+        if (status) status.textContent = branch?.sourceKind === 'audio-sendoff'
+          ? '送行语音正在准备，可重试播放或立即出发。'
+          : '送行视频正在准备，可重试播放或跳过动画。';
       });
       return true;
     } catch (error) {

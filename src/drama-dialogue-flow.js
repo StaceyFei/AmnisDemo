@@ -5,20 +5,29 @@ const key = value => value === undefined || value === null ? null : String(value
 
 export function createDramaDialogueFlow({
   branches, playNarration, cancelNarration, sendToolResult,
-  onOffer, onSelection, onError,
+  onOffer, onSelection, onError, revealRoutesOnIntroductionStart = false,
+  autoIntroduceAfterOpening = true,
 }) {
   let stopped = false, ready = false, offered = false, selected = null;
   let latestPlayer = '', playerRound = null;
-  let playerInterrupted = false, narration = null;
+  let playerInterrupted = false, narration = null, introduced = false;
   const handled = new Map();
   function stop() { stopped = true; cancelNarration(); }
   const status = () => ({ status: selected ? 'selected' : offered ? 'shown' : 'prepared',
     branch_id: selected ? branches.find(branch => branch.id === selected)?.toolId || routeIds[selected] : null,
-    instruction: '应用负责固定路线介绍语音、卡片展示和转场。不要重复生成路线介绍或告别，等待玩家提问或选择。' });
+    instruction: revealRoutesOnIntroductionStart && !offered && !playerInterrupted
+      ? '固定开场尚未到展示时刻。应用会在实际开始说“你有三个选择”时展示卡片；不要提前展示，也不要重复生成开场或路线介绍，等待玩家提问或选择。'
+      : '应用负责固定路线介绍语音、卡片展示和转场。不要重复生成路线介绍或告别，等待玩家提问或选择。' });
   function offer() { if (!stopped) { offered = true; onOffer(); } }
   function introduce() {
     if (stopped || selected || narration) return;
-    narration = 'introduction';
+    narration = 'introduction'; introduced = true;
+    if (revealRoutesOnIntroductionStart) {
+      // PCM submission precedes the audible avatar response. Reveal only
+      // when narrationStarted reports that the returned audio has begun.
+      void playNarration('introduction');
+      return;
+    }
     // The application renders the cards before it starts this fixed track.
     offer();
     void (async () => {
@@ -53,11 +62,16 @@ export function createDramaDialogueFlow({
       const round = key(data.roundId), text = String(data.text || '');
       if (round !== playerRound) { playerRound = round; latestPlayer = ''; }
       latestPlayer = text.startsWith(latestPlayer) ? text : latestPlayer.endsWith(text) ? latestPlayer : latestPlayer + text;
-      if (/看看(?:选项|路线|卡片)|有哪些(?:地方|目的地|路线|选项)|有什么(?:地方|路线|选项)|展示(?:选项|卡片)|看(?:一下)?选项/.test(latestPlayer)) offer();
+      if ((autoIntroduceAfterOpening || introduced) &&
+        /看看(?:选项|路线|卡片)|有哪些(?:地方|目的地|路线|选项)|有什么(?:地方|路线|选项)|展示(?:选项|卡片)|看(?:一下)?选项/.test(latestPlayer)) offer();
       // Let the FC evaluate the complete turn, including a late correction.
       // A final ASR fragment is not necessarily the end of the player's turn.
       return;
     }
+    // Model subtitles can arrive ahead of sound and include the whole turn.
+    // They must not advance the application's fixed opening sequence.
+    if (narration || !autoIntroduceAfterOpening && !introduced ||
+      revealRoutesOnIntroductionStart && !ready && !playerInterrupted) return;
     const text = String(data.text || '');
     if (branches.some(branch => text.includes(branch.title)) ||
       /三条路|三个选择|选择目的地|这三张卡片/.test(text)) offer();
@@ -81,7 +95,15 @@ export function createDramaDialogueFlow({
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('函数参数无效');
           if (call.function?.name === 'show_branch_options') {
             if (Object.keys(args).length) throw new Error('展示选项不接受参数');
-            if (!selected) offer();
+            const awaitingIntroduction = revealRoutesOnIntroductionStart && !offered
+              && (narration === 'introduction' || !playerInterrupted && (!ready || narration !== null));
+            if (!selected && !awaitingIntroduction) {
+              // Some authored stories leave a response after the greeting.
+              // The model requests the first introduction; the app owns its
+              // exact voice and reveals cards on the returned audible track.
+              if (!autoIntroduceAfterOpening && !introduced) introduce();
+              else offer();
+            }
             await sendToolResult(call.id, status()); return;
           }
           if (call.function?.name === 'select_branch') {
@@ -110,11 +132,14 @@ export function createDramaDialogueFlow({
   }
   return {
     start() { if (ready || stopped) return; ready = true; narration = 'opening'; void playNarration(narration); },
-    narrationStarted() {},
+    narrationStarted(kind) {
+      if (!stopped && !selected && narration === kind && kind === 'introduction'
+        && revealRoutesOnIntroductionStart) offer();
+    },
     narrationEnded(kind) {
       if (stopped || selected || narration !== kind) return;
       narration = null;
-      if (kind === 'opening' && !playerInterrupted) introduce();
+      if (kind === 'opening' && !playerInterrupted && autoIntroduceAfterOpening) introduce();
     },
     narrationError(error) { if (!stopped) { narration = null; onError(error); } },
     stop, selectRoute, subtitle, stage, tools,
