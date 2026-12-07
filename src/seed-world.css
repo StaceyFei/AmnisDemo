@@ -24,19 +24,35 @@
 .seed-world-prompt input::placeholder { color: #fff9; }
 .seed-world-prompt button { background: transparent; border: 0; }
 .game-stage.seed-controls-world .seed-world-controls { top: 103px; }
-.world-command-bubble { position: absolute; bottom: 184px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(360px, calc(100% - 36px)); padding: 10px 14px; border: 1px solid #fff1cd38; border-radius: 12px; background: #17352db3; color: #fff2d5; backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #fff7e42e, 0 3px 12px #172f2726; z-index: 8; }
+.world-command-panel { position: absolute; bottom: max(162px, calc(env(safe-area-inset-bottom) + 146px)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 12px; width: min(620px, calc(100% - 48px)); z-index: 8; }
+.world-command-recommendations { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.world-command-label { flex: 0 0 auto; margin-right: 2px; color: #f2e9d1b3; font: 400 10px/1.6 var(--serif); text-shadow: 0 1px 6px #142c2799; }
+.world-command-message { margin: 0; padding: 9px 14px; border: 1px solid #fff1cd28; border-radius: 22px; background: #26362d70; color: #fff2d5; font: 400 12px/1.6 var(--serif); letter-spacing: .02em; backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #fff7e412, 0 3px 12px #172f271a; }
+.world-command-recommendation { display: flex; align-items: center; justify-content: space-between; flex: 1 1 auto; gap: 9px; min-height: 38px; text-align: left; cursor: pointer; transition: background .18s, border-color .18s; }
+.world-command-recommendation > .icon { flex-shrink: 0; width: 12px; height: 12px; color: #ddc89ab3; }
+.world-command-recommendation:hover:not(:disabled), .world-command-recommendation[aria-pressed=true] { background: #7c75523d; border-color: #e5cc9570; }
+.world-command-recommendation:focus-visible { outline: 1px solid #e5cc95; outline-offset: 3px; }
+.world-command-recommendation:disabled { cursor: default; opacity: .65; }
+.world-command-transcript-slot { display: flex; justify-content: center; align-items: flex-start; height: 64px; }
+.world-command-bubble { width: max-content; max-width: min(420px, 100%); min-height: 42px; max-height: 64px; overflow-wrap: anywhere; overflow-y: auto; scrollbar-width: thin; }
 .world-command-bubble[hidden], .world-command-bubble [hidden] { display: none; }
-.world-command-bubble p { margin: 0; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.world-command-bubble p { margin: 0; font: inherit; letter-spacing: inherit; }
 .game-dock [data-action=world-voice][data-status=listening] { color: #fff1c7; background: #8e5146b3; border-color: #f3c7aa; }
 .game-dock [data-action=world-voice][data-status=listening]::after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffdfb9; left: calc(50% - 2px); top: 4px; }
 .game-dock [data-action=world-voice]:disabled { opacity: .65; }
 @media (max-width: 850px) {
-  .world-command-bubble { bottom: max(240px, calc(env(safe-area-inset-bottom) + 224px)); }
+  .world-command-panel { bottom: max(184px, calc(env(safe-area-inset-bottom) + 168px)); }
 }
 @media (max-width: 700px) {
   .seed-world-controls { top: 126px; right: 17px; max-width: 240px; }
   .game-stage.seed-controls-world .seed-world-controls { top: 82px; }
 }
 @media (max-width: 600px) {
-  .world-command-bubble { bottom: max(284px, calc(env(safe-area-inset-bottom) + 268px)); }
+  .world-command-panel { bottom: max(240px, calc(env(safe-area-inset-bottom) + 224px)); width: calc(100% - 32px); gap: 10px; }
+  .world-command-recommendations { gap: 7px; }
+  .world-command-label { flex-basis: 100%; margin: 0; }
+  .world-command-recommendation { flex: 1 1 calc(50% - 7px); min-width: 0; padding: 8px 12px; }
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .world-command-panel { bottom: max(136px, calc(env(safe-area-inset-bottom) + 120px)); }
 }

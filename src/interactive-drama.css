@@ -46,6 +46,7 @@
 .story-world-first-copy { position: absolute; top: 39%; left: 50%; transform: translateX(-50%); width: min(660px, calc(100% - 48px)); text-align: center; }
 .story-world-first-copy p { margin: 0; color: #f4efe1; font: 400 clamp(18px, 2vw, 26px)/1.9 var(--serif); white-space: pre-line; text-shadow: 0 2px 12px #000; }
 .story-world-first .story-loading-bar { top: 58%; }
+.story-loading-status { position: absolute; top: calc(58% + 18px); left: 50%; transform: translateX(-50%); width: min(360px, calc(100% - 48px)); margin: 0; color: var(--drama-gold); font: 400 13px/1.6 var(--serif); letter-spacing: .04em; text-align: center; text-shadow: 0 1px 8px #07110f99; pointer-events: none; }
 .drama-outpost-caption { display: block; margin-top: 6px; font: 400 12px/1.6 var(--serif); color: #fff5e4; }
 .npc-outpost-choices { padding: 10px 24px; color: #f4efe1; font: 400 14px/1.6 var(--serif); letter-spacing: .08em; }
 .npc-outpost-choices[hidden] { display: none; }

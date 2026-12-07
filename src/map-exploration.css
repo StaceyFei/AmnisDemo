@@ -22,7 +22,7 @@
 .exploration-rec-duration { color: #fff7e899; }
 .exploration-rec-divider { width: 1px; height: 16px; flex-shrink: 0; margin-right: -6px; background: #fff7e82b; }
 .exploration-recorder.is-ending [data-map-time] { color: #ffe0a3; }
-.game-stage[data-exploration-phase=preview] > :is(.npc-presence, .follow-player, .seed-world-controls, .world-command-bubble) { display: none; }
+.game-stage[data-exploration-phase=preview] > :is(.npc-presence, .follow-player, .seed-world-controls, .world-command-panel) { display: none; }
 .game-stage[data-exploration-phase=preview] .game-hud-top { top: 27px; }
 .game-stage[data-exploration-phase=preview] .story-hud { top: 196px; }
 .game-stage[data-exploration-phase=preview] .hud-actions { grid-column: 2; grid-row: 1; }
@@ -50,7 +50,7 @@
 .guide-exploration-actions .story-choice-arrow { flex-shrink: 0; font-size: 22px; line-height: 1; }
 .exploration-last-frame { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .game-stage[data-exploration-phase="expired"], .game-stage[data-exploration-phase="expired"] * { animation-play-state: paused !important; transition: none !important; }
-.game-stage[data-exploration-phase="expired"] :is(.exploration-controls, .exploration-recorder, .seed-world-controls, .npc-conversation-entry, .world-command-bubble, .game-bottom-meta) { display: none !important; }
+.game-stage[data-exploration-phase="expired"] :is(.exploration-controls, .exploration-recorder, .seed-world-controls, .npc-conversation-entry, .world-command-panel, .game-bottom-meta) { display: none !important; }
 .map-entry-content { display: flex; flex-direction: column; align-items: center; width: min(100%, 440px); text-align: center; animation: map-entry-appear .45s ease-out both; }
 .map-entry-eyebrow { margin: 28px 0 14px; font-size: 11px; line-height: 1.8; letter-spacing: 1.5px; color: #f3e5c4bb; }
 .map-entry-content h2 { margin: 0; font-family: var(--serif); font-size: clamp(23px, 3vw, 32px); font-weight: 500; line-height: 1.5; letter-spacing: 1px; }

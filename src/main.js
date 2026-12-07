@@ -37,6 +37,7 @@ import { archiveView, memoryMetadata, memorySource } from './travel-archive.js';
 import { apiURL } from './backend.js';
 import { createSeedWorld } from './seed-world.js';
 import { createWorldVoice } from './world-voice.js';
+import { explorationCommands } from './exploration-commands.js';
 import './seed-world.css';
 import { miniMap, worldMap } from './world-map.js';
 import './world-map.css';
@@ -72,7 +73,6 @@ const paths = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .3c0 1.8-2.5 2-2.5 3.7M12 16h.01"/>',
   chat: '<path d="M20 11a8 8 0 0 1-8 8H4l-2 3V11a8 8 0 0 1 16-5"/><path d="M7 10v3M10 8v7M13 10v3M18 9a3 3 0 0 1 0 4M21 7a6 6 0 0 1 0 8"/>',
   camera: '<path d="M14 4H9L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="4"/>',
-  capture: '<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3"/>',
   play: '<path d="m9 5 11 7-11 7V5Z"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
@@ -91,10 +91,10 @@ const paths = {
   edit: '<path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15v5ZM4 20h8"/>',
   upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',
   jump: '<path d="M12 18V4m-5 5 5-5 5 5M5 20h14"/>',
-  crouch: '<circle cx="13" cy="5" r="2"/><path d="m12 9-3 5 6 2-3 5h7M12 9l5 4h4M9 14H4"/>',
+  crouch: '<path d="M12 4v13m-5-5 5 5 5-5M5 20h14"/>',
   dodge: '<path d="m10 5 7 7-7 7M4 5l7 7-7 7M20 6v12"/>',
   sprint: '<path d="m13 3-3 8h7l-4 10M3 7h4M2 12h4M3 17h4"/>',
-  immerse: '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.2A11 11 0 0 1 12 4c6 0 10 8 10 8a17 17 0 0 1-3.2 4.2M6.2 6.2A17 17 0 0 0 2 12s4 8 10 8a10 10 0 0 0 5.8-1.8"/>',
+  immerse: '<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>',
 };
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
 const themeWorlds = () => {
@@ -295,8 +295,9 @@ function updateExplorationUI() {
   if (npcEntry) npcEntry.disabled = !canOpenNpcDialogue();
   const choiceEntry = stage.querySelector('[data-drama-choices]');
   if (choiceEntry) choiceEntry.disabled = state.phase !== 'active';
-  const captureEntry = stage.querySelector('[data-action="capture"]');
-  if (captureEntry) captureEntry.disabled = state.phase !== 'active' || travelMedia.pending;
+  stage.querySelectorAll('[data-recommended-command]').forEach(button => {
+    button.disabled = state.phase !== 'active' || button.dataset.sending === 'true';
+  });
   const endEntry = stage.querySelector('[data-action="end-exploration"]');
   if (endEntry) endEntry.disabled = state.phase !== 'active';
   const counter = stage.querySelector('[data-map-time]');
@@ -392,6 +393,24 @@ function updateWorldVoiceUI() {
   const text = bubble.querySelector('[data-command-text]');
   text.textContent = transcript;
   text.hidden = !transcript;
+}
+async function sendRecommendedCommand(button) {
+  const stage = button.closest('.game-stage'), text = button.dataset.recommendedCommand;
+  if (page !== 'explore' || !activeWorldId || !exploration.active || dialog || overlayPanel || !text ||
+    button.disabled || !stage?.isConnected) return;
+  worldVoice.cancel();
+  stage.querySelectorAll('[data-recommended-command]').forEach(item => {
+    item.setAttribute('aria-pressed', String(item === button));
+  });
+  const context = { worldId: selected.providerWorldId || activeWorldId, scene };
+  button.dataset.sending = 'true';
+  button.disabled = true;
+  const sent = await seedWorld.sendText(text, context);
+  if (!button.isConnected) return;
+  delete button.dataset.sending;
+  button.disabled = !exploration.active;
+  if (sent) toast('指令已发送');
+  else toast('世界模型尚未连接，暂时无法执行指令');
 }
 document.addEventListener('visibilitychange', () => seedWorld.setPaused(seedWorldPaused()));
 window.addEventListener('focus', () => seedWorld.setPaused(seedWorldPaused()));
@@ -738,7 +757,7 @@ function explorePage({ ended = false } = {}) {
     </header>
     ${!selected.interactiveDrama && !exploring ? `<section class="story-hud"><span>${icon('book')}主题梗概</span><h2>${selected.preset ? escapeHTML(selected.line) : '世界设定'}</h2><p>${selected.preset ? selected.description : escapeHTML(selected.setting)}</p></section>` : ''}
     ${selected.sceneThemes?.[scene] === 'underwater' ? divingPlayerBack(gender) : playerBackView()}
-    <div class="world-command-bubble" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p></div>
+    ${exploring ? explorationCommands(selected, scene, icon) : ''}
     ${!exploring ? `<section class="world-exploration-entry" aria-label="探索准备">
       <button class="world-exploration-start" data-action="start-exploration">${icon('compass')}<span>开始探索</span>${icon('arrow')}</button>
       <div class="world-home-tools" role="group" aria-label="当前世界"><button data-panel="studio" aria-label="我的形象">${icon('wand')}<span>我的形象</span></button></div>
@@ -746,7 +765,7 @@ function explorePage({ ended = false } = {}) {
     <div class="exploration-controls">${exploring ? `<div class="navigation-controls">
     <div class="movement-column"><span class="movement-caption" aria-hidden="true">移动</span><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住 WASD 移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="移动：${label}" aria-keyshortcuts="${key}" title="移动 · ${label} · ${key.toUpperCase()}"><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
     <div class="view-controls"><span class="movement-caption" aria-hidden="true">转动视角</span><div class="movement-keys look-keys" role="group" aria-label="按住方向键转动视角">${[['arrowup','↑','向上看','ArrowUp'],['arrowleft','←','向左看','ArrowLeft'],['arrowdown','↓','向下看','ArrowDown'],['arrowright','→','向右看','ArrowRight']].map(([key,glyph,label,shortcut])=>`<button data-look="${key}" aria-label="${label}" aria-keyshortcuts="${shortcut}" title="转动视角 · ${glyph}"><kbd aria-hidden="true">${glyph}</kbd></button>`).join('')}</div></div>
-    <div class="game-dock command-dock" role="group" aria-label="探索操作"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button data-action="capture" aria-label="截屏" aria-keyshortcuts="f" title="截屏 · F" ${!exploration.active || travelMedia.pending ? 'disabled' : ''}><span class="dock-icon">${icon('capture')}</span><span>截屏</span><kbd aria-hidden="true">F</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
+    <div class="game-dock command-dock" role="group" aria-label="探索操作"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
     ` : ''}
     </div>
     <div class="game-bottom-meta"><span>Amnis</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
@@ -803,7 +822,7 @@ function updateImmersionUI() {
   const stage = document.querySelector('.game-stage');
   if (!stage) return;
   stage.classList.toggle('is-immersive', immersive);
-  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .drama-quest-hud, .npc-name, .world-command-bubble, .exploration-controls, .game-bottom-meta, .seed-world-controls').forEach(element => {
+  stage.querySelectorAll('.game-hud-top, .exploration-recorder, .story-hud, .drama-quest-hud, .npc-name, .world-command-panel, .exploration-controls, .game-bottom-meta, .seed-world-controls').forEach(element => {
     element.inert = immersive;
   });
   stage.querySelector('[data-action="immersion"]')?.setAttribute('aria-pressed', String(immersive));
@@ -872,13 +891,6 @@ document.addEventListener('toggle', event => {
 document.addEventListener('focusin', event => {
   if (!event.target.closest('.personal-menu')) closePersonalMenu();
 });
-function captureMeta() { return memoryMetadata(selected, scene, dramaBranch(selected.branchId, selected.themeId)); }
-function captureCurrentScene() {
-  if (page !== 'explore' || !activeWorldId || !exploration.active || dialog || overlayPanel || travelMedia.pending) return;
-  closePersonalMenu();
-  movement.stop();
-  void travelMedia.capture(captureMeta(), document.querySelector('.game-stage')).finally(() => movement.resume());
-}
 function archiveRecords() {
   return travelMedia.records.map(item => {
     // Only the authored world's stable ID identifies earlier drama records.
@@ -903,7 +915,6 @@ function refreshArchive({ force = false, focusFilter } = {}) {
 function updateTravelUI() {
   seedWorld.setPaused(seedWorldPaused());
   document.querySelectorAll('[data-memory-count]').forEach(el => { el.textContent = travelMedia.records.length; });
-  document.querySelectorAll('[data-action="capture"]').forEach(el => { el.disabled = travelMedia.pending || !exploration.active; });
   // A successful photo can satisfy a scene quest; video recordings never do.
   if (activeWorldId) {
     captures = [...new Set(travelMedia.records.filter(item => item.kind === 'photo' && item.worldId === activeWorldId &&
@@ -935,7 +946,7 @@ function memoriesPage() {
     return `${newDay ? `<div class="archive-timeline-date"><span>${dateLabel(stop.date)}</span><small>${stop.date.getFullYear()}</small></div>` : ''}<a class="archive-timeline-stop" href="#${stop.id}" data-memory-stop="${stop.id}" ${index === 0 ? 'aria-current="location"' : ''}><span class="archive-timeline-dot"></span><span><small>${escapeHTML(item.sourceLabel)}</small><strong>${escapeHTML(item.spot)}</strong>${item.routeLabel ? `<em>${escapeHTML(item.routeLabel)}</em>` : ''}<em>${stop.items.length} 条记录</em></span></a>`;
   }).join('');
   const mediaItem = item => `<article class="archive-item">${item.kind === 'photo' ? `<button class="memory-photo-thumbnail" data-photo-id="${item.id}" aria-label="放大照片：${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}" aria-haspopup="dialog"><img src="${item.url}" alt="${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}的梦境照片" loading="lazy"/></button>` : `<video src="${item.url}" controls playsinline preload="metadata" aria-label="${escapeHTML(item.sourceLabel)} · ${escapeHTML(item.spot)}的录屏"></video>`}<footer><div><strong>${item.kind === 'photo' ? '照片' : '探索录屏'}</strong><small>${new Date(item.createdAt).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' })}${item.kind === 'video' ? ` · ${durationLabel(item.duration)}` : ''}</small></div><div class="archive-item-actions"><a href="${item.url}" download="${escapeHTML([item.sourceLabel, item.spot, item.branchTitle, item.createdAt].filter(Boolean).join('-'))}.${item.kind === 'photo' ? 'png' : item.blob.type.includes('mp4') ? 'mp4' : 'webm'}" aria-label="下载${escapeHTML(item.spot)}的${item.kind === 'photo' ? '照片' : '录屏'}" title="下载${item.kind === 'photo' ? '照片' : '录屏'}">${icon('arrow')}</a>${item.kind === 'photo' ? `<button class="memory-photo-delete" data-delete-photo="${item.id}" aria-label="删除照片：${escapeHTML(item.spot)}" title="删除照片">${icon('trash')}</button>` : ''}</div></footer></article>`;
-  return `<main class="travel-archive" data-memory-scope="all"><div class="archive-intro"><div><span class="archive-eyebrow">AMNIS · TRAVEL JOURNAL</span><h1>旅途日记</h1><p>重拾每个世界里，你亲历的片刻。</p></div><span class="archive-total">${all.length} 条记录${all.length ? `<small>${new Set(all.map(item => item.worldKey)).size} 个世界 · ${new Set(all.map(item => new Date(item.createdAt).toDateString())).size} 天探索</small>` : ''}</span></div>${all.length ? filters : ''}${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期与来源浏览旅途日记">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].sourceLabel)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div>${stop.items[0].routeLabel ? `<p class="archive-route">${escapeHTML(stop.items[0].routeLabel)}</p>` : ''}<div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">照片与探索录屏保存在当前浏览器，可下载留存。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>还没有旅途日记</h2><p>探索时点击下方的「截屏」，或按 F 留住画面。<br>不同世界的照片与探索录屏都会汇集在这里。</p></div>`}</main>`;
+  return `<main class="travel-archive" data-memory-scope="all"><div class="archive-intro"><div><span class="archive-eyebrow">AMNIS · TRAVEL JOURNAL</span><h1>旅途日记</h1><p>重拾每个世界里，你亲历的片刻。</p></div><span class="archive-total">${all.length} 条记录${all.length ? `<small>${new Set(all.map(item => item.worldKey)).size} 个世界 · ${new Set(all.map(item => new Date(item.createdAt).toDateString())).size} 天探索</small>` : ''}</span></div>${all.length ? filters : ''}${list.length ? `<div class="archive-layout"><aside class="archive-sidebar"><span class="archive-index-label">梦境足迹 <small>最近留下</small></span><nav class="archive-timeline" aria-label="按日期与来源浏览旅途日记">${timeline}</nav></aside><div class="archive-entries">${stops.map(stop => `<section class="archive-world" id="${stop.id}" tabindex="-1" aria-labelledby="${stop.id}-title"><div class="archive-entry-meta"><span>${icon('pin')}${escapeHTML(stop.items[0].sourceLabel)}</span><time datetime="${stop.date.toISOString()}">${stop.date.getFullYear()}年${dateLabel(stop.date)}</time></div><div class="archive-world-heading"><h2 id="${stop.id}-title">${escapeHTML(stop.items[0].spot)}</h2><span>${counts(stop.items)}</span></div>${stop.items[0].routeLabel ? `<p class="archive-route">${escapeHTML(stop.items[0].routeLabel)}</p>` : ''}<div class="archive-grid">${stop.items.map(mediaItem).join('')}</div></section>`).join('')}<p class="archive-storage-note">照片与探索录屏保存在当前浏览器，可下载留存。</p></div></div>` : `<div class="archive-empty">${icon('fragments', 'dream-fragment-icon')}<h2>还没有旅途日记</h2><p>不同世界的探索录屏都会汇集在这里，随时回顾与下载。</p></div>`}</main>`;
 }
 
 function memorySurface() {
@@ -1192,14 +1203,15 @@ function showDialog(type) {
     const invitation = invitationDetails();
     body = `<div class="invite-image"><img src="${invitation.image}" alt="${escapeHTML(invitation.title)}邀请卡"/><div class="hero-shade"></div><div><p>WORLD INVITATION</p><h2>${escapeHTML(invitation.headline)}<br>${escapeHTML(invitation.promise)}</h2><span>来自 ${escapeHTML(currentUsername)} 的邀请</span></div></div><div class="dialog-copy"><h2>邀请好友</h2><p>${escapeHTML(invitation.description)}</p><button class="primary full" data-action="copy">${icon('copy')}复制邀请文案</button></div>`;
   }
-  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>选择六个主题中的一个，进入主题立即播放主线剧情。结束后从三条分支中选择你的起点；点击分支立即播放分支剧情，播放完成后在分支首页点击「进入开放世界」，也可点击「选择其他路线」返回选择页。准备期间保留分支首页，文字显示「即将开始探索世界」，屏幕中央偏下显示动态加载条，随后自动进入探索。</p><div class="model-list">${[['剧情播放','一念仙途使用文档影片，进入主题即从主线开头播放；未提供影片的主题直接展示选择页，点击分支直接进入分支首页'],['分支选择','每个主题有三条分支，分别通向对应场景与探索线索'],['开放世界','WASD 移动在左下，按住右下 ↑ ↓ ← → 转动视角，松开停止；动作按钮居中'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；气泡只展示识别文字，开始发送时消失'],['NPC 交谈','探索时按 E 或点击向导的交谈入口，当前主题与分支会带入对话'],['探索记录','按 M 选择地图；按 F 或点击「截屏」留下见闻'],['旅途日记','点击右上角头像，在「旅途日记」中查看、预览和下载照片与录屏']].map(([title, detail]) => `<div><strong>${title}</strong><span>${detail}</span></div>`).join('')}</div><p class="panel-hint">每张地图可探索 1 分钟。结束后点击「选择其他路线」返回选择页。动作：Space 跳跃 · Ctrl 下蹲 · Shift 冲刺。按 H 切换沉浸模式，Esc 收起面板或恢复界面。</p></div>`;
+  if(type === 'help') body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>使用说明</h2><p>选择六个主题中的一个，进入主题立即播放主线剧情。结束后从三条分支中选择你的起点；点击分支立即播放分支剧情，播放完成后在分支首页点击「进入开放世界」，也可点击「选择其他路线」返回选择页。准备期间保留分支首页，文字显示「即将开始探索世界」，屏幕中央偏下显示动态加载条，随后自动进入探索。</p><div class="model-list">${[['剧情播放','一念仙途使用文档影片，进入主题即从主线开头播放；未提供影片的主题直接展示选择页，点击分支直接进入分支首页'],['分支选择','每个主题有三条分支，分别通向对应场景与探索线索'],['开放世界','WASD 移动在左下，按住右下 ↑ ↓ ← → 转动视角，松开停止；动作按钮居中'],['语音指令','点击麦克风或按 R 说话，再次点击或按 R 发送；气泡只展示识别文字，开始发送时消失'],['推荐指令','点击画面下方的推荐消息，将指令发送给已连接的世界模型'],['NPC 交谈','探索时按 E 或点击向导的交谈入口，当前主题与分支会带入对话'],['地图探索','按 M 选择地图'],['旅途日记','点击右上角头像，在「旅途日记」中查看、预览和下载探索录屏及已有照片']].map(([title, detail]) => `<div><strong>${title}</strong><span>${detail}</span></div>`).join('')}</div><p class="panel-hint">每张地图可探索 1 分钟。结束后点击「选择其他路线」返回选择页。动作：Space 跳跃 · Ctrl 下蹲 · Shift 冲刺。按 H 切换沉浸模式，Esc 收起面板或恢复界面。</p></div>`;
 if (type === 'help' && dramaTheme(drama.snapshot().themeId)?.worldFirst) {
   const theme = dramaTheme(drama.snapshot().themeId);
   body = `<div class="dialog-copy"><p class="eyebrow">AMNIS GUIDE</p><h2>${escapeHTML(theme.title)} · 使用说明</h2><p>启程后直接进入${escapeHTML(theme.introWorld.title)}。你可以自由探索、与${escapeHTML(theme.warden.displayName)}交谈。开场之后，卡片先出现，再介绍三条路线。你可以提问，或直接说出目的地、点击卡片。选定后，角色回应你的选择，画面保留片刻，再进入送行动画。动画中响起祝福，结束后自动进入对应世界。</p><div class="model-list">${[
     ['三条路线', '白石王城、精灵森林与龙栖谷地。分支影片播放 15 秒，也可跳过。'],
     [theme.warden.displayName, '按 E 或点击交谈入口。只询问地点不会出发；明确表达去向即可选定路线。'],
     ['探索操作', '左侧 WASD 移动，右侧方向键转动视角，动作按钮居中。按 H 隐藏或恢复界面。'],
-    ['旅途日记', '按 F 截屏，点击账号菜单中的「旅途日记」查看和下载照片与录屏。'],
+    ['推荐指令', '点击画面下方的推荐消息，向已连接的世界模型发送探索指令。'],
+    ['旅途日记', '点击账号菜单中的「旅途日记」查看和下载探索录屏及已有照片。'],
   ].map(([title, detail]) => `<div><strong>${escapeHTML(title)}</strong><span>${detail}</span></div>`).join('')}</div><p class="panel-hint">每张地图可探索 1 分钟。${escapeHTML(theme.introWorld.title)}计时结束或主动结束时弹出路线卡片；目的地探索结束后可选择其他路线。</p></div>`;
 }
   if(type==='pause') body = `<div class="dialog-copy pause-copy"><p class="eyebrow">AMNIS</p><h2>${escapeHTML(selected.title)}</h2><p>形象已按世界保存，探索进度在本次会话中保留。</p><button class="primary full" data-action="close">${icon('play')}${exploration.active ? '继续探索' : '返回世界首页'}</button>${exploration.active ? `<button class="secondary full" data-action="world-home">${icon('back')}结束探索，返回世界首页</button>` : ''}<button class="secondary full" data-page="worlds">${icon('back')}返回世界大厅</button></div>`;
@@ -1519,7 +1531,7 @@ document.addEventListener('click', e => {
     const track=document.querySelector('.portal-track');
     track?.scrollBy({left:(action==='portal-next'?1:-1)*track.clientWidth*.7,behavior:'smooth'});
   }
-  if(action==='capture') captureCurrentScene();
+  if (target.dataset.recommendedCommand) void sendRecommendedCommand(target);
   if(action==='copy') {
     const copy = invitationDetails().copy;
     if(navigator.clipboard) navigator.clipboard.writeText(copy).then(()=>toast('邀请文案已复制')).catch(()=>toast('浏览器不支持复制，可直接选取邀请卡文案。'));
@@ -1732,7 +1744,6 @@ document.addEventListener('keydown',e=>{
   if (!exploration.active) return;
   if(key==='h') { e.preventDefault(); toggleImmersion(); }
   if(document.querySelector('.personal-menu[open]')) return;
-  if(key==='f') captureCurrentScene();
   if(key==='r') { e.preventDefault(); document.querySelector('.game-dock [data-action="world-voice"]')?.click(); }
 });
 async function finishLogin(session) {

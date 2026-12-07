@@ -103,7 +103,7 @@ body { background: #172c2c; }
 
 .game-stage { --control-size: 18px; --control-width: 58px; --control-caption: 12px; --control-gap: 2px; --control-column-gap: 8px; --control-row-gap: 8px; --control-row-height: var(--control-width); --control-height: calc(2 * var(--move-size) + var(--control-row-gap)); --move-size: 48px; --control-glass: #d9dfcd2e; --control-edge: #fff8df2b; position: relative; height: 100dvh; min-height: 560px; overflow: hidden; background: #304c43; color: #f8f2de; isolation: isolate; }
 .game-stage:focus { outline: none; }
-.game-stage.is-immersive :is(.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-bubble, .exploration-controls, .game-bottom-meta, .seed-world-controls) { display: none !important; }
+.game-stage.is-immersive :is(.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-panel, .exploration-controls, .game-bottom-meta, .seed-world-controls) { display: none !important; }
 .game-scene-view { position: absolute; inset: 0; z-index: -1; transform: translate(var(--camera-x, 0px), var(--camera-jump, 0px)) scale(var(--camera-scale, 1.24)); transform-origin: center 58%; will-change: transform; pointer-events: none; }
 .game-scene-image { position: absolute; inset: 0; width: 100%; height: 100%; object-position: center; }
 .game-scene-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #132d2b77, transparent 27%), linear-gradient(0deg, #17342a88, transparent 30%); }
@@ -162,6 +162,7 @@ kbd { font-family: var(--sans); font-size: 8px; font-weight: 400; }
 .minimap-label kbd { border: 1px solid #efe5be57; border-radius: 3px; padding: 1px 5px; }
 .game-dock, .movement-keys { position: relative; display: grid; grid-template-columns: repeat(3, var(--control-width)); grid-template-rows: repeat(2, var(--control-row-height)); gap: var(--control-row-gap) var(--control-column-gap); color: #fff4dc; }
 .game-dock { grid-column: 2; grid-row: 1; justify-self: center; grid-template-columns: repeat(var(--dock-count, 6), var(--control-width)); grid-template-rows: var(--control-row-height); }
+.command-dock { --dock-count: 5; }
 .game-dock > button { position: relative; width: var(--control-width); min-width: 0; height: var(--control-row-height); padding: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; border: 1px solid transparent; border-radius: 50%; background: var(--control-glass); color: #fff4dc; backdrop-filter: blur(12px); transition: background .2s, border-color .2s, color .2s; }
 .game-dock > button > .dock-icon { display: grid; }
 .game-dock > button:hover { background: #d9dfcd47; border-color: var(--control-edge); }

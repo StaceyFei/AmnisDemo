@@ -194,6 +194,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         <header class="drama-header"><div class="story-heading"><button class="drama-back" data-drama-back aria-label="${branch ? '返回分支选项' : '返回主题'}">←</button><div><span>${escapeHTML(theme.title)}</span>${branch ? branchCaption(branch) : `<small>${escapeHTML(destination.title)}</small>`}</div></div><div>${account}</div></header>
         <div class="story-world-first-copy"><p role="status" aria-live="polite">${escapeHTML(destination.entryCopy)}</p></div>
         <div class="story-loading-bar" role="progressbar" aria-label="正在准备探索世界" aria-valuetext="正在加载" aria-busy="true"></div>
+        ${branch ? '' : '<p class="story-loading-status" role="status" aria-live="polite">正在准备世界…</p>'}
       </main>`;
     }
     const branch = preparing ? theme.branches.find(item => item.startScene === scene) || branchFor(state.branchId) : branchFor(state.branchId);
