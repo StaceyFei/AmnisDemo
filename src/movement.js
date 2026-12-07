@@ -46,14 +46,23 @@ export function createMovement({ canMove, onStop, getNpcPosition, onEncounter, g
     const crouched = crouching || controlHeld;
     const height = reducedMotion.matches ? 0 : action?.kind === 'jump' ? wave * 26 : 0;
     const dodgeOffset = !reducedMotion.matches && action?.kind === 'dodge' ? wave * action.side * 1.5 : 0;
-    const scale = { first: 1.24, follow: 1.16 }[baseCamera];
+    const embeddedPlayer = stage.dataset.embeddedPlayer === 'true';
+    const scale = embeddedPlayer ? 1 : { first: 1.24, follow: 1.16 }[baseCamera];
     const offset = -look.x * 2;
     // Authored frames already contain the player; move the view instead of
     // drawing and moving a second character over that frame.
-    const firstPerson = baseCamera === 'first' || stage.dataset.embeddedPlayer === 'true';
-    stage.style.setProperty('--camera-x', `${Math.max(-4.5, Math.min(4.5, (firstPerson ? -position.x * 3 + dodgeOffset : 0) + offset))}vw`);
-    stage.style.setProperty('--camera-scale', String(scale + (firstPerson ? position.z * .025 : 0)));
-    stage.style.setProperty('--camera-jump', `${(firstPerson ? height - (crouched ? 22 : 0) : -8) + look.y * 12}px`);
+    const firstPerson = baseCamera === 'first' || embeddedPlayer;
+    const cameraX = Math.max(-4.5, Math.min(4.5, (firstPerson ? -position.x * 3 + dodgeOffset : 0) + offset));
+    const cameraY = (firstPerson ? height - (crouched ? 22 : 0) : -8) + look.y * 12;
+    // Match the film's cover projection at rest. Add only the overscan needed
+    // by player input so panning/jumping cannot uncover the scene's edges.
+    const coverageScale = embeddedPlayer
+      ? 1 + Math.max(Math.abs(cameraX) * innerWidth / (50 * (stage.clientWidth || 1)),
+        Math.abs(cameraY) * 2 / (stage.clientHeight || 1))
+      : 0;
+    stage.style.setProperty('--camera-x', `${cameraX}vw`);
+    stage.style.setProperty('--camera-scale', String(Math.max(coverageScale, scale + (firstPerson ? position.z * .025 : 0))));
+    stage.style.setProperty('--camera-jump', `${cameraY}px`);
     stage.style.setProperty('--camera-look-x', `${offset}vw`);
     stage.style.setProperty('--camera-look-y', `${look.y * 12}px`);
     stage.style.setProperty('--camera-look-scale', String(1 + Math.max(Math.abs(look.x), Math.abs(look.y)) * .06));

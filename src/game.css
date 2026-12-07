@@ -105,6 +105,8 @@ body { background: #172c2c; }
 .game-stage:focus { outline: none; }
 .game-stage.is-immersive :is(.game-hud-top, .exploration-recorder, .story-hud, .npc-name, .world-command-panel, .exploration-controls, .game-bottom-meta, .seed-world-controls) { display: none !important; }
 .game-scene-view { position: absolute; inset: 0; z-index: -1; transform: translate(var(--camera-x, 0px), var(--camera-jump, 0px)) scale(var(--camera-scale, 1.24)); transform-origin: center 58%; will-change: transform; pointer-events: none; }
+.game-stage[data-embedded-player="true"] { --camera-scale: 1; }
+.game-stage[data-embedded-player="true"] > .game-scene-view { transform-origin: center; }
 .game-scene-image { position: absolute; inset: 0; width: 100%; height: 100%; object-position: center; }
 .game-scene-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #132d2b77, transparent 27%), linear-gradient(0deg, #17342a88, transparent 30%); }
 .follow-player { --player-cloth: #bbc7b3; --player-cloth-light: #e2e3cc; --player-cloth-dark: #7d968b; --player-trim: #b5a579; position: absolute; left: 53%; bottom: 110px; width: clamp(145px, 18dvh, 195px); height: clamp(280px, 35dvh, 380px); transform: translate(calc(-50% + var(--player-x, 0px)), var(--player-depth, 0px)) scale(var(--player-scale, 1)); transform-origin: center bottom; display: none; pointer-events: none; }
