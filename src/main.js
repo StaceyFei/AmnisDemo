@@ -442,7 +442,7 @@ function updateWorldVoiceUI() {
   button.dataset.status = state.status;
   button.querySelector('[data-voice-label]').textContent = state.status === 'listening' ? '点击发送' : state.status === 'recognizing' ? '识别中' : state.status === 'sending' ? '发送中' : '语音指令';
   const wave = stage.querySelector('.world-command-wave');
-  if (wave) wave.hidden = state.status !== 'listening';
+  if (wave) wave.hidden = !['connecting', 'listening'].includes(state.status);
   const transcript = (state.text || '').trim();
   bubble.hidden = !['listening', 'recognizing'].includes(state.status) || !transcript;
   bubble.dataset.status = state.status;
