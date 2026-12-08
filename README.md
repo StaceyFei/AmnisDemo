@@ -57,7 +57,7 @@ npm run dev
 - `worlds.js`：全部 12 个预设世界的名称、场景、天气、服装、图片提示词等。
 - `npcs.js`：按世界 ID 配置 NPC 的姓名、身份、开场白、形象提示词、背景、性格和委托。例如 `qing` 对应云岫，`baker` 对应福尔摩斯；`customNpc` 是自创世界的默认向导。
 - `npc-dialogue.js`：所有 NPC 共用的 Avatar 人设提示词与语音对话规则。
-- `player-presets.js`：玩家形象、饰品的默认预设；世界专属 `player` 配置优先。
+- `player-characters.js`：预设玩家角色与参考图提示词；主题专属形象由对应主题配置指定。
 - `index.js`：统一加载入口，维护默认世界、大厅顺序、图片地址和自创世界的初始化。
 
 新增预设世界时，在 `worlds.js` 中添加世界，在 `npcs.js` 中用相同 ID 添加角色，并在 `index.js` 的 `lobbyOrder` 中安排展示顺序。`main.js` 从统一入口读取配置，只维护页面与交互。
@@ -86,7 +86,7 @@ NPC 实时语音使用 `ThinkingType=disabled` 关闭方舟模型的深度思考
 
 缺少当前 NPC 的绑定时，使用二次元小女孩作为统一兜底；默认素材在 `fallbackNpcAvatar` 中，可用 `VIDU_AVATAR_ID` 或 `VIDU_IMAGE_URI` 覆盖。兜底不会覆盖已有的 NPC 绑定，也不会按提示词临时生成另一张肖像。错误 JSON、无效参考图或不匹配的角色 ID 仍需修正。
 
-云岫的静态原图、地图裁切图和御花园 Vidu 素材在同一 NPC 配置中关联：原图为 `yunxiu-palace-maid-concept.png`，地图为 `yunxiu-map.png`，数字人参考为 `yunxiu-imperial-garden-reference.jpg`；资产记录在 `src/assets/yunxiu-vidu-garden-avatar.json`。其他角色仍需逐个完成正式素材的同源绑定。Vidu 上传素材会在 90 天后自动删除，更新形象或重新上传时须同步更新绑定。世界风景图片和 SVG 示意不会自动充当数字人素材。
+旧版云岫的透明立绘、地图裁切图和御花园 Vidu 资产保留在 NPC 配置及历史记录中：立绘为 `yunxiu-palace-maid-concept.png`，地图为 `yunxiu-map.png`，远端资产记录在 `src/assets/yunxiu-vidu-garden-avatar.json`。已清理不再读取的本地合成参考 JPG 与绿幕 PNG；当前五个主题使用各自 `*-v2.js` 中的角色与场景参考图。Vidu 上传素材会在 90 天后自动删除，更新形象或重新上传时须同步更新绑定。
 
 链路：玩家麦克风 → 火山 RTC → ASR / 方舟 LLM / TTS → 回复 PCM 转为 24kHz 单声道 s16le → Vidu WebSocket → Vidu 推回同一 RTC 房间。音频跟随 RTC 回调直接转发，用 WebSocket 发送缓冲检测网络拥塞，避免额外定时器积累延迟。字幕由火山 `subv` 消息返回，用户与角色文本分别以 type 9 / 10 提供给 Vidu 动作匹配；开启 `EnableConversationStateCallback` 获取状态，收到语音打断时发送 type 7 并暂停旧回复的转发，下一轮回应时恢复。默认播放 Vidu 推回的音频并静音语音机器人的原音，若账号组件只返回视频，设置 `AVATAR_AUDIO_SOURCE=voice` 播放火山原音，音画延迟需实测调校。Vidu API Key 不发送给浏览器，浏览器使用会话 `client_secret` 建连。
 
@@ -132,7 +132,7 @@ NPC 对话使用与 Voxie 相同的服务端声纹降噪配置：`AgentConfig.Vo
 
 “我的形象”接入 **Vidu S2 Editing 角色替换**：打开面板即可在两个角色选项旁查看设计图，无需开启摄像头；选中的设计图同时显示在主预览区域。点击“开启摄像头预览”后才请求摄像头，左侧为本人输入，右侧在收到实际角色视频后切换为当前世界中的实时角色。每个预设世界只有两种形象，不再提供服装、饰品或其他换装控件。选择与首次进入时共用同一份按世界保存的本地设置。清宫为“宫苑佳人 / 清雅公子”，其他世界分别设计侦探、剑仙、精灵、航行员、研究员等相应角色。
 
-角色使用 Seedream 生成的完整人物参考图，设计提示词在 `src/config/player-characters.js`，压缩参考图存于 `server/character-references.json`，原图保留为 `server/character-<世界>-<性别>.jpg`。角色选项中的设计图通过登录保护的 `GET /api/editing?theme=<世界>&gender=<性别>` 展示同一份模型参考图，独立于摄像头和 RTC/Vidu 配置。实时预览区域只展示 Vidu 实际返回的视频。Vidu 创建与切换统一使用 `editing_type: subject_replacement`，替换整个角色而非仅换衣或保留玩家脸。切换角色通过 WebSocket type 13 更新参考图，合并连续选择，不重启摄像头或重新创建直播。成功没有回执，不会因缺少回执重复发送。动作、神态跟随与细节还原取决于 Vidu 模型。自建世界暂沿用清宫两种角色，背景仍使用自建世界的当前场景。
+角色使用 Seedream 生成的完整人物参考图，设计提示词在 `src/config/player-characters.js`，压缩参考图统一存于 `server/character-references.json`。`generate-player-characters.mjs` 在系统临时目录中下载和压缩图片，写入参考图库后清理临时文件，不再保留重复的 JPG。角色选项中的设计图通过登录保护的 `GET /api/editing?theme=<世界>&gender=<性别>` 展示同一份模型参考图，独立于摄像头和 RTC/Vidu 配置。实时预览区域只展示 Vidu 实际返回的视频。Vidu 创建与切换统一使用 `editing_type: subject_replacement`，替换整个角色而非仅换衣或保留玩家脸。切换角色通过 WebSocket type 13 更新参考图，合并连续选择，不重启摄像头或重新创建直播。成功没有回执，不会因缺少回执重复发送。动作、神态跟随与细节还原取决于 Vidu 模型。自建世界暂沿用清宫两种角色，背景仍使用自建世界的当前场景。
 
 背景默认采用当前地图地点，与探索中的场景一致。`src/studio-background.js` 仅在形象面板加载本地 MediaPipe 人物分割，把摄像头前景合成到不含玩家、NPC 和 HUD 的当前场景上，再通过 Canvas 视频轨上传到独立火山 RTC 房间。Vidu 订阅此输入并做主体替换，因此背景与角色切换可以同时生效，无需轮流切换两个互斥的 Editing 模式。生成画面不做水平镜像，保留世界场景的方向；本人输入预览仍镜像。切换地点后再次打开面板即采用新背景。
 

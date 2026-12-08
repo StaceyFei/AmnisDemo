@@ -45,7 +45,7 @@ export const fantasyV2 = {
   introWorld: { ...authored.outpost, id: 'outpost', startScene: 3, poster: image('outpost') },
   playerCharacter: {
     ...authored.player, gender: 'male',
-    referenceImage: image('player-portrait'), fullBodySource: image('player-full'),
+    referenceImage: image('player-portrait'),
     backgroundSource: image('player-background'),
   },
   warden: {

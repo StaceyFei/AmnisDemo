@@ -3,6 +3,7 @@
   "name": "云岫 · 御花园完整场景",
   "status": "success",
   "source": "yunxiu-imperial-garden-reference.jpg",
+  "localSourceRemoved": "2026-12-08",
   "background": "yunxiu-imperial-garden-background.jpg",
   "firstFrame": "yunxiu-garden-animation-first-frame.jpg",
   "firstFrameCapture": {

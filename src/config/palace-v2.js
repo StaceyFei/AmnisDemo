@@ -64,7 +64,7 @@ export const palaceV2 = {
   introWorld: { ...authored.outpost, id: 'outpost', startScene: 3, poster: image('outpost') },
   playerCharacter: {
     ...authored.player, gender: 'female',
-    referenceImage: image('player-scene'), fullBodySource: image('player-portrait'),
+    referenceImage: image('player-scene'),
     backImage: image('player-back'), backgroundSource: image('dialogue-b'),
   },
   warden: {

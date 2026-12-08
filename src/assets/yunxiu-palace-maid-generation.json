@@ -2,7 +2,9 @@
   "endpoint": "ep-20260708213403-gzt6b",
   "size": "1536x2752",
   "watermark": false,
-  "localPath": "src/assets/yunxiu-palace-maid-concept.jpg",
+  "originalLocalPath": "src/assets/yunxiu-palace-maid-concept.jpg",
+  "localSourceRemoved": "2026-12-08",
+  "derivedAsset": "src/assets/yunxiu-palace-maid-concept.png",
   "url": "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/doubao-seedream-5-0-pro/9b5e4e3f2b689dc4461faa545c52f34c68e08d996804749397120/Image/2100153949/021793947408699d80e86c43f25c545aaf1644cd986b2f3e4e5b9.jpeg?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYWJkZTExNjA1ZDUyNDc3YzhjNTM5OGIyNjBhNDcyOTQ%2F20261106%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20261106T064428Z&X-Tos-Expires=86400&X-Tos-Signature=cb30e0f157c012d12f259401f244e53f9a96a6b0c765bbd44d48ac0f203960c9&X-Tos-SignedHeaders=host",
   "createdAt": "2026-11-06T06:44:30.777Z"
 }

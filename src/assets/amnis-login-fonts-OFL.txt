@@ -1,11 +1,8 @@
-Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 Copyright 2012 Google Inc. All Rights Reserved. (Noto Serif SC)
 
-Newsreader and Noto Serif SC are licensed under the SIL Open Font License,
-Version 1.1. This notice covers the light font subsets used by the Amnis
-login page: amnis-newsreader-light.ttf and amnis-noto-serif-sc-light.ttf.
-The subsets were provided by Google Fonts. The fonts are not Anthropic
-brand fonts.
+Noto Serif SC is licensed under the SIL Open Font License, Version 1.1.
+This notice covers the light font subset used by the Amnis login page:
+amnis-noto-serif-sc-light.ttf. The subset was provided by Google Fonts.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

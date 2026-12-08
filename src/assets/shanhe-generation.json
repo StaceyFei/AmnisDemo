@@ -63,8 +63,8 @@
   ],
   "cover": "realistic-shanhe-map-01.webp",
   "playerReferences": {
-    "female": "server/character-wild-female.jpg",
-    "male": "server/character-wild-male.jpg"
+    "female": "server/character-references.json#/wild/female/image",
+    "male": "server/character-references.json#/wild/male/image"
   },
   "notes": "Three new generated travel scenes. Cover reuses Lijiang. Map and face views derive from one chroma-key guide source. Player outfits reuse approved outdoor references."
 }

@@ -6,9 +6,7 @@
 
 更新日期：**2026-11-17**。当前大厅顺序为：云海仙途 → 中土世界 → 清宫一梦 → 九重幽陵 → 末世求生 → 极限逐风 → 失落纪元 → 太空漫步 → 山河纵横 → 名画漫游 → 指尖童话 → 雾都疑案。基础清单共 **12 个世界、85 个图片位**；NPC 的透明全身图是对应头像的同源衍生图，另列在 NPC 单元格中。玩家共 24 个形象位，山河纵横两套形象复用已确认的户外旅行参考图。
 
-[24 张写实地图预览](src/assets/realistic-map-overview.jpg) · [10 位写实 NPC 预览](src/assets/realistic-npc-overview.jpg)
-
-两张既有总览图收录原有 8 个写实世界的本地素材；山河纵横的当前风景与顾行形象列在下表，新图见 [山河纵横生成记录](src/assets/shanhe-zongheng-generation.json)。
+两张旧版地图与 NPC 总览图已于 2026-12-08 清理。历史生成记录中的文件名用于追溯来源，部分被替换的图片已移除；玩家 JPG 的内容统一保留在 `server/character-references.json`。山河纵横的生成说明见 [山河纵横生成记录](src/assets/shanhe-zongheng-generation.json)。
 
 | 类型 | 合计 |
 | --- | ---: |

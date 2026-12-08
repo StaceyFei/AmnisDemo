@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { loadEnv } from 'vite';
 import { characterThemes, characterPrompt } from './src/config/player-characters.js';
 
@@ -32,15 +33,21 @@ async function worker() {
         response_format: 'url', watermark: false })], `header = "Authorization: Bearer ${key}"\n`);
     const result = JSON.parse(response);
     if (!result.data?.[0]?.url) throw new Error(`Generation failed for ${theme}/${gender}: ${result.error?.code || 'no image'} ${result.error?.message || ''}`);
-    const path = resolve(`server/character-${theme}-${gender}.jpg`);
-    await command('/usr/bin/curl', ['-sS', '--fail', '--max-time', '40', result.data[0].url, '-o', path]);
-    await command('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '76', '-Z', '1280', path, '--out', path]);
-    references[theme][gender] = { image: `data:image/jpeg;base64,${readFileSync(path).toString('base64')}`,
-      prompt, model: 'ep-20260708213403-gzt6b' };
-    const nextFile = `${file}.next`;
-    writeFileSync(nextFile, JSON.stringify(references));
-    renameSync(nextFile, file);
-    console.log('Generated:', theme, gender, readFileSync(path).length, 'bytes');
+    const temporaryDirectory = mkdtempSync(resolve(tmpdir(), 'amnis-character-'));
+    try {
+      const path = resolve(temporaryDirectory, `${theme}-${gender}.jpg`);
+      await command('/usr/bin/curl', ['-sS', '--fail', '--max-time', '40', result.data[0].url, '-o', path]);
+      await command('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '76', '-Z', '1280', path, '--out', path]);
+      const image = readFileSync(path);
+      references[theme][gender] = { image: `data:image/jpeg;base64,${image.toString('base64')}`,
+        prompt, model: 'ep-20260708213403-gzt6b' };
+      const nextFile = `${file}.next`;
+      writeFileSync(nextFile, JSON.stringify(references));
+      renameSync(nextFile, file);
+      console.log('Generated:', theme, gender, image.length, 'bytes');
+    } finally {
+      rmSync(temporaryDirectory, { recursive: true, force: true });
+    }
   }
 }
 await Promise.all(Array.from({ length: Math.min(3, tasks.length) }, worker));

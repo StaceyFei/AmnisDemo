@@ -66,7 +66,7 @@ export const escortV2 = {
   introWorld: { ...authored.outpost, id: 'outpost', startScene: 3, poster: image('outpost') },
   playerCharacter: {
     ...authored.player, gender: 'male',
-    referenceImage: image('player-scene'), fullBodySource: image('player-turnaround'),
+    referenceImage: image('player-scene'),
     backgroundSource: image('dialogue-a'),
   },
   warden: {

@@ -64,7 +64,7 @@ export const wuxiaV2 = {
   playerCharacter: {
     ...authored.player, gender: 'male',
     referenceImage: image('player-half'),
-    fullBodySource: image('player-portrait'), backImage: image('player-full'),
+    backImage: image('player-full'),
     backgroundSource: image('dialogue-player'),
   },
   warden: {

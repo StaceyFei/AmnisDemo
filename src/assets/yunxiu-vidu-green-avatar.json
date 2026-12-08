@@ -3,6 +3,7 @@
   "name": "云岫 · 固定机位绿幕",
   "status": "success",
   "source": "yunxiu-vidu-green.png",
+  "localSourceRemoved": "2026-12-08",
   "chromaKey": "#00ff00",
   "sha256": "be5fcf90da10063d15b9f9db0195bf0cbe5e5c518937a7bde3eab3517447fae5",
   "createdAt": "2026-11-06T07:39:12.753808395Z",
