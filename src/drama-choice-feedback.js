@@ -1,4 +1,4 @@
-import { readyDramaPlayback } from './drama-playback.js';
+import { readyDramaResponse } from './drama-playback.js';
 
 const feedback = new WeakMap();
 const acceptanceDuration = 2000;
@@ -80,9 +80,9 @@ function freezePortraits(root) {
 
 async function playResponse(root, source, signal) {
   if (!source) return Promise.resolve();
-  const audio = await readyDramaPlayback();
+  const audio = await readyDramaResponse();
   if (signal.aborted) throw new DOMException('已取消启程', 'AbortError');
-  audio.src = source;
+  if (audio.src !== source) audio.src = source;
   audio.muted = false;
   audio.preload = 'auto';
   return new Promise((resolve, reject) => {
@@ -130,7 +130,7 @@ export async function completeBranchChoice(root, branchId, { stop = async () => 
     // End input and live output now. Remote cleanup may finish later without
     // clearing the visible portraits, captions or selected-state timer.
     void Promise.resolve(stop()).catch(() => {});
-    const prepared = Promise.resolve().then(prepare).then(() => null, error => error);
+    const prepared = Promise.resolve().then(() => prepare(controller.signal)).then(() => null, error => error);
     let committed = false;
     const observer = new MutationObserver(() => {
       if (!committed && !valid()) controller.abort();

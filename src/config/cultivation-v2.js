@@ -42,7 +42,7 @@ export const cultivationV2 = {
   premise: authored.premise, coverCopy: authored.coverCopy,
   cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '53% center', thumbnailPosition: '56% center',
-  coverLabel: '东方修仙 · 互动冒险',
+  coverLabel: '东方修仙 · 互动冒险', coverCta: '踏入云海问道',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   journeyPrompt: authored.choiceHeading, journeyAction: '开启我的仙途',
   npcInvitation: '与仙师论道，探寻修行去路',

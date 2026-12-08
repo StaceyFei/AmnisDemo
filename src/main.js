@@ -485,7 +485,7 @@ document.addEventListener('amnis:drama-route-selected', async event => {
   try {
     await completeBranchChoice(root, id, {
       branch, stop: () => npcMedia.stop(),
-      prepare: () => prepareDramaDeparture(branch),
+      prepare: signal => prepareDramaDeparture(branch, { signal }),
       commit: () => { returnToBranchChoices(); drama.chooseBranch(id); },
     });
   } catch (error) {
@@ -508,7 +508,7 @@ async function chooseRouteWithFeedback(root, id) {
   root.dataset.departingRoute = id;
   try {
     await completeBranchChoice(root, id, {
-      branch, prepare: () => prepareDramaDeparture(branch),
+      branch, prepare: signal => prepareDramaDeparture(branch, { signal }),
       commit: () => {
         if (page === 'explore') returnToBranchChoices();
         drama.chooseBranch(id);

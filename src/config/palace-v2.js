@@ -56,7 +56,7 @@ export const palaceV2 = {
   premise: authored.premise, coverCopy: authored.coverCopy,
   cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '82% center', thumbnailPosition: '65% center',
-  coverLabel: '古风宫廷 · 互动冒险',
+  coverLabel: '古风宫廷 · 互动冒险', coverCta: '应召踏入宫门',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   journeyPrompt: authored.choiceHeading, journeyAction: '赴我的宫中之约',
   npcInvitation: '问清宫中邀约，探寻前路',

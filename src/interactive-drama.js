@@ -175,7 +175,6 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         </button>`;
       }).join('')}</nav>
       <footer class="theme-footer">
-        <span>你的选择，续写下一幕。</span>
         <div class="theme-powered">
           <span>POWERED BY AMNIS</span>
           <small>世界模型、语音模型、数字人等多模态模型的实时传输与调度由 Amnis 实时多模态平台支持</small>
@@ -275,7 +274,8 @@ export function createInteractiveDrama({ onChange, onExplore }) {
       video.preload = 'auto';
       if (film.responseSource) video.removeAttribute('poster');
       else video.poster = film.poster || poster;
-      video.src = film.source;
+      // Mount the element that already buffered during selection feedback.
+      if (video.src !== film.source) video.src = film.source;
       video.setAttribute('aria-label', `${theme.title} · ${film.title}${film.sourceKind === 'audio-sendoff' ? '送行语音' : '剧情视频'}`);
       const record = media = { video, source: film.source, off: [], stage, resumeAfterPause: false, userPaused: false };
       const listen = (event, handler) => {
@@ -325,6 +325,8 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         if (valid() && status) status.textContent = film.sourceKind === 'audio-sendoff' ? '送行语音未能加载，请重试播放或立即出发。' : '剧情视频未能加载，请重试播放。';
       });
       stage.querySelector('[data-story-film]').append(video);
+      // Metadata may have arrived before listeners were attached.
+      if (video.readyState >= 1) update();
       playbackUI();
     } else if (media) {
       media.stage = stage;

@@ -60,7 +60,7 @@
       "audioSha256": "762a9b3cd635c0d3be578632a956a488882f384f40951f436809f91a2a5c77f5",
       "duration": 7.056,
       "sourceVideoSha256": "2cbbde3ef8dd455b2e6494e1859b19289025e9ece8a02848f9da3eb2b7f66560",
-      "videoSha256": "ac1610cca590fabd8c76f13d3e5e34d458f95f97248cdeb7bc9d755d8b88b1bc",
+      "videoSha256": "7a5ff2813a52945a2c7b67bcdf2ed354d924a35adcbca2f9b0645e54695d7714",
       "playbackEncoding": {
         "codec": "h264",
         "profile": "High",
@@ -74,7 +74,7 @@
       "audioSha256": "8bb314718dafb0d9dbcd2ece036cf27572a376eccfcbf120641c22a0e190c4a1",
       "duration": 5.64,
       "sourceVideoSha256": "bcac9220fc466cec759ee86be60ea0c7548da6be305c6412d4d9a32ef2b13d27",
-      "videoSha256": "c7edc41238b3b71e0eaf10b5d01c274da32f6fe9234c3fbec9325d483ce142fe",
+      "videoSha256": "9bf08b5c8cfad8f1721ee404bd8135792ac9b10b467ee6fe43e55bfc5b644563",
       "playbackEncoding": {
         "codec": "h264",
         "profile": "High",
@@ -88,7 +88,7 @@
       "audioSha256": "7d32221d6d7a4eb08102b5cef8062e13768cdc5b3e7f6c07025a977cb65dca4b",
       "duration": 7.272,
       "sourceVideoSha256": "37004f978a22a9d552c9c20bc4d77691299ce2da5829bf55b2ba555cdac45ba1",
-      "videoSha256": "5e06aea74fbdccf69799a130c041d90b7ffadff494337fb6631e1148edaa461f",
+      "videoSha256": "45ffb4f80a6432102d278cb9937abaff7ebf76ee31c4033eeaa20a665d6356ab",
       "playbackEncoding": {
         "codec": "h264",
         "profile": "High",

@@ -58,7 +58,7 @@ export const escortV2 = {
   premise: authored.premise, coverCopy: authored.coverCopy,
   cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '62% center', thumbnailPosition: 'center',
-  coverLabel: '科幻未来 · 互动冒险', coverCta: '踏上护送之路',
+  coverLabel: '科幻未来 · 互动冒险', coverCta: '点亮冰封之城',
   choiceCopy: `${choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   journeyPrompt: choiceHeading, journeyAction: '带上核心，向城里出发',
   npcInvitation: '问清护送路线，把希望送回城中',

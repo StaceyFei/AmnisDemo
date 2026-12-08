@@ -55,7 +55,7 @@ export const wuxiaV2 = {
   cover: new URL('../assets/drama-authored/wuxia-cover.webp', import.meta.url).href,
   choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '63% center', thumbnailPosition: '64% center',
-  coverLabel: '江湖武侠 · 互动冒险',
+  coverLabel: '江湖武侠 · 互动冒险', coverCta: '携剑闯荡江湖',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   journeyPrompt: authored.choiceHeading, journeyAction: '启程闯荡江湖',
   npcInvitation: '听渡口奇闻，探问前路',

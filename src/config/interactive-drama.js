@@ -15,7 +15,7 @@ const authoredThemes = [
   palaceV2,
 ];
 
-const themeOrder = ['shanhai', 'qing', 'wuxia', 'fantasy', 'extreme'];
+const themeOrder = ['shanhai', 'wuxia', 'qing', 'fantasy', 'extreme'];
 export const dramaThemes = themeOrder.map((id, index) => {
   const authored = authoredThemes.find(theme => theme.id === id);
   const [choiceHeading, ...choices] = authored.choiceCopy.split('\n');

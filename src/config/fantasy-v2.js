@@ -39,7 +39,7 @@ export const fantasyV2 = {
   premise: authored.premise,
   cover: image('cover'), choicePoster: image('transition-first'),
   coverPosition: 'center', coverMobilePosition: '86% center',
-  coverLabel: '史诗奇幻 · 互动冒险',
+  coverLabel: '史诗奇幻 · 互动冒险', coverCta: '回应烽火之召',
   coverCopy: '百年烽火重燃，古老盟约等待回应。\n与守望者交谈，选择你的路，亲自走入传说。',
   choiceCopy: `${authored.choiceHeading}\n${authored.branches.map(branch => `${branch.title}：${branch.line}`).join('\n')}`,
   introWorld: { ...authored.outpost, id: 'outpost', startScene: 3, poster: image('outpost') },
