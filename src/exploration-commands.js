@@ -1,3 +1,5 @@
+import voiceWaveURL from './assets/voice-wave-white.gif';
+
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
@@ -41,6 +43,12 @@ export function explorationCommands(world, scene, icon) {
     </div>
     <div class="world-command-transcript-slot">
       <div class="world-command-bubble world-command-message" role="status" aria-live="polite" aria-atomic="true" hidden><p data-command-text hidden></p></div>
+      <form id="world-text-command" class="world-text-command world-command-message" aria-label="文字指令" hidden>
+        <input name="instruction" aria-label="输入文字指令" placeholder="输入文字指令…" maxlength="2000" autocomplete="off" enterkeyhint="send">
+        <button class="world-text-send" type="submit" aria-label="发送文字指令" aria-keyshortcuts="Enter" title="发送 · Enter" disabled>${icon('enter')}</button>
+        <button class="world-text-close" type="button" data-action="close-world-text" aria-label="关闭文字指令" title="关闭 · Esc">${icon('close')}</button>
+      </form>
     </div>
+    <div class="world-command-wave" aria-hidden="true" hidden><img src="${voiceWaveURL}" alt="" width="432" height="432" draggable="false"></div>
   </section>`;
 }

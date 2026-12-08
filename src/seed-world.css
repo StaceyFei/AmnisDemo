@@ -38,6 +38,24 @@
 .world-command-bubble { width: max-content; max-width: min(420px, 100%); min-height: 42px; max-height: 64px; overflow-wrap: anywhere; overflow-y: auto; scrollbar-width: thin; }
 .world-command-bubble[hidden], .world-command-bubble [hidden] { display: none; }
 .world-command-bubble p { margin: 0; font: inherit; letter-spacing: inherit; }
+.world-text-command { display: flex; align-items: center; gap: 8px; width: min(420px, 100%); min-height: 46px; padding: 7px 8px 7px 16px; }
+.world-text-command[hidden] { display: none; }
+.world-text-command:focus-within { border-color: #e5cc9570; }
+.world-text-command input { flex: 1; min-width: 0; width: 0; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; }
+.world-text-command input::placeholder { color: #fff2d580; }
+.world-text-send { display: grid; place-items: center; flex: 0 0 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #ddc89a; cursor: pointer; }
+.world-text-send .icon { width: 18px; height: 18px; }
+.world-text-send:hover:not(:disabled) { color: #fff2d5; }
+.world-text-send:disabled { opacity: .45; cursor: default; }
+.world-text-close { display: grid; place-items: center; flex: 0 0 30px; height: 30px; padding: 0; border: 0; background: transparent; color: #fff2d5b3; cursor: pointer; }
+.world-text-close .icon { width: 14px; height: 14px; }
+.world-text-close:hover { color: #fff2d5; }
+.world-text-command button:focus-visible { outline: 1px solid #e5cc95; outline-offset: 2px; }
+.game-dock [data-action=world-text][aria-expanded=true] { background: #ddc89a40; border-color: #e5cc9570; }
+.game-dock [data-action=world-text]:disabled { opacity: .65; }
+.world-command-wave { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; width: 112px; height: 32px; pointer-events: none; }
+.world-command-wave[hidden] { display: none; }
+.world-command-wave img { display: block; flex: 0 0 auto; width: 64px; height: 64px; object-fit: contain; user-select: none; }
 .game-dock [data-action=world-voice][data-status=listening] { color: #fff1c7; background: #8e5146b3; border-color: #f3c7aa; }
 .game-dock [data-action=world-voice][data-status=listening]::after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffdfb9; left: calc(50% - 2px); top: 4px; }
 .game-dock [data-action=world-voice]:disabled { opacity: .65; }
@@ -50,10 +68,11 @@
 }
 @media (max-width: 600px) {
   .world-command-panel { bottom: max(240px, calc(env(safe-area-inset-bottom) + 224px)); width: calc(100% - 32px); gap: 10px; }
+  .world-text-command input { font-size: 16px; }
   .world-command-recommendations { gap: 7px; }
   .world-command-label { flex-basis: 100%; margin: 0; }
   .world-command-recommendation { flex: 1 1 calc(50% - 7px); min-width: 0; padding: 8px 12px; }
 }
 @media (max-height: 500px) and (min-width: 601px) {
-  .world-command-panel { bottom: max(136px, calc(env(safe-area-inset-bottom) + 120px)); }
+  .world-command-panel { bottom: max(156px, calc(env(safe-area-inset-bottom) + 140px)); }
 }

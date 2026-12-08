@@ -80,6 +80,8 @@ const paths = {
   cloud: '<path d="M6 18a5 5 0 1 1 .5-10 7 7 0 0 1 13 3A3.5 3.5 0 0 1 19 18H6Z"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+  keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10"/>',
+  enter: '<path d="M20 5v6a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/>',
   micOff: '<path d="m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M9 5V4a3 3 0 0 1 6 0v5M5 10v2a7 7 0 0 0 12 4.9M19 10v2M12 19v3M8 22h8"/>',
   send: '<path d="m22 2-7 20-4-9L2 9l20-7ZM11 13 22 2"/>',
   book: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15Z"/>',
@@ -344,6 +346,7 @@ function updateExplorationUI() {
   stage.querySelectorAll('[data-recommended-command]').forEach(button => {
     button.disabled = state.phase !== 'active' || button.dataset.sending === 'true';
   });
+  updateWorldTextUI(stage);
   const endEntry = stage.querySelector('[data-action="end-exploration"]');
   if (endEntry) endEntry.disabled = state.phase !== 'active';
   const counter = stage.querySelector('[data-map-time]');
@@ -431,18 +434,77 @@ function updateWorldVoiceUI() {
   if (!stage) return;
   const state = worldVoice.snapshot(), button = stage.querySelector('[data-action="world-voice"]');
   const bubble = stage.querySelector('.world-command-bubble');
+  const form = stage.querySelector('.world-text-command');
   if (!button || !bubble) return;
   button.setAttribute('aria-pressed', String(state.status === 'listening'));
   button.setAttribute('aria-label', state.status === 'listening' ? '结束录音并发送世界指令' : state.status === 'connecting' ? '取消开启麦克风' : '语音指令');
-  button.disabled = ['recognizing', 'sending'].includes(state.status);
+  button.disabled = ['recognizing', 'sending'].includes(state.status) || form?.dataset.sending === 'true';
   button.dataset.status = state.status;
   button.querySelector('[data-voice-label]').textContent = state.status === 'listening' ? '点击发送' : state.status === 'recognizing' ? '识别中' : state.status === 'sending' ? '发送中' : '语音指令';
+  const wave = stage.querySelector('.world-command-wave');
+  if (wave) wave.hidden = state.status !== 'listening';
   const transcript = (state.text || '').trim();
   bubble.hidden = !['listening', 'recognizing'].includes(state.status) || !transcript;
   bubble.dataset.status = state.status;
   const text = bubble.querySelector('[data-command-text]');
   text.textContent = transcript;
   text.hidden = !transcript;
+  updateWorldTextUI(stage);
+}
+function updateWorldTextUI(stage = document.querySelector('.game-stage')) {
+  const form = stage?.querySelector('.world-text-command');
+  const button = stage?.querySelector('[data-action="world-text"]');
+  if (!form || !button) return;
+  const sending = form.dataset.sending === 'true';
+  button.disabled = !exploration.active || ['recognizing', 'sending'].includes(worldVoice.snapshot().status);
+  button.setAttribute('aria-expanded', String(!form.hidden));
+  button.setAttribute('aria-pressed', String(!form.hidden));
+  form.setAttribute('aria-busy', String(sending));
+  form.elements.instruction.readOnly = sending;
+  const submit = form.querySelector('[type="submit"]');
+  submit.disabled = sending || !exploration.active || !form.elements.instruction.value.trim();
+  submit.setAttribute('aria-label', sending ? '正在发送指令' : '发送文字指令');
+  submit.title = sending ? '发送中…' : '发送 · Enter';
+}
+function setWorldTextOpen(open, focus = true) {
+  const stage = document.querySelector('.game-stage'), form = stage?.querySelector('.world-text-command');
+  if (!form) return;
+  if (open) {
+    if (page !== 'explore' || !activeWorldId || !exploration.active || dialog || overlayPanel ||
+      ['recognizing', 'sending'].includes(worldVoice.snapshot().status)) return;
+    worldVoice.cancel();
+    movement.stop();
+  }
+  form.hidden = !open;
+  updateWorldVoiceUI();
+  if (focus) (open ? form.elements.instruction : stage).focus({ preventScroll: true });
+}
+async function sendWorldTextCommand(form) {
+  const stage = form.closest('.game-stage'), input = form.elements.instruction, text = input.value.trim();
+  if (page !== 'explore' || !activeWorldId || !exploration.active || dialog || overlayPanel ||
+    form.hidden || !stage?.isConnected || form.dataset.sending === 'true' || !text) return;
+  const context = { worldId: selected.providerWorldId || activeWorldId, scene };
+  const worldId = activeWorldId;
+  worldVoice.cancel();
+  form.dataset.sending = 'true';
+  updateWorldVoiceUI();
+  const stillCurrent = () => stage.isConnected && page === 'explore' && activeWorldId === worldId &&
+    scene === context.scene && exploration.active && !dialog && !overlayPanel;
+  try {
+    const worldState = seedWorld.snapshot();
+    // Accept typed commands for the demo when no live world can execute them.
+    const simulated = selected.localDrama || worldState?.source === 'video' || worldState?.status !== 'connected';
+    const sent = simulated || await seedWorld.sendText(text, context);
+    if (!stillCurrent()) return;
+    if (sent) input.value = '';
+    toast(sent ? '指令已发送' : '指令未发送，请确认世界模型已连接后重试');
+  } catch {
+    if (stillCurrent()) toast('指令未能发送，请重试');
+  } finally {
+    delete form.dataset.sending;
+    if (stage.isConnected) updateWorldVoiceUI();
+    if (stillCurrent() && !form.hidden) input.focus({ preventScroll: true });
+  }
 }
 async function sendRecommendedCommand(button) {
   const stage = button.closest('.game-stage'), text = button.dataset.recommendedCommand;
@@ -834,7 +896,7 @@ function explorePage({ ended = false, autoStartExploration = false } = {}) {
     <div class="exploration-controls">${exploring ? `<div class="navigation-controls">
     <div class="movement-column"><span class="movement-caption" aria-hidden="true">移动</span><div class="movement-hud"><div class="movement-keyboard"><div class="movement-keys" role="group" aria-label="按住 WASD 移动">${[['w','前进'],['a','左移'],['s','后退'],['d','右移']].map(([key,label])=>`<button data-move="${key}" aria-label="移动：${label}" aria-keyshortcuts="${key}" title="移动 · ${label} · ${key.toUpperCase()}"><kbd aria-hidden="true">${key.toUpperCase()}</kbd></button>`).join('')}</div></div><div class="virtual-joystick" data-move-pad role="group" aria-label="拖动摇杆前后左右移动"><span class="joystick-thumb"></span><span class="joystick-label">移动</span><span class="joystick-hint">拖动</span></div></div></div></div>
     <div class="view-controls"><span class="movement-caption" aria-hidden="true">转动视角</span><div class="movement-keys look-keys" role="group" aria-label="按住方向键转动视角">${[['arrowup','↑','向上看','ArrowUp'],['arrowleft','←','向左看','ArrowLeft'],['arrowdown','↓','向下看','ArrowDown'],['arrowright','→','向右看','ArrowRight']].map(([key,glyph,label,shortcut])=>`<button data-look="${key}" aria-label="${label}" aria-keyshortcuts="${shortcut}" title="转动视角 · ${glyph}"><kbd aria-hidden="true">${glyph}</kbd></button>`).join('')}</div></div>
-    <div class="game-dock command-dock" role="group" aria-label="探索操作"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
+    <div class="game-dock command-dock" role="group" aria-label="探索操作"><button class="jump-control" data-jump aria-label="抬升／跳跃" aria-keyshortcuts="Space" title="抬升／跳跃 · Space"><span class="dock-icon">${icon('jump')}</span><span>跳跃</span><kbd aria-hidden="true">SPACE</kbd></button>${[['crouch','潜行／下蹲','下蹲','Control'],['sprint','冲刺／加速','冲刺','Shift']].map(([kind,label,short,key])=>`<button class="motion-control" data-motion="${kind}" aria-label="${label}" aria-keyshortcuts="${key}" aria-pressed="false" title="${label} · ${key}"><span class="dock-icon">${icon(kind)}</span><span>${short}</span><kbd aria-hidden="true">${key === 'Control' ? 'CTRL' : 'SHIFT'}</kbd></button>`).join('')}<button data-action="world-voice" aria-label="语音指令" aria-pressed="false" aria-keyshortcuts="r" title="语音指令 · R"><span class="dock-icon">${icon('mic')}</span><span data-voice-label>语音指令</span><kbd aria-hidden="true">R</kbd></button><button data-action="world-text" aria-label="文字指令" aria-controls="world-text-command" aria-expanded="false" aria-pressed="false" aria-keyshortcuts="t" title="文字指令 · T"><span class="dock-icon">${icon('keyboard')}</span><span>文字指令</span><kbd aria-hidden="true">T</kbd></button><button class="immersion-toggle" data-action="immersion" aria-label="沉浸模式：隐藏界面，按 H 恢复" aria-keyshortcuts="h" aria-pressed="false" title="沉浸模式 · H 隐藏／恢复"><span class="dock-icon">${icon('immerse')}</span><span>沉浸模式</span><kbd aria-hidden="true">H</kbd></button></div>
     ` : ''}
     </div>
     <div class="game-bottom-meta"><span>Amnis</span><button class="help-entry" data-action="help" aria-label="使用说明" title="使用说明">${icon('help')}<span>使用说明</span></button></div>
@@ -1505,7 +1567,12 @@ document.addEventListener('click', e => {
   if (action === 'end-exploration') { exploration.finish(); return; }
   if (action === 'world-home') { returnToWorldHome(); return; }
   if (action === 'immersion') toggleImmersion();
-  if (action === 'world-voice') worldVoice.toggle(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
+  if (action === 'world-text') setWorldTextOpen(document.querySelector('.world-text-command')?.hidden);
+  if (action === 'close-world-text') setWorldTextOpen(false);
+  if (action === 'world-voice') {
+    setWorldTextOpen(false, false);
+    worldVoice.toggle(document.querySelector('.game-stage'), { worldId: activeWorldId, scene });
+  }
   if (seedWorld.ownsInput && (target.hasAttribute('data-jump') || target.dataset.motion)) {
     void seedWorld.performMotion(target.hasAttribute('data-jump') ? 'jump' : target.dataset.motion);
     return;
@@ -1624,6 +1691,7 @@ function updateCreationCamera(form) {
   return camera;
 }
 document.addEventListener('input', e => {
+  if (e.target.closest('.world-text-command')) { updateWorldTextUI(); return; }
   if (e.target.hasAttribute('data-story-seek')) { drama.seek(e.target.value); return; }
   if (e.target.id === 'rename-world-name') {
     e.target.setCustomValidity('');
@@ -1645,6 +1713,11 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('submit', async e=>{
+  if (e.target.matches('.world-text-command')) {
+    e.preventDefault();
+    await sendWorldTextCommand(e.target);
+    return;
+  }
   if (e.target.matches('.seed-world-prompt')) {
     e.preventDefault();
     const input = e.target.elements.instruction, text = input.value;
@@ -1775,6 +1848,10 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   if (!loggedIn) return;
+  if (e.target.closest('.world-text-command') && e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) {
+    e.preventDefault(); return;
+  }
+  if (e.isComposing || e.keyCode === 229) return;
   const key = e.key.toLowerCase();
   const typing = e.target.closest('input,textarea,select,[contenteditable="true"]');
   if (key === 'e' && page === 'explore' && activeWorldId && !dialog && !overlayPanel && !typing &&
@@ -1798,6 +1875,7 @@ document.addEventListener('keydown',e=>{
     else if(document.querySelector('.personal-menu[open]')) { closePersonalMenu(); document.querySelector('.personal-menu summary')?.focus(); }
     else if(dialog) closeDialog();
     else if(overlayPanel) closePanel();
+    else if(document.querySelector('.world-text-command:not([hidden])')) setWorldTextOpen(false);
     else if(page === 'memories') returnFromDreamRecords();
     else if(page === 'story') returnFromDrama();
     else if(activeWorldId) {
@@ -1823,6 +1901,7 @@ document.addEventListener('keydown',e=>{
   if(key==='h') { e.preventDefault(); toggleImmersion(); }
   if(document.querySelector('.personal-menu[open]')) return;
   if(key==='r') { e.preventDefault(); document.querySelector('.game-dock [data-action="world-voice"]')?.click(); }
+  if(key==='t') { e.preventDefault(); document.querySelector('.game-dock [data-action="world-text"]')?.click(); }
 });
 async function finishLogin(session) {
   loggedIn = true; currentUsername = session.username || '';
