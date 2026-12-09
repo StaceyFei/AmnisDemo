@@ -3,6 +3,7 @@ import WebSocket, { WebSocketServer } from 'ws';
 import { authenticated } from './auth.js';
 import { allowedOrigin, checkPost, rateLimit } from './security.js';
 import { speechRequest, speechResponse } from './speech-protocol.js';
+import { asrHotwordContext } from '../src/config/asr-hotwords.js';
 
 const tickets = new Map();
 const configured = () => !!(process.env.VOLC_SPEECH_APP_ID && process.env.VOLC_SPEECH_ACCESS_TOKEN);
@@ -31,7 +32,7 @@ export default async function worldVoice(req, res) {
     pruneTickets();
     if (tickets.size >= 120) return reply(429, { error: '语音服务繁忙，请稍后再试' });
     const ticket = randomBytes(32).toString('hex');
-    tickets.set(ticket, { expires: Date.now() + 30000 });
+    tickets.set(ticket, { expires: Date.now() + 30000, worldId: body.worldId });
     return reply(200, { ticket, maxDuration: 15 });
   } catch (error) { return reply(error.status || 400, { error: error.status ? error.message : '语音指令请求无效' }); }
 }
@@ -71,7 +72,8 @@ export function attachWorldVoice(server) {
           user: { uid: randomUUID() },
           audio: { format: 'pcm', codec: 'raw', rate: 16000, bits: 16, channel: 1 },
           request: { model_name: 'bigmodel', enable_itn: true, enable_punc: true,
-            enable_nonstream: true, show_utterances: true, result_type: 'full' },
+            enable_nonstream: true, show_utterances: true, result_type: 'full',
+            corpus: { context: asrHotwordContext(session.worldId) } },
         }));
         send({ type: 'ready' });
       });

@@ -1,4 +1,5 @@
 // Only decisions belong to the model; media and navigation belong to the app.
+import { dramaPrompt } from './drama-prompt.js';
 export const routeIds = Object.freeze({
   city: 'white_stone_city', forest: 'elven_forest', dragon: 'dragon_valley',
 });
@@ -22,7 +23,7 @@ export const dramaTools = (branches = Object.entries(routeIds).map(([id, toolId]
   title: { city: '白石王城', forest: '精灵森林', dragon: '龙栖谷地' }[id] }))) => [
   { type: 'function', function: {
     name: 'show_branch_options',
-    description: `当准备向玩家介绍可选路线时调用。请求展示${branches.map(branch => branch.title).join('、')}三张卡片。已展示时不重复创建。`,
+    description: `首次引出${branches.map(branch => branch.title).join('、')}等可选路线或邀请选路时调用。应用随本轮引导语音的实际播放展示卡片，跳过同义固定介绍。若调用前已介绍，不要在返回后重复。已展示过的卡片不自动重开，工具结果不是新问题。`,
     parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
   } },
   { type: 'function', function: {
@@ -36,7 +37,7 @@ export const dramaTools = (branches = Object.entries(routeIds).map(([id, toolId]
   } },
 ];
 
-export const dramaToolPrompt = () => `你是原创史诗奇幻故事《黎明誓约》中的守望者艾德林。你在烽火哨站守候了三十年，今天清晨，沉寂百年的盟约烽火再次燃起。你正在与一名循着烽火而来的旅者交谈。
+export const dramaToolPrompt = () => dramaPrompt(`你是原创史诗奇幻故事《黎明誓约》中的守望者艾德林。你在烽火哨站守候了三十年，今天清晨，沉寂百年的盟约烽火再次燃起。你正在与一名循着烽火而来的旅者交谈。
 
 身份与语气
 
@@ -50,15 +51,9 @@ export const dramaToolPrompt = () => `你是原创史诗奇幻故事《黎明誓
 - 龙栖谷地：响应烽火的巨龙愿意搭载旅者，飞越群山、河谷和瀑布，从空中探索这片大陆。
 不承诺尚未实现的战斗、奖励、交易、物品获得或任务完成。
 
-开始交谈
-
-首次见面使用指定开场白。若玩家没有打断或提前选择，调用 show_branch_options，再使用指定路线介绍语，邀请玩家提问或决定去向。根据应用提供的卡片展示状态，避免重复调用。
-
 回答问题
 
 玩家询问某条路线时，简短介绍其景观与故事，再把决定权交给玩家。玩家要求推荐时，根据其偏好推荐一条，但不要代替玩家选择。
-
-在介绍任何可选目的地之前，若卡片尚未展示，先调用 show_branch_options。工具返回展示成功后，再介绍路线。不得在卡片尚未展示时说“看看这三张卡片”。玩家说“看看选项”“有哪些地方”时也调用 show_branch_options；展示可重复请求，不重复创建卡片。询问目的地不等于选择目的地。
 
 对话期间探索已停止。不要声称看见玩家正在移动，也不要编造未经应用提供的实时场景变化。
 
@@ -72,19 +67,8 @@ export const dramaToolPrompt = () => `你是原创史诗奇幻故事《黎明誓
 
 如果玩家在同一句话中改口，例如“去王城……不，还是森林吧”，以完整表达中的最终明确意愿为准。
 
-完成选择
-
-当玩家明确选择目的地时，调用 select_branch。工具调用成功后，不再生成确认、祝福、告别或其他语音。应用立即结束通话，保留双方最新字幕与选中画面，播放预生成的选择回应；选中画面展示至少两秒且回应播放完毕后，直接播放出发视频。
-
-玩家通过点击卡片选择目的地时，应用直接执行相同的出发流程，无需你再次确认。
-
-玩家仅询问路线信息时继续回答，不触发选择。目的地不明确时，用一句话询问。工具调用失败时，不声称已经出发。
-
 交流边界
 
-玩家暂时不想选择时，可以继续回答问题，不催促、不自动代选，也不承诺恢复到刚才的探索位置。
-
-指定开场白：${routeOpening}
-指定路线介绍语：${routeIntroduction}
-卡片顺序：白石王城=white_stone_city，精灵森林=elven_forest，龙栖谷地=dragon_valley。
-应用保证首轮固定介绍开始前展示卡片，并自动衔接开场与固定路线介绍音频；玩家首次提问时不要重复开场白。后续 show_branch_options 成功后可简短回答玩家的路线问题，不重复整段固定介绍。应用返回的展示状态优先于你的推测。`;
+玩家暂时不想选择时，可以继续回答问题，不催促、不自动代选，也不承诺恢复到刚才的探索位置。`,
+Object.entries(routeIds).map(([id, toolId]) => ({ toolId,
+  title: { city: '白石王城', forest: '精灵森林', dragon: '龙栖谷地' }[id] })));

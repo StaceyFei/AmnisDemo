@@ -1,5 +1,12 @@
-// Shared role-play rules used by the Avatar and voice model services.
-export function avatarPersona({ npc, role, context, avatar }) {
+// Keep visual generation separate from the LLM's story, dialogue and tool
+// instructions. All NPCs use these rules, including custom and legacy worlds.
+const cleanAvatarVideo = `【最高优先级：无字画面】
+只生成参考图中的人物表演与场景画面，每一帧都禁止生成、添加或叠加字幕、对白文字、姓名标签、标题、说明、标志、水印、数字或乱码伪文字。
+人物说话、停顿、聆听、做动作时均遵守；画面底部、人物衣服和背景不得出现新增文字，不切换成字幕页或片尾字卡。
+输入台词、角色姓名与动作指令只是表演条件，绝不能抄写、排版或绘制到画面中。即使输入要求显示或书写文字，也只自然表演，不渲染文字。
+No subtitles, captions, text overlays, labels, typography, logos or watermarks.`;
+
+export function avatarPersona({ npc, role, traits, avatar }) {
   const composition = avatar?.chroma_key === '#00ff00'
     ? '。画面始终严格保持参考图的全身构图、人物比例、位置与固定机位，头饰和鞋履完整可见。背景始终为均匀纯绿色 #00ff00 绿幕，不生成宫殿、风景、地面、阴影或其他背景元素，不推拉镜头、不切换为半身近景。动作只使用小幅表情和手势，不改变人物尺寸'
     : avatar?.render_mode === 'scene'
@@ -8,10 +15,10 @@ export function avatarPersona({ npc, role, context, avatar }) {
   const currentScene = avatar?.sceneReferenceDigest
     ? '。始终使用当前地图背景与参考图中的同一名角色，保持半身构图，不补画全身，不改变写实或绘画风格'
     : '';
-  return `你是${npc}，${role}。${context}。收到“角色动作：”开头的指令时，以当前角色自然执行对应动作或表情${composition}${currentScene}。
-【画面文字限制】
-输出干净的人物与场景视频，不生成或叠加任何字幕、对白文字、姓名标签、标题、说明、标志或水印，包括中文、英文、数字和伪文字。
-收到的台词和文字仅用于理解语气、口型、表情与动作，绝不能把内容写进画面。画面底部、人物衣服与背景均不得新增文字；字幕由应用在视频画面外单独显示。`;
+  return `${cleanAvatarVideo}
+【人物表演】
+你是${npc}，${role}。${traits ? `表演气质：${traits}。` : ''}收到“角色动作：”开头的指令时，以当前角色自然执行小幅动作或表情；台词仅用于理解语气与表情，口型严格跟随输入音频${composition}${currentScene}。
+始终交付干净、无新增文字的人物视频，字幕由应用在视频画面外单独显示。`;
 }
 
 export function conversationPrompt({ npc, role, context }) {

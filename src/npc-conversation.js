@@ -5,6 +5,7 @@ import { apiURL } from './backend.js';
 import { createNpcSceneReference } from './npc-reference.js';
 import { createDramaDialogueFlow } from './drama-dialogue-flow.js';
 import { createNpcFixedNarration } from './npc-fixed-narration.js';
+import { createNpcResponsePlayback } from './npc-response-playback.js';
 import { setNpcCaption, setNpcStatus } from './npc-dialogue-view.js';
 import { dramaTheme } from './config/interactive-drama.js';
 import { loadNpcRtc, createNpcStartupTimings } from './npc-startup.js';
@@ -43,6 +44,10 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
       bubbles: true, detail: { themeId: world.themeId, ...detail },
     }));
   };
+  const responsePlayback = createNpcResponsePlayback({
+    onStart: round => { if (alive()) routeFlow?.responseStarted(round); },
+    onEnd: round => { if (alive()) routeFlow?.responseEnded(round); },
+  });
   const fixedVoice = world.departureBranches ? createNpcFixedNarration({
     tracks: dramaTheme(world.themeId).narration,
     onStart: kind => {
@@ -72,15 +77,14 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
   }) : null;
   const routeFlow = world.departureBranches ? createDramaDialogueFlow({
     branches: world.departureBranches,
-    revealRoutesOnIntroductionStart: dramaTheme(world.themeId).revealRoutesOnIntroductionStart,
-    autoIntroduceAfterOpening: dramaTheme(world.themeId).autoIntroduceAfterOpening,
-    playNarration: kind => fixedVoice.play(kind),
-    cancelNarration: () => fixedVoice.cancel(),
+    playNarration: kind => { responsePlayback.cancel(); return fixedVoice.play(kind); },
+    cancelNarration: () => { responsePlayback.cancel(); fixedVoice.cancel(); },
     sendToolResult: (id, result) => engine.sendUserBinaryMessage(session.botId, rtcMessage('func', {
       ToolCallID: id, Content: JSON.stringify(result),
     })),
     onOffer: () => emitRoute('routes-offered'),
     onSelection: branchId => {
+      responsePlayback.cancel();
       avatar?.interrupt(); encoder.reset(); blockAudio = true;
       engine?.setPlaybackVolume(session.botId, 0, 0);
       engine?.setPlaybackVolume(session.avatarUserId, 0, 0);
@@ -129,6 +133,7 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
     stopped = true;
     timings.finish('cancelled');
     routeFlow?.stop();
+    responsePlayback.cancel();
     clearTimeout(expiry); clearTimeout(videoDeadline);
     avatar?.stop(); compositor?.stop(); encoder.reset();
     if (remoteVideo) { remoteVideo.pause(); remoteVideo.srcObject = null; remoteVideo.remove(); remoteVideo = null; }
@@ -222,16 +227,19 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
             // a new round must remain visible even before Stage 3 arrives.
             const speaker = player ? 'player' : 'npc';
             if (!player && (fixedSpeaking || routeFlow?.narrating)) continue;
-            routeFlow?.subtitle(speaker, data);
+            if (player) routeFlow?.subtitle(speaker, data);
             if (routeFlow?.selecting) continue;
             if (!alive()) return;
             const update = captions[speaker].push(data);
             if (!update) continue;
-            if (!player) fixedCaption = '';
             if (!player && routeFlow) {
               const round = String(data.roundId ?? 'legacy');
-              if (audibleCaptionRound === round) setNpcCaption(root, speaker, update.caption || '…');
-              else pendingNpcCaption = { round, text: update.caption || '…' };
+              responsePlayback.start(round);
+              routeFlow.subtitle('npc', { ...data, text: update.caption });
+              if (audibleCaptionRound === round) {
+                fixedCaption = update.caption || '';
+                setNpcCaption(root, speaker, update.caption || '…');
+              } else pendingNpcCaption = { round, text: update.caption || '…' };
             } else setNpcCaption(root, speaker, update.caption || '…');
             captionStatus.textContent = '实时对话字幕';
             update.actions.forEach((action, index) => avatar?.text(9, `角色动作：${action}`, `${update.id}_action_${index}`));
@@ -242,25 +250,35 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
           if (!alive() || fixedSpeaking) return;
           const stage = parsed.data.Stage;
           if (stage?.Code === 4) {
+            responsePlayback.cancel();
             blockAudio = true; encoder.reset(); captions.npc.interrupt(); avatar?.interrupt();
             pendingNpcCaption = null; audibleCaptionRound = null; npcPlaybackRound = null;
           }
           if (stage?.Code === 3 && !routeFlow?.selecting) {
             blockAudio = false; speechStarted = true;
             npcPlaybackRound = String(parsed.data.RoundID ?? parsed.data.RoundId ?? 'legacy');
+            if (routeFlow) responsePlayback.start(npcPlaybackRound, true);
             setStatus('正在回应你…'); revealFinish();
           }
           if (stage?.Code === 2) setStatus('正在思考…');
-          if ([1, 5].includes(stage?.Code) && !root.dataset.departingRoute) setStatus('正在听你说话…');
+          if ([1, 5].includes(stage?.Code) && !root.dataset.departingRoute) {
+            responsePlayback.finishInput(parsed.data.RoundID ?? parsed.data.RoundId);
+            setStatus('正在听你说话…');
+          }
           if (/error|fail|失败|错误/i.test(stage?.Description || '')) fail(new Error('角色语音服务暂不可用，请检查模型与语音配置'));
         }
       });
       engine.setAudioFrameCallback(module.StreamIndex.STREAM_INDEX_MAIN, session.botId, data => {
-        if (alive() && !blockAudio && !fixedSpeaking && !routeFlow?.narrating) avatar?.audio(encoder.push(data));
+        if (alive() && !blockAudio && !fixedSpeaking && !routeFlow?.narrating) {
+          if (routeFlow) responsePlayback.input(data);
+          avatar?.audio(encoder.push(data));
+        }
       }, 1024);
       if (routeFlow) engine.setAudioFrameCallback(module.StreamIndex.STREAM_INDEX_MAIN, session.avatarUserId, data => {
         if (!alive()) return;
-        if (fixedVoice.observeAudio(data) || blockAudio || routeFlow.selecting || !pendingNpcCaption && !npcPlaybackRound) return;
+        if (fixedVoice.observeAudio(data) || blockAudio || routeFlow.selecting) return;
+        responsePlayback.observeAudio(data);
+        if (!pendingNpcCaption && !npcPlaybackRound) return;
         if (pendingNpcCaption && npcPlaybackRound && pendingNpcCaption.round !== npcPlaybackRound) return;
         let sum = 0, count = 0;
         for (const channel of data.channels || []) for (let i = 0; i < channel.length; i += 8) {
@@ -271,6 +289,7 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
         // Preserve the prior turn until the returned audio starts this turn.
         audibleCaptionRound = pendingNpcCaption?.round ?? npcPlaybackRound;
         if (pendingNpcCaption) {
+          fixedCaption = pendingNpcCaption.text;
           setNpcCaption(root, 'npc', pendingNpcCaption.text);
           pendingNpcCaption = null;
         }

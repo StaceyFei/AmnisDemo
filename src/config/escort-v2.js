@@ -1,5 +1,6 @@
 import authored from './escort-v2.json' with { type: 'json' };
 import voice from './escort-voice.json' with { type: 'json' };
+import { dramaPrompt, omitDramaSections } from './drama-prompt.js';
 
 const image = name => new URL(`../assets/drama-authored/escort-v2-${name}.webp`, import.meta.url).href;
 const films = {
@@ -25,31 +26,15 @@ const versioned = (source, revision = voice.revision) => {
 // The document's choice heading was copied from the fantasy theme. Keep its
 // source in JSON, but use the escort premise for the application invitation.
 const choiceHeading = '城里的灯还在等你。带上核心，你将从哪条路出发？';
-const characterPrompt = authored.warden.prompt
+const characterPrompt = omitDramaSections(authored.warden.prompt, ['开场', 'show_branch_options', '送行'])
   .replaceAll('峡谷飞行', '峡谷巡航')
-  .replace(/【开场】[\s\S]*?(?=【select_branch】)/, '')
-  .replace('只有收到工具或前端选路成功结果，才说对应送行台词。', '选路成功后停止生成语音，确认与送行由应用播放。')
-  .replace(/【送行】[\s\S]*?(?=【边界】)/, '');
-const prompt = `${characterPrompt}
-
-【唯一的开场与路线介绍】
-开场白与路线介绍都由应用播放固定语音，你等待玩家开口，不再生成、改写或补说问候和介绍。
-固定问候：${authored.warden.greeting}
-固定介绍：${authored.warden.introduction}
-介绍在问候后自动开始；开始实际说出“你有三个选择”时，应用同步展示卡片。不要提前调用 show_branch_options 或再说一遍介绍。
-玩家可以随时打断或提前选路。被打断后直接回应当前问题，不重新播放整段开场。玩家明确要求再看路线时可以调用 show_branch_options。
-卡片顺序：${authored.branches.map(branch => `${branch.title}=${branch.toolId}`).join('，')}。
-
-【选路后的应用流程】
-select_branch 成功后停止生成语音。应用播放简短确认，保留选中画面至少两秒，随后对应转场视频与老周的祝福同时开始，视频结束自动进入所选路线。
-祝福语已混入视频音轨，应用统一控制播放、进度、静音与字幕，不再生成或重复送行。
-点击卡片与语音选择执行相同流程。不要重复确认或祝福，不声称已经到达能源塔或完成护送。`;
+  .replace('只有收到工具或前端选路成功结果，才说对应送行台词。', '选路成功后停止生成语音，确认与送行由应用播放。');
+const prompt = dramaPrompt(characterPrompt, authored.branches);
 
 export const escortV2 = {
   id: 'extreme', title: '极限护送', genre: '科幻', color: '#d8bd92',
   version: authored.version, sourceRevision: authored.revision,
   worldFirst: true, autoExploreBranch: true,
-  autoIntroduceAfterOpening: true, revealRoutesOnIntroductionStart: true,
   voice,
   narration: {
     opening: { source: versioned(new URL('../assets/drama-authored/escort-v2-opening.mp3', import.meta.url).href), text: authored.warden.greeting },

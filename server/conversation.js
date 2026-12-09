@@ -11,6 +11,7 @@ import { npcReferenceURI, npcReferenceImage } from './npc-reference.js';
 import { createViduAvatar } from './vidu-fetch.js';
 import { dramaTheme, dramaBranch } from '../src/config/interactive-drama.js';
 import { dramaTools } from '../src/config/drama-tools.js';
+import { asrHotwordContext } from '../src/config/asr-hotwords.js';
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -115,10 +116,11 @@ export async function conversation(body) {
     const id = randomBytes(12).toString('hex');
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,
-      task: `task_${id}`, exp, avatar,
+      task: `task_${id}`, exp, avatar, worldId,
       ...(outpost ? { departureBranches: theme.branches.map(({ id, title, toolId }) => ({ id, title, toolId })),
         voice: { speaker: theme.voice.speaker, resource: theme.voice.resource } } : {}),
       npc: limitedText(character?.npc ?? body.world?.npc, 80), role: limitedText(theme?.role || character?.role || body.world?.role, 150),
+      traits: limitedText(character?.traits, 400),
       context: outpost ? theme.warden.prompt : limitedText(body.world?.context, character ? 3000 : 4000)
         + (interactiveDrama ? `。${theme.context}。玩家选择的路线：${branch.title}。当前剧情任务：${branch.task}。${branch.objective}` : character ? `。${character.background}` : '')
         + (worldId === 'museum' ? '。文物苏醒是奇幻设定；介绍藏品与历史时区分史实和想象，不确定的细节应坦诚说明，不能编造考古结论。' : ''),
@@ -175,7 +177,9 @@ export async function conversation(body) {
         // Match Voxie: automatic enrollment (no IdList), V2 processing and verification.
         VoicePrint: { Mode: 1, EnableSV: true, VoiceDuration: 2, Score: 35, ProcessMode: 2, SVMode: 2 } },
       Config: { ASRConfig: { Provider: 'volcano', ProviderParams: { Mode: 'bigmodel', AppId: speech,
-        AccessToken: speechToken, ApiResourceId: 'volc.seedasr.sauc.duration', StreamMode: 2 } },
+        AccessToken: speechToken, ApiResourceId: 'volc.seedasr.sauc.duration', StreamMode: 2, enable_nonstream: true,
+        context: asrHotwordContext(s.worldId) },
+        VADConfig: { AIVAD: true, SilenceTime: 600 } },
       TTSConfig: { Provider: 'volcano_bidirection', IgnoreBracketText: ignoredBracketTypes, ProviderParams: {
         app: { appid: speech, token: speechToken }, audio: { voice_type: s.voice?.speaker || process.env.VOLC_TTS_VOICE || 'zh_female_sajiaoxuemei_uranus_bigtts', speech_rate: 0 },
         ResourceId: s.voice?.resource || process.env.VOLC_TTS_RESOURCE_ID || 'seed-tts-2.0' } },

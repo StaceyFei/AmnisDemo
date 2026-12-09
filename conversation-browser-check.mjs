@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
+import { dramaThemes } from './src/config/interactive-drama.js';
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
 await server.listen();
@@ -38,7 +39,7 @@ await context.addInitScript(() => {
     send(value) {
       if (typeof value !== 'string') {
         window.__signals.push({ pcmBytes: value.byteLength });
-        window.__fakeRtc?.avatarAudio();
+        if (!window.__holdAvatarAudio) window.__fakeRtc?.avatarAudio();
         return;
       }
       const message = JSON.parse(value); window.__signals.push(message);
@@ -76,6 +77,31 @@ await page.route('**/*volcengine*rtc*.js*', route => route.fulfill({ contentType
         video=document.createElement('video');video.muted=true;video.autoplay=true;video.playsInline=true;
         video.srcObject=canvas.captureStream(25);renderDom.append(video);video.play().catch(()=>{});return video;},
       avatarAudio(){pcm.avatar?.({channels:[new Float32Array(1024).fill(.25)],sampleRate:48000});},
+      sendUserBinaryMessage:async()=>{},
+      showRoutes(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('tool',{
+        subscriber_user_id:'player',tool_calls:[{id:crypto.randomUUID(),
+          function:{name:'show_branch_options',arguments:'{}'}}]})});},
+      naturalReply(text,round,tool=false){
+        engine.interrupt();window.__holdAvatarAudio=true;
+        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('subv',{data:[
+          {userId:'player',text:'什么三条路啊？',definite:true,sequence:1,roundId:round+'-player'}]})});
+        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:3},RoundID:round})});
+        if(tool)engine.showRoutes();
+        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('subv',{data:[
+          {userId:'voice',text,definite:true,sequence:1,roundId:round}]})});
+        pcm.voice?.({channels:[new Float32Array(48000).fill(.25)],sampleRate:48000});
+      },
+      async finishNaturalReply(round){
+        emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:5},RoundID:round})});
+        await new Promise(resolve=>{
+          let frames=0;
+          const clock=setInterval(()=>{
+            pcm.avatar?.({channels:[new Float32Array(1024)],sampleRate:48000});
+            if(++frames===50){clearInterval(clock);resolve();}
+          },20);
+        });
+        window.__holdAvatarAudio=false;
+      },
       reply(){emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('conv',{Stage:{Code:3},RoundID:'reply'})});
         emit(events.onRoomBinaryMessageReceived,{userId:'voice',message:tlv('subv',{data:[
           {userId:'player',text:'这里是什么地方',definite:true,sequence:1,roundId:'player'},
@@ -93,7 +119,7 @@ await context.route('**/*', route => {
   if (url.pathname === '/api/seed-world') return route.fulfill({ json: { bound: false, available: false } });
   return route.continue();
 });
-const openWorld = async () => {
+const openWorld = async (themeId = 'shanhai') => {
   await page.goto(base);
   await page.waitForFunction(() => document.querySelector('.login-form,[data-drama-theme="shanhai"]'));
   if (await page.locator('.login-form').count()) {
@@ -101,7 +127,7 @@ const openWorld = async () => {
     await page.locator('#login-password').fill(loginFixture.password);
     await page.locator('.login-submit').click();
   }
-  await page.locator('[data-drama-theme="shanhai"]').click();
+  await page.locator(`[data-drama-theme="${themeId}"]`).click();
   await page.locator('[data-drama-enter]').click();
   await page.locator('.game-stage[data-exploration-phase="active"]').waitFor();
 };
@@ -249,8 +275,37 @@ try {
     } finally { sources.forEach(source => URL.revokeObjectURL(source)); }
   });
   assert.deepEqual(references, { identicalSnapshot: true, changedPicture: true, separateScene: true });
+  // Reproduce the screenshot: the NPC has already offered destinations in
+  // different words, without calling the tool. Returned speech must reveal
+  // cards, and its completion must not append the fixed introduction.
+  for (const theme of dramaThemes) {
+    await openWorld(theme.id); await openChat();
+    await page.waitForFunction(text => window.__signals.some(signal =>
+      signal.type === 10 && signal.payload.text_msg.content === text), theme.narration.opening.text);
+    const text = theme.id === 'shanhai'
+      ? '你初入修行，前面有三条不同的路可以走，分别是仙门问道、秘境寻仙和御剑凌云。'
+      : `不妨先了解${theme.branches[0].title}，也可以去${theme.branches[1].title}，你想先走哪一条？`;
+    const round = `natural-${theme.id}`;
+    await page.evaluate(({ text, round }) => window.__fakeRtc.naturalReply(text, round), { text, round });
+    assert.equal(await page.locator('.route-choice-dialog').count(), 0, 'early subtitles/PCM cannot offer cards');
+    await page.evaluate(() => window.__fakeRtc.avatarAudio());
+    await page.locator('.route-choice-dialog').waitFor();
+    assert.equal(await page.locator('[data-caption="npc"]').textContent(), text);
+    await page.evaluate(round => window.__fakeRtc.finishNaturalReply(round), round);
+    assert.equal(await page.evaluate(intro => window.__signals.some(signal =>
+      signal.type === 10 && signal.payload.text_msg.content === intro), theme.narration.introduction.text), false,
+    `${theme.id}: natural introduction must suppress the fixed one`);
+    await page.locator('.route-choice-close').click();
+    await page.evaluate(() => window.__fakeRtc.showRoutes());
+    assert.equal(await page.locator('.route-choice-dialog').count(), 0, 'late tools cannot reopen cards');
+    await page.locator('.npc-outpost-choices').click();
+    await page.locator('.route-choice-dialog').waitFor();
+    await page.locator('.npc-face-header [data-action="exit-npc-dialogue"]').click();
+    await page.locator('.route-choice-close').click();
+    await waitCleanup();
+  }
   assert.deepEqual(errors, []);
-  console.log('PASS: world prewarming, parallel RTC/Vidu, decoded-frame voice gate, captions/PCM, warm reopening, content/scene cache invalidation, cancellation during join and late-avatar cleanup');
+  console.log('PASS: world prewarming, parallel RTC/Vidu, decoded-frame voice gate, captions/PCM, warm reopening, content/scene cache invalidation, cancellation during join, late-avatar cleanup, all five natural introductions with held audio, no duplicate fixed speech and no automatic card reopening');
   console.log('Fixture startup stages (ms):', JSON.stringify(timing.detail.stages));
 } catch (error) {
   console.error('Browser check state:', await page.evaluate(() => ({

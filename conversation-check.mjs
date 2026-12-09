@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createPcmEncoder, parseRtcMessage, createAvatarSocket } from './src/avatar-protocol.js';
 import { conversation, rtcToken } from './server/conversation.js';
 import { createHmac } from 'node:crypto';
+import { dramaThemes } from './src/config/interactive-drama.js';
+import { avatarPersona } from './src/config/npc-dialogue.js';
 
 const encoder = createPcmEncoder();
 const waveform = Float32Array.from({ length: 48001 }, (_, i) => Math.sin(i * 2 * Math.PI * 440 / 48000));
@@ -74,12 +76,59 @@ try {
   assert.equal(avatar.liveId, '9007199254740993123', 'Vidu int64 survives parsing');
   assert.equal(requests[0].body.model, 'vidu-s2');
   assert.equal(requests[0].body.customer_rtc.user_id, s.avatarUserId);
+  assert.ok(requests[0].body.persona.startsWith('【最高优先级：无字画面】'),
+    'the shared renderer constraint also covers non-drama NPCs');
   await conversation({ action: 'start', ticket: s.ticket });
   assert.equal(requests[1].body.AgentConfig.TargetUserId[0], s.userId);
   assert.equal(requests[1].body.AgentConfig.EnableConversationStateCallback, true);
   assert.equal(requests[1].body.Config.SubtitleConfig.SubtitleMode, 1);
+  assert.deepEqual(requests[1].body.Config.ASRConfig.VADConfig, { AIVAD: true, SilenceTime: 600 });
   await conversation({ action: 'stop', ticket: s.ticket });
   assert.equal(requests[2].body.TaskId, requests[1].body.TaskId);
+  // Inspect the signed outgoing request for every current theme, not only the
+  // vocabulary helper, so missing/wrongly nested API fields are caught.
+  const allNames = [...new Set(dramaThemes.flatMap(theme => [
+    theme.title, theme.introWorld.title,
+    ...theme.branches.flatMap(branch => [branch.title, branch.choiceTitle]),
+  ]))];
+  for (const theme of dramaThemes) {
+    const prepared = await conversation({ action: 'prepare', world: {
+      id: theme.worldId, themeId: theme.id, scene: theme.introWorld.startScene,
+    } });
+    await conversation({ action: 'avatar', ticket: prepared.ticket });
+    const persona = requests.at(-1).body.persona;
+    assert.ok(persona.startsWith('【最高优先级：无字画面】'), `${theme.id}: visual rule has first priority`);
+    assert.ok(persona.includes(theme.warden.npc), 'the visual prompt retains character identity');
+    assert.ok(persona.includes('No subtitles, captions, text overlays'));
+    assert.ok(!persona.includes('show_branch_options') && !persona.includes('select_branch'),
+      'dialogue/tool instructions belong only to the voice model');
+    assert.ok(!persona.includes(theme.narration.introduction.text), 'do not give Vidu a subtitle script');
+    await conversation({ action: 'start', ticket: prepared.ticket });
+    assert.deepEqual(requests.at(-1).body.Config.ASRConfig.VADConfig, { AIVAD: true, SilenceTime: 600 },
+      `${theme.id}: semantic VAD is nested under ASRConfig`);
+    assert.ok(requests.at(-1).body.Config.LLMConfig.SystemMessages[0].includes('show_branch_options'),
+      'the voice model retains its complete dialogue rules');
+    const params = requests.at(-1).body.Config.ASRConfig.ProviderParams;
+    assert.equal(params.StreamMode, 2);
+    assert.equal(params.enable_nonstream, true, 'hotwords retain two-pass recognition');
+    assert.equal(typeof params.context, 'string', 'RTC expects serialized JSON');
+    const context = JSON.parse(params.context);
+    const words = context.hotwords.map(item => {
+      assert.deepEqual(Object.keys(item), ['word']);
+      return item.word;
+    });
+    assert.equal(new Set(words).size, words.length, 'no duplicate hotwords');
+    for (const name of allNames) assert.ok(words.includes(name), `${theme.id}: missing ${name}`);
+    const otherTheme = dramaThemes.find(item => item.id !== theme.id);
+    assert.ok(words.indexOf(theme.branches[0].title) < words.indexOf(otherTheme.title),
+      'current destinations precede other themes if the provider truncates');
+    if (theme.id === 'shanhai') {
+      assert.equal(words[0], '御剑', 'the reported homophone gets first priority');
+      assert.ok(words.includes('御剑凌云'));
+      assert.ok(!words.includes('遇见'), 'do not boost the mistaken homophone');
+    }
+    assert.ok(!context.correct_words, 'normal uses of homophones must remain intact');
+  }
   await assert.rejects(conversation({ action: 'start', ticket: s.ticket + 'tampered' }), /凭据无效/);
   delete process.env.VIDU_API_KEY;
   await assert.rejects(conversation({ action: 'prepare', world: {} }), /VIDU_API_KEY/);
@@ -87,4 +136,12 @@ try {
   globalThis.fetch = realFetch;
   for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
 }
-console.log('PASS: PCM continuity, TLV captions, Vidu handshake/interrupt/hangup, RTC token, session isolation, int64 and signed API lifecycle');
+for (const avatar of [{}, { chroma_key: '#00ff00' }, { render_mode: 'scene', sceneReferenceDigest: 'fixture' }]) {
+  const persona = avatarPersona({ npc: '测试角色', role: '旅途引路人', traits: '沉稳',
+    context: 'voice-only-story-and-tool-instructions', avatar });
+  assert.ok(persona.startsWith('【最高优先级：无字画面】'));
+  assert.ok(!persona.includes('voice-only-story-and-tool-instructions'));
+  if (avatar.chroma_key) assert.ok(persona.includes('纯绿色 #00ff00'));
+  if (avatar.render_mode === 'scene') assert.ok(persona.includes('不推拉镜头'));
+}
+console.log('PASS: PCM continuity, TLV captions, Vidu handshake/interrupt/hangup, RTC token, session isolation, int64, signed API lifecycle, all five themes ASR hotwords/AIVAD and shared text-free avatar prompts');

@@ -1,5 +1,6 @@
 import authored from './cultivation-v2.json' with { type: 'json' };
 import voice from './cultivation-voice.json' with { type: 'json' };
+import { dramaPrompt, omitDramaSections } from './drama-prompt.js';
 
 const image = name => new URL(`../assets/drama-authored/cultivation-v2-${name}.webp`, import.meta.url).href;
 const films = {
@@ -22,13 +23,8 @@ const versioned = source => {
   url.searchParams.set('v', voice.blessingRevision);
   return url.href;
 };
-const prompt = `${authored.warden.prompt}
-
-应用首轮固定流程：数字人准备完成后播放指定开场白。玩家未打断时，应用先展示卡片，再自动播放固定路线介绍。应用已播放的内容不要重复。
-指定开场白：${authored.warden.greeting}
-指定路线介绍：${authored.warden.introduction}
-卡片顺序：${authored.branches.map(branch => `${branch.title}=${branch.toolId}`).join('，')}。
-select_branch 成功后，不再生成语音。应用负责结束通话、播放固定选择回应，保留选中画面至少两秒且回应结束后直接播放对应视频，随后进入探索。`;
+const prompt = dramaPrompt(omitDramaSections(authored.warden.prompt,
+  ['开场', '展示卡片', '提交选择', '用户点击卡片']), authored.branches);
 
 export const cultivationV2 = {
   id: 'shanhai', title: '一念仙途', genre: '修仙', color: '#a6d9c8',

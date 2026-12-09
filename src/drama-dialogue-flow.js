@@ -1,39 +1,55 @@
 import { selectedDramaRoute, uncertainDramaChoice } from './drama-route-confirmation.js';
 import { internalRouteId, routeIds } from './config/drama-tools.js';
+import { introducesDramaRoutes } from './drama-route-introduction.js';
 
 const key = value => value === undefined || value === null ? null : String(value);
 
 export function createDramaDialogueFlow({
   branches, playNarration, cancelNarration, sendToolResult,
-  onOffer, onSelection, onError, revealRoutesOnIntroductionStart = false,
-  autoIntroduceAfterOpening = true,
+  onOffer, onSelection, onError,
 }) {
   let stopped = false, ready = false, offered = false, selected = null;
   let latestPlayer = '', playerRound = null;
-  let playerInterrupted = false, narration = null, introduced = false;
+  let playerInterrupted = false, narration = null, introduction = 'not_started';
+  let response = null, offerRequested = false;
   const handled = new Map();
   function stop() { stopped = true; cancelNarration(); }
-  const status = () => ({ status: selected ? 'selected' : offered ? 'shown' : 'prepared',
+  const status = () => ({ status: selected ? 'selected' : offered ? 'shown' : offerRequested ? 'queued' : 'prepared',
     branch_id: selected ? branches.find(branch => branch.id === selected)?.toolId || routeIds[selected] : null,
-    instruction: revealRoutesOnIntroductionStart && !offered && !playerInterrupted
-      ? '固定开场尚未到展示时刻。应用会在实际开始说“你有三个选择”时展示卡片；不要提前展示，也不要重复生成开场或路线介绍，等待玩家提问或选择。'
-      : '应用负责固定路线介绍语音、卡片展示和转场。不要重复生成路线介绍或告别，等待玩家提问或选择。' });
-  function offer() { if (!stopped) { offered = true; onOffer(); } }
+    introduction, cards_offered: offered,
+    instruction: offered
+      ? '路线已引出，卡片已自动展示过。不要再总览、推荐一遍或重开卡片；只回答玩家尚未回答的新问题。选择成功后停止生成语音。'
+      : playerInterrupted && !narration
+        ? '先回应玩家，再自然引出可去的路线或邀请选路。卡片跟随这段回应的实际播放展开，已表达过的引导不要复述，应用不会再补播同义介绍。工具结果不是新问题。'
+        : '应用正在负责固定问候或路线介绍，在介绍实际起播时展开卡片。不要补说或重复生成介绍，等待玩家开口。' });
+  function offer() { if (!stopped && !offered) { offered = true; onOffer(); } }
+  function currentResponse(round) {
+    round = key(round) ?? 'legacy';
+    if (response?.round !== round) response = { round, audible: false, introduces: false };
+    return response;
+  }
+  function offerNaturalIntroduction() {
+    if (stopped || selected || narration || introduction !== 'not_started' ||
+      !response?.audible || !(response.introduces || offerRequested)) return;
+    // "Introduced" means the route invitation has been heard, not that a
+    // particular recording or exact wording has played to completion.
+    introduction = 'completed'; offerRequested = false; offer();
+  }
   function introduce() {
-    if (stopped || selected || narration) return;
-    narration = 'introduction'; introduced = true;
-    if (revealRoutesOnIntroductionStart) {
-      // PCM submission precedes the audible avatar response. Reveal only
-      // when narrationStarted reports that the returned audio has begun.
-      void playNarration('introduction');
-      return;
-    }
-    // The application renders the cards before it starts this fixed track.
-    offer();
-    void (async () => {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      if (!stopped && !selected && narration === 'introduction') void playNarration('introduction');
-    })();
+    if (stopped || selected || narration || introduction !== 'not_started') return;
+    narration = 'introduction'; introduction = 'queued';
+    // PCM submission precedes the audible avatar response in every theme.
+    // narrationStarted reveals the cards when the returned audio begins.
+    void playNarration('introduction');
+  }
+  function interrupt() {
+    playerInterrupted = true;
+    response = null; offerRequested = false;
+    // Queued PCM has not yet been heard. It may be introduced after the reply;
+    // an introduction already heard must never restart after an interruption.
+    if (narration === 'introduction') introduction = introduction === 'queued' ? 'not_started' : 'interrupted';
+    narration = null;
+    cancelNarration();
   }
   async function selectRoute(id, acknowledge) {
     if (stopped || !branches.some(branch => branch.id === id)) return false;
@@ -54,35 +70,26 @@ export function createDramaDialogueFlow({
   function subtitle(speaker, data) {
     if (stopped || selected) return;
     if (speaker === 'player') {
-      if (data.text) {
-        playerInterrupted = true;
-        cancelNarration(); narration = null;
-      }
+      if (data.text) interrupt();
       if (!data.definite) return;
       const round = key(data.roundId), text = String(data.text || '');
       if (round !== playerRound) { playerRound = round; latestPlayer = ''; }
       latestPlayer = text.startsWith(latestPlayer) ? text : latestPlayer.endsWith(text) ? latestPlayer : latestPlayer + text;
-      if ((autoIntroduceAfterOpening || introduced) &&
-        /看看(?:选项|路线|卡片)|有哪些(?:地方|目的地|路线|选项)|有什么(?:地方|路线|选项)|展示(?:选项|卡片)|看(?:一下)?选项/.test(latestPlayer)) offer();
       // Let the FC evaluate the complete turn, including a late correction.
       // A final ASR fragment is not necessarily the end of the player's turn.
       return;
     }
-    // Model subtitles can arrive ahead of sound and include the whole turn.
-    // They must not advance the application's fixed opening sequence.
-    if (narration || !autoIntroduceAfterOpening && !introduced ||
-      revealRoutesOnIntroductionStart && !ready && !playerInterrupted) return;
-    const text = String(data.text || '');
-    if (branches.some(branch => text.includes(branch.title)) ||
-      /三条路|三个选择|选择目的地|这三张卡片/.test(text)) offer();
+    if (narration || introduction !== 'not_started') return;
+    const record = currentResponse(data.roundId);
+    record.introduces ||= introducesDramaRoutes(data.text, branches);
+    // Subtitles can lead Vidu audio by seconds. Hold the cue until this
+    // response is actually audible, including when audio arrives first.
+    offerNaturalIntroduction();
   }
   function stage(data) {
     if (stopped || selected) return;
     const code = data.Stage?.Code;
-    if (code === 4) {
-      playerInterrupted = true;
-      cancelNarration(); narration = null;
-    }
+    if (code === 4) interrupt();
   }
   async function tools(payload, userId) {
     if (stopped || !payload || payload.subscriber_user_id && payload.subscriber_user_id !== userId || !Array.isArray(payload.tool_calls)) return;
@@ -95,14 +102,10 @@ export function createDramaDialogueFlow({
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('函数参数无效');
           if (call.function?.name === 'show_branch_options') {
             if (Object.keys(args).length) throw new Error('展示选项不接受参数');
-            const awaitingIntroduction = revealRoutesOnIntroductionStart && !offered
-              && (narration === 'introduction' || !playerInterrupted && (!ready || narration !== null));
-            if (!selected && !awaitingIntroduction) {
-              // Some authored stories leave a response after the greeting.
-              // The model requests the first introduction; the app owns its
-              // exact voice and reveals cards on the returned audible track.
-              if (!autoIntroduceAfterOpening && !introduced) introduce();
-              else offer();
+            // Treat this as the model's semantic signal, while still waiting
+            // for actual playback. Tool retries cannot reopen dismissed cards.
+            if (!narration && introduction === 'not_started') {
+              offerRequested = true; offerNaturalIntroduction();
             }
             await sendToolResult(call.id, status()); return;
           }
@@ -131,18 +134,36 @@ export function createDramaDialogueFlow({
     }
   }
   return {
-    start() { if (ready || stopped) return; ready = true; narration = 'opening'; void playNarration(narration); },
+    start() {
+      if (ready || stopped) return;
+      ready = true;
+      if (!playerInterrupted) { narration = 'opening'; void playNarration(narration); }
+    },
     narrationStarted(kind) {
-      if (!stopped && !selected && narration === kind && kind === 'introduction'
-        && revealRoutesOnIntroductionStart) offer();
+      if (!stopped && !selected && narration === kind && kind === 'introduction') {
+        introduction = 'speaking'; offer();
+      }
     },
     narrationEnded(kind) {
       if (stopped || selected || narration !== kind) return;
       narration = null;
-      if (kind === 'opening' && !playerInterrupted && autoIntroduceAfterOpening) introduce();
+      if (kind === 'introduction') introduction = 'completed';
+      if (kind === 'opening' && !playerInterrupted) introduce();
+    },
+    responseStarted(round) {
+      if (stopped || selected || narration) return;
+      currentResponse(round).audible = true;
+      offerNaturalIntroduction();
+    },
+    responseEnded(round) {
+      if (response && round !== undefined && response.round !== key(round)) return;
+      // Fixed narration is only a fallback when the reply did not already
+      // introduce the routes in its own words.
+      if (ready && playerInterrupted) introduce();
     },
     narrationError(error) { if (!stopped) { narration = null; onError(error); } },
     stop, selectRoute, subtitle, stage, tools,
     get narrating() { return narration !== null; },
+    get awaitingResponse() { return playerInterrupted && introduction === 'not_started' && !narration && !selected && !stopped; },
     get selecting() { return selected !== null; } };
 }

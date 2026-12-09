@@ -87,16 +87,16 @@
       "textSha256": "91cd9ddceb204e92184c8389fe9d262cd98e03b9a8c23bdb56ac2f61b8fe85f3",
       "audioSha256": "7d32221d6d7a4eb08102b5cef8062e13768cdc5b3e7f6c07025a977cb65dca4b",
       "duration": 7.272,
-      "sourceVideoSha256": "37004f978a22a9d552c9c20bc4d77691299ce2da5829bf55b2ba555cdac45ba1",
-      "videoSha256": "45ffb4f80a6432102d278cb9937abaff7ebf76ee31c4033eeaa20a665d6356ab",
+      "sourceVideoSha256": "264a543e46ccb8eba3bd031f848bff17bcd9914749d6258ef56ba2b925dea7cb",
+      "videoSha256": "c0f9d4e306da5b7191c54dc3fddc235270963a6310aa0c4a22c23d54bfb9b5d2",
       "playbackEncoding": {
         "codec": "h264",
         "profile": "High",
         "pixelFormat": "yuv420p",
-        "sourcePixelFormat": "yuv420p10le",
-        "audio": "unchanged"
+        "sourcePixelFormat": "yuv420p",
+        "audio": "original music and ambience mixed with existing blessing at t=0"
       }
     }
   },
-  "blessingRevision": "c8ae4ef9763254c0"
+  "blessingRevision": "c0f9d4e306da5b71"
 }
