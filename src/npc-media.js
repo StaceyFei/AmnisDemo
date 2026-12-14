@@ -29,7 +29,21 @@ export function createNpcMedia() {
     audio?.close().catch(() => {}); audio = null;
     return shutdown || Promise.resolve();
   }
-  async function enable(root, world) {
+  function enablePlayer(settings) {
+    if (settings && activeRoot?.isConnected) {
+      activeRoot.classList.add('player-view-expanded');
+      return playerMedia.enable(activeRoot.querySelector('.npc-player-preview'), {
+        ...settings, backgroundSource: settings.backgroundSource || backgroundSource,
+      });
+    }
+  }
+  function preload(world, settings) {
+    return Promise.allSettled([
+      preloadNpcConversation(world),
+      ...(settings ? [playerMedia.preload({ ...settings, backgroundSource: settings.backgroundSource || world.backgroundSource })] : []),
+    ]);
+  }
+  async function enable(root, world, playerSettings) {
     const button = root.querySelector('[data-action="enable-npc-media"]');
     const status = root.querySelector('.npc-media-status');
     if (!button || button.disabled || stream) return;
@@ -43,11 +57,24 @@ export function createNpcMedia() {
     let acquired;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
+      // Start both pipelines on entering chat. Camera permission/rendering is
+      // independent of the NPC; reference and avatar creation can overlap mic permission.
+      void enablePlayer(playerSettings);
       // Preserve speaker features for server-side voiceprint enrollment; retain echo cancellation.
-      acquired = await timings.track('microphone', () => navigator.mediaDevices.getUserMedia({
+      const microphone = timings.track('microphone', () => navigator.mediaDevices.getUserMedia({
         audio: { noiseSuppression: false, echoCancellation: true },
         video: false,
       }));
+      conversation = createNpcConversation(root, microphone, world, error => {
+        if (token !== generation || !root.isConnected) return;
+        stop();
+        root.classList.remove('media-active', 'avatar-live');
+        button.hidden = false; button.disabled = false; button.textContent = '重新连入对话';
+        status.textContent = error.message;
+        root.querySelector('.npc-caption-status').textContent = '实时对话尚未连接';
+        root.querySelector('.npc-model-note').textContent = '重新连入后显示角色实时画面';
+      }, timings);
+      acquired = await microphone;
       if (token !== generation || !root.isConnected) { acquired.getTracks().forEach(track => track.stop()); return; }
       stream = acquired;
       root.dataset.micMuted = 'false';
@@ -57,18 +84,10 @@ export function createNpcMedia() {
         mic.setAttribute('aria-label', '关闭麦克风'); mic.title = '关闭麦克风';
       }
       root.classList.add('media-active'); button.hidden = true;
-      root.querySelectorAll('[data-action="enable-npc-player-media"]').forEach(button => { button.disabled = false; });
-      status.textContent = '正在连接角色…';
+      root.querySelectorAll('[data-action="enable-npc-player-media"]').forEach(button => {
+        if (!button.hasAttribute('aria-busy')) button.disabled = false;
+      });
       root.querySelector('.npc-model-note').textContent = '角色连接后开启实时回应';
-      conversation = createNpcConversation(root, stream, world, error => {
-        if (token !== generation || !root.isConnected) return;
-        stop();
-        root.classList.remove('media-active', 'avatar-live');
-        button.hidden = false; button.disabled = false; button.textContent = '重新连入对话';
-        status.textContent = error.message;
-        root.querySelector('.npc-caption-status').textContent = '实时对话尚未连接';
-        root.querySelector('.npc-model-note').textContent = '重新连入后显示角色实时画面';
-      }, timings);
       stream.getTracks().forEach(track => track.addEventListener('ended', () => {
         if (token !== generation) return;
         stop(); root.classList.remove('media-active');
@@ -109,7 +128,7 @@ export function createNpcMedia() {
     }
   }
   window.addEventListener('pagehide', stop);
-  return { enable, stop,
+  return { enable, stop, preload,
     toggleMicrophone: () => {
       if (!stream || !activeRoot?.isConnected || activeRoot.dataset.departingRoute) return;
       const muted = activeRoot.dataset.micMuted !== 'true';
@@ -122,14 +141,7 @@ export function createNpcMedia() {
       setNpcStatus(activeRoot, activeRoot.dataset.callStatus || '面对面交谈');
     },
     selectRoute: id => conversation?.selectRoute(id) || Promise.resolve(false),
-    enablePlayer: settings => {
-      if (stream && activeRoot?.isConnected) {
-        activeRoot.classList.add('player-view-expanded');
-        return playerMedia.enable(activeRoot.querySelector('.npc-player-preview'), {
-          ...settings, backgroundSource: settings.backgroundSource || backgroundSource,
-        });
-      }
-    },
+    enablePlayer,
     stopPlayer: () => {
       playerMedia.stop();
       activeRoot?.classList.remove('player-view-expanded');

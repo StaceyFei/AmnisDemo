@@ -6,14 +6,18 @@ const key = value => value === undefined || value === null ? null : String(value
 
 export function createDramaDialogueFlow({
   branches, playNarration, cancelNarration, sendToolResult,
-  onOffer, onSelection, onError,
+  onOffer, onSelection, onError, introductionSilenceMs = 2000,
 }) {
   let stopped = false, ready = false, offered = false, selected = null;
   let latestPlayer = '', playerRound = null;
   let playerInterrupted = false, narration = null, introduction = 'not_started';
   let response = null, offerRequested = false;
+  let introductionTimer = null;
   const handled = new Map();
-  function stop() { stopped = true; cancelNarration(); }
+  function clearIntroductionWait() {
+    clearTimeout(introductionTimer); introductionTimer = null;
+  }
+  function stop() { stopped = true; clearIntroductionWait(); cancelNarration(); }
   const status = () => ({ status: selected ? 'selected' : offered ? 'shown' : offerRequested ? 'queued' : 'prepared',
     branch_id: selected ? branches.find(branch => branch.id === selected)?.toolId || routeIds[selected] : null,
     introduction, cards_offered: offered,
@@ -33,16 +37,29 @@ export function createDramaDialogueFlow({
       !response?.audible || !(response.introduces || offerRequested)) return;
     // "Introduced" means the route invitation has been heard, not that a
     // particular recording or exact wording has played to completion.
+    clearIntroductionWait();
     introduction = 'completed'; offerRequested = false; offer();
   }
   function introduce() {
     if (stopped || selected || narration || introduction !== 'not_started') return;
+    clearIntroductionWait();
     narration = 'introduction'; introduction = 'queued';
     // PCM submission precedes the audible avatar response in every theme.
     // narrationStarted reveals the cards when the returned audio begins.
     void playNarration('introduction');
   }
+  function waitToIntroduce() {
+    if (stopped || selected || narration || introduction !== 'not_started') return;
+    clearIntroductionWait();
+    // Start the pause after the avatar's audible turn ends, so the player
+    // gets time to speak before the fixed fallback takes another turn.
+    introductionTimer = setTimeout(() => {
+      introductionTimer = null;
+      introduce();
+    }, introductionSilenceMs);
+  }
   function interrupt() {
+    clearIntroductionWait();
     playerInterrupted = true;
     response = null; offerRequested = false;
     // Queued PCM has not yet been heard. It may be introduced after the reply;
@@ -54,6 +71,7 @@ export function createDramaDialogueFlow({
   async function selectRoute(id, acknowledge) {
     if (stopped || !branches.some(branch => branch.id === id)) return false;
     if (selected) return selected === id;
+    clearIntroductionWait();
     selected = id; cancelNarration(); narration = null;
     offer();
     try {
@@ -90,6 +108,9 @@ export function createDramaDialogueFlow({
     if (stopped || selected) return;
     const code = data.Stage?.Code;
     if (code === 4) interrupt();
+    // The service can begin thinking/responding before subtitles or returned
+    // avatar audio arrive. Do not fire a pending fallback during that gap.
+    if ([2, 3].includes(code)) clearIntroductionWait();
   }
   async function tools(payload, userId) {
     if (stopped || !payload || payload.subscriber_user_id && payload.subscriber_user_id !== userId || !Array.isArray(payload.tool_calls)) return;
@@ -148,10 +169,11 @@ export function createDramaDialogueFlow({
       if (stopped || selected || narration !== kind) return;
       narration = null;
       if (kind === 'introduction') introduction = 'completed';
-      if (kind === 'opening' && !playerInterrupted) introduce();
+      if (kind === 'opening' && !playerInterrupted) waitToIntroduce();
     },
     responseStarted(round) {
       if (stopped || selected || narration) return;
+      clearIntroductionWait();
       currentResponse(round).audible = true;
       offerNaturalIntroduction();
     },
@@ -159,9 +181,9 @@ export function createDramaDialogueFlow({
       if (response && round !== undefined && response.round !== key(round)) return;
       // Fixed narration is only a fallback when the reply did not already
       // introduce the routes in its own words.
-      if (ready && playerInterrupted) introduce();
+      if (ready && playerInterrupted) waitToIntroduce();
     },
-    narrationError(error) { if (!stopped) { narration = null; onError(error); } },
+    narrationError(error) { if (!stopped) { clearIntroductionWait(); narration = null; onError(error); } },
     stop, selectRoute, subtitle, stage, tools,
     get narrating() { return narration !== null; },
     get awaitingResponse() { return playerInterrupted && introduction === 'not_started' && !narration && !selected && !stopped; },

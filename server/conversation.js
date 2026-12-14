@@ -12,6 +12,7 @@ import { createViduAvatar } from './vidu-fetch.js';
 import { dramaTheme, dramaBranch } from '../src/config/interactive-drama.js';
 import { dramaTools } from '../src/config/drama-tools.js';
 import { asrHotwordContext } from '../src/config/asr-hotwords.js';
+import registeredAvatars from '../src/config/vidu-avatars.json' with { type: 'json' };
 
 const bigJSON = JSONbig({ storeAsString: true });
 const required = ['VOLC_ACCESS_KEY_ID', 'VOLC_SECRET_KEY', 'RTC_APP_ID', 'RTC_APP_KEY', 'VOLC_SPEECH_APP_ID', 'VOLC_SPEECH_ACCESS_TOKEN', 'ARK_ENDPOINT_ID', 'VIDU_API_KEY'];
@@ -54,7 +55,7 @@ export async function voiceAPI(action, body) {
   }
   return result.Result;
 }
-function avatarFor(worldId, character, sceneReferenceDigest) {
+function avatarFor(worldId, character, sceneReferenceDigest, registeredAvatar) {
   let map;
   try { map = JSON.parse(process.env.VIDU_AVATARS_JSON || '{}'); }
   catch { throw fail('数字人形象配置无效，请检查 VIDU_AVATARS_JSON', 503); }
@@ -66,6 +67,8 @@ function avatarFor(worldId, character, sceneReferenceDigest) {
   const retiredArtwork = sceneReferenceDigest && character?.previousPortraitSource
     && legacyAvatar?.avatar_id === character?.vidu?.avatar_id;
   const avatar = (character && map[`${worldId}:${character.characterId}`])
+    // Fixed theme guides reuse a pre-registered asset in every new live.
+    || registeredAvatar
     // Legacy world keys are unambiguous only in worlds with a single NPC.
     || (!retiredArtwork ? legacyAvatar : null)
     // A current-map reference supersedes historical built-in art, while
@@ -112,7 +115,11 @@ export async function conversation(body) {
     if (character && body.world?.characterId && body.world.characterId !== character.characterId) throw fail('NPC 与当前世界不匹配，请重新进入场景');
     if (body.sceneReferenceDigest !== undefined && (typeof body.sceneReferenceDigest !== 'string'
       || !/^[a-f0-9]{64}$/.test(body.sceneReferenceDigest))) throw fail('角色参考画面凭据无效');
-    const avatar = avatarFor(worldId, character, body.sceneReferenceDigest);
+    // Resolve fixed assets only after validating the theme, scene and identity.
+    // Custom worlds and other NPCs keep their current scene-reference behavior.
+    const registered = outpost ? registeredAvatars[`${worldId}:${character.characterId}`] : null;
+    const avatar = avatarFor(worldId, character, body.sceneReferenceDigest,
+      registered?.status === 'success' ? { avatar_id: registered.avatarId, render_mode: registered.renderMode } : null);
     const id = randomBytes(12).toString('hex');
     const exp = Date.now() + 10 * 60 * 1000;
     const session = { room: `dc_${id}`, user: `player_${id}`, bot: `voice_${id}`, avatarUser: `avatar_${id}`,

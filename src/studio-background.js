@@ -3,17 +3,48 @@ import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 import { captureScenePhoto } from './scene-photo.js';
 
+let modelAssets;
+const backgrounds = new Map();
+function loadBackground(source) {
+  if (backgrounds.has(source)) return backgrounds.get(source);
+  const pending = (async () => {
+    const response = await fetch(source, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('对话背景加载失败，请重试实时形象');
+    const blob = await response.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('对话背景图片不可用');
+    return blob;
+  })().catch(error => {
+    if (backgrounds.get(source) === pending) backgrounds.delete(source);
+    throw error;
+  });
+  // Snapshots belong to the current dialogue; don't retain revoked blob URLs.
+  if (!source.startsWith('blob:')) {
+    backgrounds.set(source, pending);
+    if (backgrounds.size > 2) backgrounds.delete(backgrounds.keys().next().value);
+  }
+  return pending;
+}
+
+export function preloadStudioBackground(backgroundSource) {
+  // Warm downloads and code, without opening the camera or running segmentation.
+  modelAssets ||= Promise.all([
+    import('@mediapipe/tasks-vision'),
+    ...[segmentationModelUrl, wasmLoaderPath, wasmBinaryPath].map(async url => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('人物背景组件加载失败');
+      await response.arrayBuffer();
+    }),
+  ]).catch(error => { modelAssets = null; throw error; });
+  return Promise.allSettled([modelAssets, ...(backgroundSource ? [loadBackground(backgroundSource)] : [])]);
+}
+
 // Replace only the incoming camera background. Vidu performs the actual
 // subject replacement, preserving this world scene behind the generated role.
 export async function startStudioBackground(video, stage, alive, onError, { frameRate = 20, segmentationRate = 10, backgroundSource } = {}) {
   // An authored rendering background takes priority over the current map.
   let blob;
-  if (backgroundSource) {
-    const response = await fetch(backgroundSource, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error('对话背景加载失败，请重试实时形象');
-    blob = await response.blob();
-    if (!blob.type.startsWith('image/')) throw new Error('对话背景图片不可用');
-  } else blob = await captureScenePhoto(stage, { backgroundOnly: true, pixelRatio: 1 });
+  if (backgroundSource) blob = await loadBackground(backgroundSource);
+  else blob = await captureScenePhoto(stage, { backgroundOnly: true, pixelRatio: 1 });
   if (!alive()) return null;
   const background = await createImageBitmap(blob);
   let segmenter;

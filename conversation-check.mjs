@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { createPcmEncoder, parseRtcMessage, createAvatarSocket } from './src/avatar-protocol.js';
 import { conversation, rtcToken } from './server/conversation.js';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { dramaThemes } from './src/config/interactive-drama.js';
 import { avatarPersona } from './src/config/npc-dialogue.js';
+import registeredAvatars from './src/config/vidu-avatars.json' with { type: 'json' };
 
 const encoder = createPcmEncoder();
 const waveform = Float32Array.from({ length: 48001 }, (_, i) => Math.sin(i * 2 * Math.PI * 440 / 48000));
@@ -92,10 +94,26 @@ try {
     ...theme.branches.flatMap(branch => [branch.title, branch.choiceTitle]),
   ]))];
   for (const theme of dramaThemes) {
+    const registered = registeredAvatars[`${theme.worldId}:${theme.warden.characterId}`];
+    assert.equal(registered.status, 'success');
+    assert.equal(typeof registered.avatarId, 'string', 'Vidu IDs must not lose int64 precision');
+    assert.equal(createHash('sha256').update(readFileSync(new URL(theme.warden.portraitSource))).digest('hex'),
+      registered.previewSha256, `${theme.id}: a changed portrait needs a newly registered asset`);
+    assert.equal(createHash('sha256').update(readFileSync(new URL(registered.source, import.meta.url))).digest('hex'),
+      registered.sha256, `${theme.id}: preserve the exact uploaded source`);
     const prepared = await conversation({ action: 'prepare', world: {
       id: theme.worldId, themeId: theme.id, scene: theme.introWorld.startScene,
-    } });
+    }, sceneReferenceDigest: 'a'.repeat(64) });
+    assert.equal(prepared.usesSceneReference, false, `${theme.id}: use the registered asset even if the client composed a preview`);
+    assert.equal(prepared.avatarRenderMode, 'scene');
     await conversation({ action: 'avatar', ticket: prepared.ticket });
+    assert.equal(requests.at(-1).body.avatar_id, registered.avatarId, `${theme.id}: reuse the saved Vidu ID`);
+    assert.equal(Object.hasOwn(requests.at(-1).body, 'image_uri'), false, 'Do not upload the image again for a fixed NPC');
+    const reopened = await conversation({ action: 'prepare', world: {
+      id: theme.worldId, themeId: theme.id, scene: theme.introWorld.startScene,
+    } });
+    await conversation({ action: 'avatar', ticket: reopened.ticket });
+    assert.equal(requests.at(-1).body.avatar_id, registered.avatarId, 'Reopening uses the same asset in a fresh live');
     const persona = requests.at(-1).body.persona;
     assert.ok(persona.startsWith('【最高优先级：无字画面】'), `${theme.id}: visual rule has first priority`);
     assert.ok(persona.includes(theme.warden.npc), 'the visual prompt retains character identity');
@@ -129,6 +147,20 @@ try {
     }
     assert.ok(!context.correct_words, 'normal uses of homophones must remain intact');
   }
+  assert.equal(new Set(Object.values(registeredAvatars).map(item => item.avatarId)).size, dramaThemes.length);
+  const dynamic = await conversation({ action: 'prepare', world: {
+    id: 'custom-reference', npc: '自定义角色', role: '引路人',
+  }, sceneReferenceDigest: 'b'.repeat(64) });
+  assert.equal(dynamic.usesSceneReference, true, 'Custom scenes still use their current reference');
+  const theme = dramaThemes[0];
+  process.env.VIDU_AVATARS_JSON = JSON.stringify({
+    [`${theme.worldId}:${theme.warden.characterId}`]: { avatar_id: 'deployment-override', render_mode: 'scene' },
+  });
+  const override = await conversation({ action: 'prepare', world: {
+    id: theme.worldId, themeId: theme.id, scene: theme.introWorld.startScene,
+  } });
+  await conversation({ action: 'avatar', ticket: override.ticket });
+  assert.equal(requests.at(-1).body.avatar_id, 'deployment-override', 'Explicit per-NPC overrides retain priority');
   await assert.rejects(conversation({ action: 'start', ticket: s.ticket + 'tampered' }), /凭据无效/);
   delete process.env.VIDU_API_KEY;
   await assert.rejects(conversation({ action: 'prepare', world: {} }), /VIDU_API_KEY/);
@@ -144,4 +176,4 @@ for (const avatar of [{}, { chroma_key: '#00ff00' }, { render_mode: 'scene', sce
   if (avatar.chroma_key) assert.ok(persona.includes('纯绿色 #00ff00'));
   if (avatar.render_mode === 'scene') assert.ok(persona.includes('不推拉镜头'));
 }
-console.log('PASS: PCM continuity, TLV captions, Vidu handshake/interrupt/hangup, RTC token, session isolation, int64, signed API lifecycle, all five themes ASR hotwords/AIVAD and shared text-free avatar prompts');
+console.log('PASS: PCM continuity, TLV captions, Vidu handshake/interrupt/hangup, RTC token, session isolation, int64, signed API lifecycle, all five registered NPC IDs reused without image uploads, source integrity, custom scene fallback, deployment overrides, ASR hotwords/AIVAD and text-free avatar prompts');

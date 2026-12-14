@@ -86,7 +86,7 @@ NPC 控制与回复音频 WebSocket 优先使用 Vidu 直连，减少经海外�
 
 NPC 实时语音使用 `ThinkingType=disabled` 关闭方舟模型的深度思考，避免普通问答出现长时间等待，保持口语回应。
 
-数字人形象优先跟随 NPC 身份绑定。`src/config/npcs.js` 集中定义 `characterId`、角色形象来源和可选的 `vidu` 素材；部署环境可用 `VIDU_AVATARS_JSON` 按 `世界ID:NPC角色ID` 覆盖，例如 `{"qing:yunxiu":{"avatar_id":"你的云岫御花园形象ID","render_mode":"scene"},"baker:sherlock-holmes":{"image_uri":"https://你的域名/holmes.png"}}`。在 `.env.local` 中用单引号包住完整 JSON；部署环境变量直接填写完整 JSON。参考图须是该 NPC 已确认的素材，单人、正面、清晰，URL 必须能被 Vidu 访问。单 NPC 世界兼容旧的世界 ID 键；多 NPC 世界分别绑定。
+数字人形象优先跟随 NPC 身份绑定。当前五个主题的云岚仙师、老船夫、苏姑姑、艾德林、老周已提前注册 Vidu 素材，ID、成功状态、素材路径及 SHA-256 保存在 `src/config/vidu-avatars.json`。服务端验证主题与向导身份后，每次新建对话只传对应 `avatar_id`，不再重复上传 `image_uri`；云岚使用本次用户提供的 1280×720 PNG 原图。预览仍在客户端显示，其他世界及自定义场景保留当前参考图流程。`src/config/npcs.js` 定义旧世界角色与可选的 `vidu` 素材；部署环境仍可用 `VIDU_AVATARS_JSON` 按 `世界ID:NPC角色ID` 优先覆盖，例如 `{"shanhai:yunlan":{"avatar_id":"替换后的素材ID","render_mode":"scene"}}`。在 `.env.local` 中用单引号包住完整 JSON；部署环境变量直接填写完整 JSON。单 NPC 旧世界兼容世界 ID 键，该旧绑定不会覆盖五个主题向导。更新素材时须同步注册记录，并清除指向旧素材的专属环境变量覆盖；ID 必须以字符串保存。
 
 缺少当前 NPC 的绑定时，使用二次元小女孩作为统一兜底；默认素材在 `fallbackNpcAvatar` 中，可用 `VIDU_AVATAR_ID` 或 `VIDU_IMAGE_URI` 覆盖。兜底不会覆盖已有的 NPC 绑定，也不会按提示词临时生成另一张肖像。错误 JSON、无效参考图或不匹配的角色 ID 仍需修正。
 

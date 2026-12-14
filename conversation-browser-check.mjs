@@ -14,15 +14,15 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
   headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
     '--autoplay-policy=no-user-gesture-required', '--disable-crash-reporter', '--disable-breakpad'] });
-const context = await browser.newContext({ permissions: ['microphone'] });
+const context = await browser.newContext({ permissions: ['microphone', 'camera'] });
 const page = await context.newPage();
 page.setDefaultTimeout(10000);
-const errors = [], calls = [], assets = [];
+const errors = [], calls = [], editingCalls = [], assets = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('request', request => { if (request.method() === 'GET') assets.push(request.url()); });
 await context.addInitScript(() => {
   window.__tracks = []; window.__signals = [];
-  window.__holdJoin = false; window.__left = 0; window.__destroyed = 0;
+  window.__holdJoin = false; window.__left = 0; window.__npcLeft = 0; window.__destroyed = 0;
   window.__compositions = 0;
   const toDataURL = HTMLCanvasElement.prototype.toDataURL;
   HTMLCanvasElement.prototype.toDataURL = function(type, quality) {
@@ -31,7 +31,10 @@ await context.addInitScript(() => {
   };
   const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = async constraints => {
-    const stream = await original(constraints); window.__tracks.push(...stream.getTracks()); return stream;
+    if (constraints.video && window.__denyCamera) throw new DOMException('Camera denied', 'NotAllowedError');
+    const stream = await original(constraints); window.__tracks.push(...stream.getTracks());
+    if (constraints.audio && window.__holdMicrophone) await new Promise(resolve => { window.__releaseMicrophone = resolve; });
+    return stream;
   };
   class FixtureSocket extends EventTarget {
     readyState = 0; bufferedAmount = 0;
@@ -53,22 +56,25 @@ await context.addInitScript(() => {
 await page.route('**/*volcengine*rtc*.js*', route => route.fulfill({ contentType: 'text/javascript', body: `
   export const MediaType={AUDIO:1,VIDEO:2,AUDIO_AND_VIDEO:3}, StreamIndex={STREAM_INDEX_MAIN:0};
   export const RoomProfileType={chat:0},VideoRenderMode={RENDER_MODE_FIT:1,RENDER_MODE_HIDDEN:2},
-    AudioSourceType={AUDIO_SOURCE_TYPE_EXTERNAL:0};
+    AudioSourceType={AUDIO_SOURCE_TYPE_EXTERNAL:0},VideoSourceType={VIDEO_SOURCE_TYPE_EXTERNAL:0};
   const events=Object.fromEntries(['onError','onAutoplayFailed','onUserPublishStream',
     'onUserUnpublishStream','onRoomBinaryMessageReceived'].map(k=>[k,k]));
   const tlv=(type,data)=>{const p=new TextEncoder().encode(JSON.stringify(data));const b=new ArrayBuffer(8+p.length);
     new Uint8Array(b).set(new TextEncoder().encode(type));new DataView(b).setUint32(4,p.length);new Uint8Array(b,8).set(p);return b;};
   export default {events,createEngine(){
-    const listeners={},pcm={}; let frameTimer,video;
+    const listeners={},pcm={}; let frameTimer,video,playerRoom=false;
     const emit=(type,data)=>listeners[type]?.(data);
     const engine={on(type,fn){listeners[type]=fn;},setAudioFrameCallback(index,user,fn){pcm[user]=fn;},
       setAudioSourceType:async()=>{},setExternalAudioTrack:async()=>{},
-      joinRoom:async()=>{window.__fakeRtc=engine;
+      setVideoSourceType:async()=>{},setExternalVideoTrack:async()=>{},setVideoEncoderConfig:async()=>{},
+      publishStream:async()=>{if(playerRoom)emit(events.onUserPublishStream,{userId:'editing',mediaType:2});},
+      joinRoom:async(token,room)=>{playerRoom=room==='dress'; if(playerRoom)return;
+        window.__fakeRtc=engine;
         if(window.__holdJoin)await new Promise(resolve=>{window.__releaseJoin=resolve;});
         window.__publishFrame=()=>emit(events.onUserPublishStream,{userId:'avatar',mediaType:3});
         if(!window.__holdJoin)window.__publishFrame();},
       setPlaybackVolume(){},play:async()=>{},
-      leaveRoom:async()=>{window.__left++;clearInterval(frameTimer);
+      leaveRoom:async()=>{window.__left++;if(!playerRoom)window.__npcLeft++;clearInterval(frameTimer);
         video?.srcObject?.getTracks().forEach(t=>t.stop());},
       setRemoteVideoPlayer(index,{renderDom}){
         const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
@@ -112,6 +118,14 @@ await page.route('**/*volcengine*rtc*.js*', route => route.fulfill({ contentType
     };
     return engine;
   },destroyEngine(){window.__destroyed++;}};
+` }));
+await page.route('**/src/studio-background.js*', route => route.fulfill({ contentType: 'text/javascript', body: `
+  export async function preloadStudioBackground(){window.__playerPreloaded=true;}
+  export async function startStudioBackground(video,stage,alive){
+    if(!alive())return null;
+    const track=video.srcObject.getVideoTracks()[0].clone();window.__tracks.push(track);
+    return {track,stop(){track.stop();}};
+  }
 ` }));
 await context.route('**/*', route => {
   const url = new URL(route.request().url());
@@ -158,18 +172,35 @@ try {
   await closeChat();
 
   await page.route('**/api/conversation', transport);
+  await page.route('**/api/editing', async route => {
+    const body = route.request().postDataJSON(); editingCalls.push(body.action);
+    if (body.action === 'reference') return route.fallback();
+    const result = body.action === 'prepare' ? { ticket: 'prepared-player', appId: 'fixture', roomId: 'dress',
+      userId: 'camera', renderUserId: 'editing', token: 'fixture', expiresAt: Date.now() + 600000 }
+      : body.action === 'create' ? { liveId: 'player-live', clientSecret: 'fixture', ticket: 'created-player', duration: 120 }
+      : { stopped: true };
+    await route.fulfill({ json: result });
+  });
   assets.length = 0;
   const narrationLoaded = page.waitForResponse(response => response.url().includes('cultivation-v2-introduction.mp3'));
   await openWorld();
   await narrationLoaded;
   assert.equal(calls.length, 0, 'Prewarming must not create live sessions');
+  assert(!editingCalls.includes('create'), 'Player prewarming must not create live sessions');
+  assert.equal(await page.evaluate(() => window.__tracks.length), 0, 'World prewarming must not open devices');
+  await page.waitForFunction(() => window.__playerPreloaded);
   assert(assets.some(url => /volcengine.*rtc/.test(url)), 'RTC code warms before chat');
   assert(assets.some(url => url.includes('cultivation-v2-warden-full.webp')), 'NPC portrait warms before chat');
 
   // Hold room entry. Vidu must create and handshake independently, and neither
   // the voice agent nor fixed PCM may start before the actual first frame.
-  await page.evaluate(() => { window.__holdJoin = true; });
+  await page.evaluate(() => { window.__holdJoin = true; window.__holdMicrophone = true; });
   await openChat();
+  await page.waitForFunction(() => window.__signals.some(s => s.type === 15) && window.__releaseMicrophone);
+  assert(calls.includes('avatar'), 'NPC creation must overlap microphone permission');
+  await page.locator('.npc-player-preview.studio-editing-active').waitFor();
+  assert.equal(editingCalls.filter(action => action === 'create').length, 1, 'Player rendering starts automatically once');
+  await page.evaluate(() => { window.__holdMicrophone = false; window.__releaseMicrophone(); });
   await page.waitForFunction(() => window.__signals.some(s => s.type === 15) && window.__releaseJoin);
   assert(calls.includes('avatar'), 'Vidu creation must overlap RTC join');
   assert(!calls.includes('start'));
@@ -196,6 +227,7 @@ try {
   await closeChat(); await waitCleanup();
   assert.equal(await page.evaluate(() => window.__signals.some(s => s.type === 5)), true);
   assert(calls.includes('stop'));
+  assert(editingCalls.includes('stop'), 'Closing chat also stops player rendering');
 
   // Same world, fresh dialog DOM: reuse composed JPEG and decoded audio.
   const resourcesBefore = assets.filter(url => /cultivation-v2-(opening|introduction)\.mp3/.test(url)).length;
@@ -208,16 +240,31 @@ try {
   assert.equal(await page.evaluate(() => window.__compositions), compositionsBefore, 'Reopening must reuse the composed reference');
   await closeChat(); await waitCleanup();
 
+  // Denying the optional camera must leave the NPC voice connection usable.
+  await page.evaluate(() => { window.__denyCamera = true; });
+  await openChat();
+  await page.getByText('请允许浏览器使用摄像头').waitFor();
+  await page.waitForFunction(() => performance.getEntriesByName('amnis:npc:startup')
+    .filter(entry => entry.detail.outcome === 'ready').length === 3);
+  await page.evaluate(() => { window.__denyCamera = false; });
+  await page.locator('[data-action="retry-npc-player-media"]').click();
+  await page.locator('.npc-player-preview.studio-editing-active').waitFor();
+  await page.locator('.npc-player-stop[data-action="stop-npc-player-media"]').click();
+  await page.waitForFunction(() => window.__tracks.filter(track => track.kind === 'video')
+    .every(track => track.readyState === 'ended'));
+  assert.equal(await page.locator('.npc-face-view.avatar-live').count(), 1, 'Stopping player rendering preserves NPC');
+  await closeChat(); await waitCleanup();
+
   // Cancellation during room entry: defer leave/destroy until join settles.
   await page.evaluate(() => { window.__holdJoin = true; window.__releaseJoin = null; });
   const startsBefore = calls.filter(action => action === 'start').length;
   await openChat();
   await page.waitForFunction(() => !!window.__releaseJoin);
-  const leftBefore = await page.evaluate(() => window.__left);
+  const leftBefore = await page.evaluate(() => window.__npcLeft);
   await closeChat();
-  assert.equal(await page.evaluate(() => window.__left), leftBefore);
+  assert.equal(await page.evaluate(() => window.__npcLeft), leftBefore);
   await page.evaluate(() => window.__releaseJoin());
-  await page.waitForFunction(count => window.__left > count, leftBefore);
+  await page.waitForFunction(count => window.__npcLeft > count, leftBefore);
   await waitCleanup();
   assert.equal(calls.filter(action => action === 'start').length, startsBefore);
 
@@ -233,10 +280,11 @@ try {
       await route.fulfill({ json: { liveId, clientSecret: 'fixture' } });
     };
     await page.route('**/api/conversation', delayed);
-    await page.evaluate(() => { window.__holdJoin = false; });
+    await page.evaluate(() => { window.__holdJoin = false; window.__fakeRtc = null; });
     await openChat(); await requested;
     if (reason === 'exit') await closeChat();
     else {
+      await page.waitForFunction(() => window.__fakeRtc);
       await page.evaluate(() => window.__fakeRtc.error());
       await page.getByText('语音连接发生错误，请重新连接').waitFor();
     }
@@ -305,7 +353,7 @@ try {
     await waitCleanup();
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: world prewarming, parallel RTC/Vidu, decoded-frame voice gate, captions/PCM, warm reopening, content/scene cache invalidation, cancellation during join, late-avatar cleanup, all five natural introductions with held audio, no duplicate fixed speech and no automatic card reopening');
+  console.log('PASS: device-free world prewarming, automatic parallel NPC/player rendering, NPC creation during mic permission, camera denial/retry/independent stop, decoded-frame voice gate, captions/PCM, warm reopening, content/scene cache invalidation, cancellation during join, late-avatar cleanup, all five natural introductions with held audio, no duplicate fixed speech and no automatic card reopening');
   console.log('Fixture startup stages (ms):', JSON.stringify(timing.detail.stages));
 } catch (error) {
   console.error('Browser check state:', await page.evaluate(() => ({

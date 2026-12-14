@@ -6,6 +6,8 @@
   "scripts": {
     "check:conversation": "node conversation-check.mjs",
     "check:conversation:browser": "node conversation-browser-check.mjs",
+    "check:drama:idle": "node drama-idle-check.mjs",
+    "check:studio:startup": "node studio-startup-browser-check.mjs",
     "check:editing:browser": "node editing-browser-check.mjs",
     "check:player:browser": "node player-browser-check.mjs",
     "prepare:deploy": "node prepare-deploy.mjs",

@@ -12,7 +12,7 @@ const files = ['package.json', '.env.example', '.gitignore', '.vercelignore', '.
   'src/backend.js', 'src/npc-conversation.js', 'src/studio-media.js', 'src/scene-photo.js',
   'src/avatar-protocol.js', 'src/editing-protocol.js', 'server/security.js', 'server/live-relay.js',
   'server/index.js', 'src/config/npcs.js', 'src/config/index.js', 'src/config/npc-dialogue.js',
-  'src/npc-avatar.js', 'conversation-check.mjs'];
+  'src/config/vidu-avatars.json', 'src/npc-avatar.js', 'conversation-check.mjs'];
 for (const file of files) copyFileSync(file, resolve(target, file));
 
 // Retain the local private login work. Only the published baseline plus the

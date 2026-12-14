@@ -20,7 +20,11 @@ async function api(action, body = {}) {
   if (!response.ok) throw new Error(result.error || '对话连接失败');
   return result;
 }
-export function createNpcConversation(root, stream, world, onFailure, timings = createNpcStartupTimings(world)) {
+export function createNpcConversation(root, microphone, world, onFailure, timings = createNpcStartupTimings(world)) {
+  let stream;
+  const microphoneReady = Promise.resolve(microphone).then(value => { stream = value; });
+  // The media owner reports permission errors and releases late microphone tracks.
+  microphoneReady.catch(() => {});
   let stopped = false, session, engine, SDK, avatar, expiry, videoDeadline, blockAudio = false;
   let rtcPending = Promise.resolve();
   let avatarPending = Promise.resolve();
@@ -295,6 +299,8 @@ export function createNpcConversation(root, stream, world, onFailure, timings = 
         }
       }, 1024);
       await rtcCall(() => engine.setAudioSourceType(module.StreamIndex.STREAM_INDEX_MAIN, module.AudioSourceType.AUDIO_SOURCE_TYPE_EXTERNAL));
+      if (!alive()) return;
+      await microphoneReady;
       if (!alive()) return;
       await rtcCall(() => engine.setExternalAudioTrack(module.StreamIndex.STREAM_INDEX_MAIN, stream.getAudioTracks()[0]));
       if (!alive()) return;

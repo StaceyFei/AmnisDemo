@@ -17,7 +17,6 @@ import { npcAvatar } from './npc-avatar.js';
 import { createNpcMedia } from './npc-media.js';
 import { renderRouteDialogue, routeDialogueCards } from './npc-dialogue-view.js';
 import { npcBackgroundSource } from './npc-reference.js';
-import { preloadNpcConversation } from './npc-startup.js';
 import { createWorlds, createCustomWorld, customScenePrompt, imageURL, defaultWorldId, lobbyOrder, npcStory, npcAtScene } from './config/index.js';
 import { charactersFor } from './config/player-characters.js';
 import { createStudioMedia } from './studio-media.js';
@@ -191,6 +190,7 @@ const travelMedia = createTravelMedia({ onChange: updateTravelUI, onMessage: mes
 const playerSettings = () => ({ theme: selected.theme, gender, ...(selected.playerCharacter ? {
   referenceImage: selected.playerCharacter.referenceImage, backgroundSource: selected.playerCharacter.backgroundSource,
 } : {}) });
+const npcPlayerSettings = () => selected.playerCharacter && !selected.playerCharacter.referenceImage ? null : playerSettings();
 const currentPlayerCharacter = () => selected.playerCharacter || charactersFor(selected.theme).find(item => item.gender === gender);
 const playerReferenceSource = () => selected.playerCharacter ? selected.playerCharacter.referenceImage : apiURL(`/api/editing?theme=${encodeURIComponent(selected.theme)}&gender=${gender}`);
 const playerBackView = () => selected.sceneArtworkIncludesPlayer || (selected.playerCharacter && !selected.playerCharacter.backImage) ? '' : selected.playerCharacter
@@ -754,7 +754,7 @@ function enterWorld(id, { explore = false, ended = false, keepPrepared = false }
   persistSession();
   if (explore && !selected.playerCharacter && !playerChoices.get(activeWorldId)) playerChoices.set(activeWorldId, gender);
   render({ endedExploration: ended, autoStartExploration: explore });
-  if (canTalkToNpc()) void preloadNpcConversation(conversationWorld());
+  if (canTalkToNpc()) void npcMedia.preload(conversationWorld(), npcPlayerSettings());
   window.scrollTo(0, 0);
   preparation?.stage.remove();
   directDramaEntry = false;
@@ -787,7 +787,7 @@ function changeScene(index, restart = false, explore = false) {
   movement.restore({ camera: sceneCameras[scene] || generatedCamera() });
   if (selected.sceneNpcs) questState = npcQuests[scene] ?? 'offered';
   persistSession(); render();
-  if (canTalkToNpc()) void preloadNpcConversation(conversationWorld());
+  if (canTalkToNpc()) void npcMedia.preload(conversationWorld(), npcPlayerSettings());
   if (explore) startExploration();
   else document.querySelector('[data-action="start-exploration"]')?.focus({ preventScroll: true });
 }
@@ -1300,7 +1300,7 @@ function showDialog(type) {
     root.querySelector('[data-action="exit-npc-dialogue"], [data-action="close"]').focus();
     const chat = root.querySelector('.npc-face-view');
     if (!sceneFrame) {
-      void npcMedia.enable(chat, conversationWorld());
+      void npcMedia.enable(chat, conversationWorld(), npcPlayerSettings());
       return;
     }
     void sceneFrame.then(blob => {
@@ -1310,7 +1310,7 @@ function showDialog(type) {
     }).catch(() => {
       if (dialog === 'chat' && chat.isConnected) toast('当前世界画面暂时无法读取，已保留地图背景');
     }).finally(() => {
-      if (dialog === 'chat' && chat.isConnected) npcMedia.enable(chat, conversationWorld());
+      if (dialog === 'chat' && chat.isConnected) npcMedia.enable(chat, conversationWorld(), npcPlayerSettings());
     });
     return;
   }
@@ -1630,7 +1630,7 @@ document.addEventListener('click', e => {
   if(action==='chat') showDialog('chat');
   if(action==='seed-start') seedWorld.start();
   if(action==='seed-stop') seedWorld.stop();
-  if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), conversationWorld());
+  if(action==='enable-npc-media' && dialog==='chat') npcMedia.enable(document.querySelector('.npc-face-view'), conversationWorld(), npcPlayerSettings());
   if(['enable-studio-media','retry-studio-media'].includes(action) && overlayPanel==='studio') studioMedia.enable(document.querySelector('.appearance-studio'), playerSettings());
   if(action==='stop-studio-media' && overlayPanel==='studio') {
     studioMedia.stop();

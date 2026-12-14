@@ -18,7 +18,19 @@ export function createStudioMedia({
   fillVideo = false,
 } = {}) {
   let active = null;
-  async function reference(settings) {
+  const references = new Map();
+  function reference(settings) {
+    const key = JSON.stringify([settings.theme, settings.gender, settings.referenceImage]);
+    if (references.has(key)) return references.get(key);
+    const pending = prepareReference(settings).catch(error => {
+      if (references.get(key) === pending) references.delete(key);
+      throw error;
+    });
+    references.set(key, pending);
+    if (references.size > 4) references.delete(references.keys().next().value);
+    return pending;
+  }
+  async function prepareReference(settings) {
     if (!settings.referenceImage || settings.referenceImage.startsWith('data:')) return api('reference', settings);
     const response = await fetch(settings.referenceImage, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('角色参考图加载失败');
@@ -30,6 +42,13 @@ export function createStudioMedia({
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
       return api('reference', { ...settings, referenceImage: canvas.toDataURL('image/jpeg', .9) });
     } finally { image.close(); }
+  }
+  function preload(settings) {
+    return Promise.allSettled([
+      reference(settings),
+      import('@volcengine/rtc'),
+      import('./studio-background.js').then(module => module.preloadStudioBackground(settings.backgroundSource)),
+    ]);
   }
   function stop() { active?.stop(); active = null; }
   async function enable(root, settings) {
@@ -102,6 +121,13 @@ export function createStudioMedia({
     status.textContent = '正在开启摄像头…'; hint.textContent = '等待角色画面';
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('浏览器不支持摄像头');
+      // These preparations do not need camera frames. Observe rejections now,
+      // while keeping camera permission errors as the primary user feedback.
+      const sessionReady = api('prepare');
+      const referenceReady = reference(currentSettings);
+      const sdkReady = import('@volcengine/rtc');
+      const backgroundModule = import('./studio-background.js');
+      for (const pending of [sessionReady, referenceReady, sdkReady, backgroundModule]) pending.catch(() => {});
       stream = await navigator.mediaDevices.getUserMedia({ audio: false,
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: frameRate, max: frameRate } } });
       if (!alive()) { stream.getTracks().forEach(track => track.stop()); return; }
@@ -109,16 +135,31 @@ export function createStudioMedia({
       if (!alive()) return;
       root.classList.add('studio-media-active'); status.textContent = '摄像头已开启'; hint.textContent = '正在准备世界背景…';
       stream.getVideoTracks()[0].addEventListener('ended', () => fail(new Error('摄像头已断开，请重试')), { once: true });
-      session = await api('prepare');
+      session = await sessionReady;
       if (!alive()) return;
-      const { startStudioBackground } = await import('./studio-background.js');
+      // Create/connect the renderer while the background and RTC upload start.
+      // A late creation must still be hung up after cancellation or RTC failure.
+      async function connectRenderer() {
+        ({ image: sentImage } = await referenceReady);
+        if (!alive()) return;
+        live = await api('create', { ticket: session.ticket, image: sentImage });
+        if (!alive()) { await api('stop', { ticket: live.ticket }).catch(() => {}); return; }
+        socket = createEditingSocket({ ...live, onError: fail, onSwitchError: error => {
+          if (alive()) { clearTimeout(switchTimer); hint.textContent = error.message; retry.hidden = false; }
+        } });
+        await socket.connected;
+      }
+      const rendererReady = connectRenderer();
+      // Fail promptly even if background initialization is still pending.
+      rendererReady.catch(fail);
+      const { startStudioBackground } = await backgroundModule;
       if (!alive()) return;
       const preparedBackground = await startStudioBackground(video, document.querySelector('.game-stage'), alive, fail,
         { frameRate, segmentationRate, backgroundSource: currentSettings.backgroundSource });
       if (!alive()) { preparedBackground?.stop(); return; }
       backgroundInput = preparedBackground;
       hint.textContent = '正在连接角色替换服务…';
-      const module = await import('@volcengine/rtc');
+      const module = await sdkReady;
       if (!alive()) return;
       SDK = module.default; engine = SDK.createEngine(session.appId);
       engine.on(SDK.events.onError, () => fail(new Error('角色视频连接发生错误，请重试')));
@@ -152,14 +193,7 @@ export function createStudioMedia({
       if (!alive()) return;
       await rtcCall(() => engine.publishStream(module.MediaType.VIDEO));
       if (!alive()) return;
-      ({ image: sentImage } = await reference(currentSettings));
-      if (!alive()) return;
-      live = await api('create', { ticket: session.ticket, image: sentImage });
-      if (!alive()) { await api('stop', { ticket: live.ticket }).catch(() => {}); return; }
-      socket = createEditingSocket({ ...live, onError: fail, onSwitchError: error => {
-        if (alive()) { clearTimeout(switchTimer); hint.textContent = error.message; retry.hidden = false; }
-      } });
-      await socket.connected;
+      await rendererReady;
       if (!alive()) return;
       ready = true; hint.textContent = frameShown ? liveText : '正在生成你的角色…';
       expiry = setTimeout(() => fail(new Error('本次预览已结束，可以重新开启')), Math.min(session.expiresAt - Date.now(), live.duration * 1000));
@@ -175,5 +209,5 @@ export function createStudioMedia({
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && active) active.pause();
   });
-  return { enable, stop, update: settings => active?.update(settings) };
+  return { enable, stop, preload, update: settings => active?.update(settings) };
 }

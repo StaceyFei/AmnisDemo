@@ -42,12 +42,12 @@ PORT=8080
 | `ARK_ENDPOINT_ID` | 方舟模型接入点 |
 | `VIDU_API_KEY` | Vidu |
 | `NPC_REFERENCE_BASE_URL` | Railway 的公开 HTTPS 来源；让 Vidu 直接通过临时地址取得当前地图与 NPC 的参考图，同时启用适合 Railway 网络路径的 TLS 传输。不要填写 Vercel 前端来源 |
-| `VIDU_AVATARS_JSON` | 按 `世界ID:NPC角色ID` 绑定数字人素材 |
+| `VIDU_AVATARS_JSON` | 可选，按 `世界ID:NPC角色ID` 覆盖内置数字人素材 |
 | `AUTH_USERNAME` / `AUTH_PASSWORD` | 登录账号及密码，只配置在后端 |
 | `AUTH_ADDITIONAL_USERS_JSON` | 可选的额外账号，JSON 格式为 `{"用户名":"密码"}`，不覆盖原账号 |
 | `AUTH_SESSION_SECRET` | 登录会话签名密钥，使用独立随机值（建议至少 32 字节） |
 
-`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"baker:sherlock-holmes":{"avatar_id":"对应福尔摩斯素材的ID"}}`。NPC 专属绑定优先；世界级旧绑定只适用于单 NPC 世界。新版对话默认将当前地图与当前 NPC 半身照合成为同一份参考图，加载预览与 Vidu 的 `image_uri` 共用该图。旧版云岫的世界级内置卡通场景绑定会迁移到当前写实参考图；其他专属绑定保留。未携带新版参考图的旧客户端仍使用 `src/config/npcs.js` 的注册资产及 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖兜底。可选音色与形象变量见 `.env.example`。
+当前五个主题向导的 Vidu 注册 ID 固定在 `src/config/vidu-avatars.json`，部署后新建对话直接复用 `avatar_id`，不重复上传参考图。需使用与注册时相同 Vidu 账号的 API Key；发布包必须包含该 JSON（Docker 已复制整个 `src/config`）。若需覆盖，`VIDU_AVATARS_JSON` 填完整 JSON，不加外层单引号，例如 `{"shanhai:yunlan":{"avatar_id":"替换后的素材ID","render_mode":"scene"}}`。NPC 专属环境变量绑定优先于内置注册记录，更新素材时应同步该覆盖或删除旧项；世界级旧绑定不会覆盖五个主题向导。其他世界及自定义场景仍可将地图与 NPC 肖像合成为当前参考图。未携带参考图的旧客户端使用 `src/config/npcs.js` 的注册资产及 `fallbackNpcAvatar`，可用 `VIDU_AVATAR_ID` / `VIDU_IMAGE_URI` 覆盖兜底。Vidu 素材有 90 天保留期，到期或更新肖像后需重新注册并更新 ID。可选音色与形象变量见 `.env.example`。
 
 GitHub 新提交可触发自动部署；手动部署时选择包含本次后端修复的最新提交。网页或 GitHub 自动部署不要求另建项目 Token。
 
