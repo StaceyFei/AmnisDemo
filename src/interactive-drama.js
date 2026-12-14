@@ -225,6 +225,7 @@ export function createInteractiveDrama({ onChange, onExplore }) {
         </div></footer>` : ''}
       ${choosing ? `<section class="story-decision${theme.worldFirst ? ' branch-choice-panel' : ''}" aria-labelledby="story-choice-heading"><h1 id="story-choice-heading" tabindex="-1" data-story-focus>${escapeHTML(theme.choiceHeading)}</h1>${theme.local || theme.choicePrompt ? `<p>${theme.local ? `你初选 ${state.round.picked + 1} 号门，主持人打开了 ${state.round.opened + 1} 号空门。` : escapeHTML(theme.choicePrompt)}</p>` : ''}
           ${branchChoiceCards(theme, choices)}
+          ${theme.worldFirst ? '<p class="branch-choice-status" role="status" aria-atomic="true"></p>' : ''}
         </section>` : ''}
       ${phase === 'task' ? `<section class="story-mission" aria-label="${escapeHTML(branch.title)}分支剧情"><div class="story-mission-copy"><p tabindex="-1" data-story-focus>${escapeHTML(branch.objective)}</p></div>
         <div class="story-mission-entry">

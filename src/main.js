@@ -568,6 +568,8 @@ async function chooseRouteWithFeedback(root, id) {
   if (!branch || root.dataset.departingRoute) return;
   unlockDramaPlayback(branch.responseSource);
   root.dataset.departingRoute = id;
+  const chatEntry = root.querySelector('[data-action="chat"]');
+  if (chatEntry) chatEntry.disabled = true;
   try {
     await completeBranchChoice(root, id, {
       branch, prepare: signal => prepareDramaDeparture(branch, { signal }),
@@ -577,7 +579,11 @@ async function chooseRouteWithFeedback(root, id) {
       },
     });
   } catch (error) {
-    if (root.isConnected) { delete root.dataset.departingRoute; resetBranchChoice(root); toast(error.message); }
+    if (root.isConnected) {
+      delete root.dataset.departingRoute; resetBranchChoice(root);
+      if (chatEntry) chatEntry.disabled = !canOpenNpcDialogue();
+      toast(error.message);
+    }
   }
 }
 
@@ -660,11 +666,12 @@ function showRouteCards() {
   }
   parent.insertAdjacentHTML('beforeend', `<div class="route-choice-overlay${chat ? '' : ' branch-choice-surface'}" style="--drama-gold:${theme.color}" data-story-theme="${theme.id}">
     ${chat ? '' : branchChoiceBackdrop(theme)}
-    ${chat ? '' : `<header class="drama-header"><div class="story-heading"><button class="drama-back" data-action="return-to-outpost" aria-label="返回${escapeHTML(theme.introWorld.title)}" title="返回${escapeHTML(theme.introWorld.title)}">←</button><div><span>${escapeHTML(theme.title)}</span><small>${escapeHTML(theme.chapter)}</small></div></div><div>${personalMenu()}</div></header>`}
+    ${chat ? '' : `<header class="drama-header"><div class="route-choice-header-column"><div class="story-heading"><button class="drama-back" data-action="return-to-outpost" aria-label="返回${escapeHTML(theme.introWorld.title)}" title="返回${escapeHTML(theme.introWorld.title)}">←</button><div><span>${escapeHTML(theme.title)}</span><small>${escapeHTML(theme.chapter)}</small></div></div>${atDramaOutpost() ? npcConversationEntry() : ''}</div><div>${personalMenu()}</div></header>`}
     ${chat?.classList.contains('npc-route-dialogue') ? routeDialogueCards(theme, icon) : `<section class="route-choice-dialog branch-choice-panel" role="${chat ? 'region' : 'dialog'}" ${chat ? '' : 'aria-modal="true"'} aria-labelledby="route-choice-question">
       <button class="route-choice-close" data-action="close-route-choices" aria-label="${chat ? '返回对话' : '关闭路线卡片'}" title="${chat ? '返回对话' : '关闭'}">${icon('close')}</button>
       <h2 id="route-choice-question">${escapeHTML(theme.choiceHeading)}</h2>
       ${branchChoiceCards(theme)}
+      ${chat ? '' : '<p class="branch-choice-status" role="status" aria-atomic="true"></p>'}
     </section>`}</div>`);
   if (chat) chat.classList.add('npc-route-selection');
   if (chat) chat.dataset.routesShownAt = performance.now();
@@ -863,13 +870,17 @@ function characterPicker() {
   </div>`;
 }
 
-function explorePage({ ended = false, autoStartExploration = false } = {}) {
-  const exploring = ended || autoStartExploration || exploration.started;
+function npcConversationEntry() {
+  if (!canTalkToNpc()) return '';
   const outpost = atDramaOutpost();
   const npcName = outpost ? dramaTheme(selected.themeId).warden.displayName : currentNpc().npc;
   const npcInvitation = outpost ? dramaTheme(selected.themeId).npcInvitation : '听取指引，寻找任务与线索';
-  const npcEntry = exploring && canTalkToNpc()
-    ? `<button class="npc-conversation-entry" data-action="chat" aria-label="与${escapeHTML(npcName)}交谈，${npcInvitation}" aria-haspopup="dialog" aria-keyshortcuts="e" title="与${escapeHTML(npcName)}交谈 · E" ${canOpenNpcDialogue() ? '' : 'disabled'}>${icon('chat')}<span class="npc-conversation-copy"><strong>与${escapeHTML(npcName)}交谈</strong><small>${npcInvitation}</small></span><kbd aria-hidden="true">E</kbd></button>` : '';
+  return `<button class="npc-conversation-entry" data-action="chat" aria-label="与${escapeHTML(npcName)}交谈，${npcInvitation}" aria-haspopup="dialog" aria-keyshortcuts="e" title="与${escapeHTML(npcName)}交谈 · E" ${canOpenNpcDialogue() ? '' : 'disabled'}>${icon('chat')}<span class="npc-conversation-copy"><strong>与${escapeHTML(npcName)}交谈</strong><small>${npcInvitation}</small></span><kbd aria-hidden="true">E</kbd></button>`;
+}
+
+function explorePage({ ended = false, autoStartExploration = false } = {}) {
+  const exploring = ended || autoStartExploration || exploration.started;
+  const npcEntry = exploring ? npcConversationEntry() : '';
   return `<main class="game-stage" data-exploration-phase="${exploration.snapshot()?.phase || 'preview'}" data-world-id="${selected.id}" data-art-style="${selected.artStyle || ''}" data-player-theme="${selected.theme}" data-scene-theme="${selected.sceneThemes?.[scene] || selected.theme}" data-player-gender="${gender}" data-embedded-player="${!!selected.sceneArtworkIncludesPlayer}" aria-label="${escapeHTML(selected.title)}${exploring ? '探索场景' : '世界首页'}" tabindex="0" ${overlayPanel||dialog?'inert':''}>
     <div class="game-scene-view ${selected.localDrama ? 'has-drawn-art' : ''}">${selected.localDrama ? montyRoom() : `<img class="game-scene-image" src="${sceneImage()}" alt="${escapeHTML(selected.title)}场景"/>`}</div><div class="game-scene-shade"></div>
     ${selected.localDrama ? montyExperiment(drama.snapshot(), scene, exploration.active) : ''}
@@ -1221,6 +1232,7 @@ function clearReferenceDraft() {
   referenceDraft = [];
 }
 function showDialog(type) {
+  if (type === 'chat' && document.querySelector('.route-choice-overlay[data-departing-route]')) return;
   if (type === 'chat' && atDramaOutpost()) unlockDramaPlayback(dramaTheme(selected.themeId).branches[0].responseSource);
   if (activeWorldId && page === 'explore' && exploration.blocking && !(type === 'chat' && canOpenNpcDialogue())) return;
   if (type === 'chat' && !canOpenNpcDialogue()) return;
@@ -1854,7 +1866,7 @@ document.addEventListener('keydown',e=>{
   if (e.isComposing || e.keyCode === 229) return;
   const key = e.key.toLowerCase();
   const typing = e.target.closest('input,textarea,select,[contenteditable="true"]');
-  if (key === 'e' && page === 'explore' && activeWorldId && !dialog && !overlayPanel && !typing &&
+  if (key === 'e' && page === 'explore' && activeWorldId && (!dialog || dialog === 'routes' && atDramaOutpost()) && !overlayPanel && !typing &&
     !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
     !document.querySelector('.personal-menu[open]') && canOpenNpcDialogue()) {
     e.preventDefault(); showDialog('chat'); return;

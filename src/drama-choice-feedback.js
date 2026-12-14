@@ -57,6 +57,8 @@ export function resetBranchChoice(root) {
     delete element.dataset.choiceOriginal;
   });
   root.querySelector('.route-choice-close')?.removeAttribute('disabled');
+  const status = root.querySelector('.branch-choice-status');
+  if (status) status.textContent = '';
 }
 
 function freezePortraits(root) {
@@ -138,7 +140,7 @@ export async function completeBranchChoice(root, branchId, { stop = async () => 
     observer.observe(document.body, { childList: true, subtree: true });
     try {
       if (!await record.highlighted || !valid()) return false;
-      const status = root.querySelector('.npc-media-status');
+      const status = root.querySelector('.npc-media-status, .branch-choice-status');
       if (status && branch) status.textContent = `已选择${branch.title} · 即将启程`;
       const response = playResponse(root, branch?.responseSource, controller.signal);
       // Attach the rejection handler immediately, including an exit while the

@@ -44,6 +44,12 @@
   -webkit-backdrop-filter: none;
 }
 .branch-choice-surface > .drama-header { position: absolute; top: 0; left: 0; width: 100%; }
+.route-choice-overlay > .drama-header { align-items: flex-start; }
+.route-choice-header-column { --route-heading-inset: 64px; display: grid; gap: 12px; min-width: 0; }
+.route-choice-header-column .npc-conversation-entry { margin-left: var(--route-heading-inset); max-width: calc(100% - var(--route-heading-inset)); }
+@media (max-width: 760px) {
+  .route-choice-header-column { --route-heading-inset: 42px; }
+}
 .branch-choice-surface > .branch-choice-panel {
   position: absolute;
   left: 50%;
@@ -69,6 +75,15 @@
   grid-template-columns: var(--choice-columns);
   margin-top: var(--choice-grid-margin);
   gap: var(--choice-row-gap);
+}
+.branch-choice-panel > .branch-choice-status {
+  min-height: 1.6em;
+  max-width: none;
+  margin: 16px 0 0;
+  color: #f4ddb2;
+  font: 400 13px/1.6 var(--serif);
+  letter-spacing: .04em;
+  text-align: center;
 }
 .branch-choice-panel .branch-choice-cards > button {
   position: relative;
@@ -189,6 +204,10 @@
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .route-choice-overlay { padding: 16px; }
+  .route-choice-header-column { display: flex; align-items: center; gap: 24px; }
+  .route-choice-header-column .npc-conversation-entry { min-height: 44px; margin-left: 0; max-width: 100%; padding: 4px 10px; }
+  .route-choice-header-column .npc-conversation-copy > strong { font-size: 13px; line-height: 1.5; }
+  .route-choice-header-column .npc-conversation-copy > small { font-size: 10px; line-height: 1.5; }
   .branch-choice-panel {
     --choice-card-columns: 52px minmax(0, 1fr);
     --choice-image-width: 52px;
